@@ -266,17 +266,29 @@ function calcTB(){
   const endInt=snapFriday(addDays(start,28*intM));
   const endTot=snapFriday(addDays(start,28*total));
 
-  let rows='', listLines='';
+  const regParts=regTxt.split('/').map(s=>s.trim());
+  const intReg=regParts[0]||intM+' mo';
+  const contReg=regParts[1]||contM+' mo';
+
+  let rows='', intLines='', contLines='';
   for(let m=1;m<=total;m++){
     const d=snapFriday(addDays(start,28*m));
-    const phase=m<=intM?'intensive':'continuation';
-    const moCol=('ครบ '+m+' mo').padEnd(11,' ');
-    const dtCol=('ศ '+fmtTH(d)).padEnd(12,' ');
+    const isInt=m<=intM;
+    const phase=isInt?'intensive':'continuation';
     rows+='<tr><td>ครบ '+m+' เดือน</td><td>ศ '+fmtTH(d)+'</td><td style="color:var(--gray)">'+phase+'</td></tr>';
-    listLines+='\n'+moCol+dtCol+'('+phase+')';
+    let mark='';
+    if(m===intM) mark='  *ครบ intensive';
+    else if(m===total) mark='  *ครบคอร์ส';
+    const line='\n  - ครบ '+m+' mo : ศ '+fmtTH(d)+mark;
+    if(isInt) intLines+=line;
+    else contLines+=line;
   }
 
-  const note=dx+'\n'+regTxt+'\nstart '+fmtTH(start)+' -> ครบ '+intM+' mo~'+fmtTH(endInt)+'\nครบ '+total+' mo~'+fmtTH(endTot)+'\n--- นัดครบแต่ละเดือน (ทุกศุกร์) ---'+listLines;
+  const header=(dx?dx+' | ':'')+regTxt;
+  const note=header
+    +'\nStart: '+fmtTH(start)+' -> ครบ '+intM+' mo ~'+fmtTH(endInt)+' -> ครบ '+total+' mo ~'+fmtTH(endTot)
+    +'\n\n[INTENSIVE : '+intReg+'] นัดทุกศุกร์'+intLines
+    +'\n\n[CONTINUATION : '+contReg+'] นัดทุกศุกร์'+contLines;
   document.getElementById('tbNoteWrap').innerHTML=noteBlock(note);
   document.getElementById('tbTableWrap').innerHTML=
     '<table><tr><th>นัดครบเดือน</th><th>วันที่ (ทุกศุกร์)</th><th>ระยะ</th></tr>'+rows+'</table>';
