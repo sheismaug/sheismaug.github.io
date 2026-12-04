@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "categories": [
     "จิตวิทยา",
     "พัฒนาตนเอง",
@@ -332,7 +332,7 @@
       "title": "Co-existence: The Next Phase of AI",
       "author": "Ethan Mollick",
       "category": "พัฒนาตนเอง",
-      "date": "2026-11-16",
+      "date": "2026-12-04",
       "image": "bookshelf/covers/busfgwy862z283rrlc9j.jpg",
       "face": "bookshelf/face/busfgwy862z283rrlc9j.jpg",
       "color": "#89bc8f",
@@ -342,9 +342,6 @@
         "#0d0d0d"
       ],
       "why": "พี่ทอย Datarockie แนะนำมา",
-      "status": "reading",
-      "start": "2026-11-16",
-      "page": 285,
       "pages": [
         {
           "img": "bookshelf/pages/busfgwy862z283rrlc9j-a60db9c9.jpg",
