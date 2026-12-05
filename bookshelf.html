@@ -207,13 +207,14 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
 .pz .pzx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:40px;cursor:pointer}
 .pz .pzh{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:13px;pointer-events:none;transition:opacity .3s}
 .pz.zin .pzh{opacity:0}
-/* wide screens: one calm reading column for every book (cover + title on top, quote as the focal point) */
+/* wide screens: journal books get one calm reading column (cover + title on top); IG books keep their story on the left */
 @media(min-width:821px){
-  .sh{grid-template-columns:minmax(0,1fr)}
-  .sh .sh-img{display:none}
-  .sh-body{padding:46px 64px 80px}
-  .sh-body>*:not(.sh-top){max-width:600px;margin-left:auto;margin-right:auto}
-  .sh-body>.plbl{margin-top:48px}
+  .sh.jbook{grid-template-columns:minmax(0,1fr)}
+  .sh.jbook .sh-img{display:none}
+  .sh.jbook .sh-body{padding:46px 64px 80px}
+  .sh.jbook .sh-body>*:not(.sh-top){max-width:600px;margin-left:auto;margin-right:auto}
+  .sh.jbook .sh-body>.plbl{margin-top:48px}
+  .sh:not(.jbook) .jhead img{display:none}
   .jhead{display:flex;gap:28px;align-items:flex-end;margin-top:8px}
   .jhead img{width:140px;border-radius:8px;box-shadow:0 18px 34px -16px rgba(0,0,0,.45);flex:none}
   .ptitle{font-size:40px;font-weight:600;line-height:1.18}
@@ -223,9 +224,6 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
   .doc blockquote{font-size:20px;line-height:1.85;margin-top:1.8em;margin-bottom:1.8em}
   .endc,.rv{max-width:none}
 }
-/* the original IG story, small, at the end */
-.igs{margin-top:44px}
-.igs img{display:block;width:180px;margin-top:12px;border-radius:10px;box-shadow:0 12px 26px -14px rgba(0,0,0,.4);cursor:zoom-in}
 /* reading now */
 .now{margin:4px 0 30px}
 .nowh{font-size:13px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -248,7 +246,7 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
 .sh.rbook .sh-img{display:none}
 .notyet{margin-top:18px;max-width:36em;padding:18px 22px;border-radius:16px;border:1.5px dashed var(--line);color:var(--mut);font-size:15px}
 /* phones: the cover sits at the top next to the title (the full IG story stays at the end for IG books) */
-@media(max-width:820px){.jhead{display:flex;gap:16px;align-items:center;margin-top:4px}.jhead img{width:92px;flex:none;border-radius:8px;box-shadow:0 10px 22px -12px rgba(0,0,0,.4)}.sh .sh-img{display:none}.endc p{font-size:16.5px;line-height:2}}
+@media(max-width:820px){.jhead{display:flex;gap:16px;align-items:center;margin-top:4px}.jhead img{width:92px;flex:none;border-radius:8px;box-shadow:0 10px 22px -12px rgba(0,0,0,.4)}.sh.jbook .sh-img{display:none}.endc p{font-size:16.5px;line-height:2}}
 @media(max-width:820px){
   .wrap{padding:0 16px}
   .bar{margin:0 -16px;padding:12px 16px}
@@ -560,7 +558,8 @@ function photoZoom(src, host = document.body, hl = null) {
 const zoom = (src, hl) => photoZoom(src, sheet, hl);
 /* the quote already sits inside the review as a quote block: show it once, where Cheese put it */
 const squash = t => (t || '').replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, ' ').replace(/[\s"“”'‘’.…]+/g, '').toLowerCase();
-const quoteInReview = b => { const q = squash(b.quote); return !!q && [...(b.review_html || '').matchAll(/<blockquote>([\s\S]*?)<\/blockquote>/g)].some(m => squash(m[1]).includes(q)); };
+// the quote shows once: skip the top quote when the review/ending text already holds it
+const quoteInReview = b => { const q = squash(b.quote); return !!q && [b.review_html, b.review, b.ending].some(t => squash(t).includes(q)); };
 function openBook(i){
   cur = i; const b = order[i]; if (!b) return;
   $('#shimg').replaceChildren(el('img', { src: b.image, alt: 'Instagram story ของ ' + b.title }));
@@ -586,7 +585,6 @@ function openBook(i){
     : b.status === 'reading' ? el('p', { class: 'notyet' }, 'ยังไม่ได้เก็บหน้าที่ชอบ เจอเมื่อไรจะขึ้นตรงนี้')
     : b.review ? [el('div', { class: 'plbl' }, 'รีวิวเต็ม'), el('div', { class: 'rv doc' }, reviewBody(b.review, b.review_html)), closingCard(b, true)]
       : b.liked ? [el('div', { class: 'plbl' }, 'ชอบตรงไหน'), el('div', { class: 'rv' }, el('p', {}, b.liked)), closingCard(b, false)] : null,
-    !(b.pages || []).length && b.status !== 'reading' && b.image && b.image !== b.face ? el('div', { class: 'igs' }, el('div', { class: 'plbl', style: 'margin-top:0' }, 'story เดิมจาก IG'), el('img', { src: b.image, alt: 'Instagram story ของ ' + b.title, loading: 'lazy', onclick: () => zoom(b.image) })) : null,
     (b.tags || []).length ? el('div', { class: 'ptags' }, b.tags.map(t => el('span', { class: 'tag' }, el('i', {}, '#'), t))) : null].flat(2).filter(Boolean));
   $('.sh').classList.toggle('jbook', !!(b.pages || []).length || b.status === 'reading');
   $('.sh').classList.toggle('rbook', b.status === 'reading');
