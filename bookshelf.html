@@ -551,6 +551,9 @@ function photoZoom(src, host = document.body, hl = null) {
   z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
 }
 const zoom = (src, hl) => photoZoom(src, sheet, hl);
+/* the quote already sits inside the review as a quote block: show it once, where Cheese put it */
+const squash = t => (t || '').replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, ' ').replace(/[\s"“”'‘’.…]+/g, '').toLowerCase();
+const quoteInReview = b => { const q = squash(b.quote); return !!q && [...(b.review_html || '').matchAll(/<blockquote>([\s\S]*?)<\/blockquote>/g)].some(m => squash(m[1]).includes(q)); };
 function openBook(i){
   cur = i; const b = order[i]; if (!b) return;
   $('#shimg').replaceChildren(el('img', { src: b.image, alt: 'Instagram story ของ ' + b.title }));
@@ -565,7 +568,7 @@ function openBook(i){
     b.author ? el('div', { class: 'pauthor' }, b.author, b.rating ? el('span', { class: 'stars' }, stars(b.rating)) : null) : null,
     b.status === 'reading' ? el('div', { class: 'pnow' }, el('i'), 'กำลังอ่าน · ' + nowLine(b)) : null)),
     b.why ? el('div', { class: 'pwhy' }, el('div', { class: 'plbl', style: 'margin-top:0' }, 'ทำไมถึงอยากอ่าน'), el('p', {}, b.why)) : null,
-    b.quote ? el('blockquote', { class: 'pq' }, b.quote) : null,
+    b.quote && !quoteInReview(b) ? el('blockquote', { class: 'pq' }, b.quote) : null,
     (b.pages || []).length ? [railHead('ระหว่างอ่าน · ' + b.pages.length + ' หน้าที่ชอบ'),
       el('ol', { class: 'jr' }, b.pages.map(x => el('li', {},
         el('div', { class: 'jm' }, [x.p ? 'หน้า ' + x.p : '', x.d ? thDate(x.d) : ''].filter(Boolean).join(' · ')),
