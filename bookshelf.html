@@ -229,9 +229,6 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
   .doc blockquote{font-size:20px;line-height:1.85;margin-top:1.8em;margin-bottom:1.8em}
   .endc,.rv{max-width:none}
 }
-/* the original IG story, small, at the end */
-.igs{margin-top:48px}
-.igs img{display:block;width:180px;margin-top:12px;border-radius:10px;box-shadow:0 12px 26px -14px rgba(0,0,0,.4);cursor:zoom-in}
 /* reading now */
 .now{margin:4px 0 30px}
 .nowh{font-size:13px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -593,7 +590,6 @@ function openBook(i){
     : b.status === 'reading' ? el('p', { class: 'notyet' }, 'ยังไม่ได้เก็บหน้าที่ชอบ เจอเมื่อไรจะขึ้นตรงนี้')
     : b.review ? [el('div', { class: 'plbl' }, 'รีวิวเต็ม'), el('div', { class: 'rv doc' }, reviewBody(b.review, b.review_html)), closingCard(b, true)]
       : b.liked ? [el('div', { class: 'plbl' }, 'ชอบตรงไหน'), el('div', { class: 'rv' }, el('p', {}, b.liked)), closingCard(b, false)] : null,
-    !(b.pages || []).length && b.status !== 'reading' && b.image && b.image !== b.face ? el('div', { class: 'igs' }, el('div', { class: 'plbl', style: 'margin-top:0' }, 'story เดิมจาก IG'), el('img', { src: b.image, alt: 'Instagram story ของ ' + b.title, loading: 'lazy', onclick: () => zoom(b.image) })) : null,
     (b.tags || []).length ? el('div', { class: 'ptags' }, b.tags.map(t => el('span', { class: 'tag' }, el('i', {}, '#'), t))) : null].flat(2).filter(Boolean));
   $('.sh').classList.toggle('jbook', !!(b.pages || []).length || b.status === 'reading');
   $('.sh').classList.toggle('rbook', b.status === 'reading');
