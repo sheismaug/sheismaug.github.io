@@ -565,6 +565,13 @@ const zoom = (src, hl) => photoZoom(src, sheet, hl);
 const squash = t => (t || '').replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, ' ').replace(/[\s"“”'‘’.…]+/g, '').toLowerCase();
 // the quote shows once: skip the top quote when the review/ending text already holds it
 const quoteInReview = b => { const q = squash(b.quote); return !!q && [b.review_html, b.review, b.ending].some(t => squash(t).includes(q)); };
+// the quote already opens the page, so drop its exact repeat from the review: a blockquote or a line that is only the quote (never words inside her own sentences)
+function reviewOf(b, txt, rich){
+  const q = squash(b.quote);
+  if (!q) return reviewBody(txt, rich);
+  if (rich) return reviewBody(txt, rich).flat().filter(n => !(n && n.tagName === 'BLOCKQUOTE' && squash(n.textContent) === q));
+  return reviewBody((txt || '').split('\n').filter(l => squash(l) !== q).join('\n').replace(/\n{3,}/g, '\n\n').trim(), rich);
+}
 function openBook(i){
   cur = i; const b = order[i]; if (!b) return;
   $('#shimg').replaceChildren(el('img', { src: b.image, alt: 'Instagram story ของ ' + b.title }));
@@ -585,10 +592,10 @@ function openBook(i){
         el('div', { class: 'jm' }, [x.p ? 'หน้า ' + x.p : '', x.d ? thDate(x.d) : ''].filter(Boolean).join(' · ')),
         el('figure', {}, el('img', { src: x.img, alt: x.q || ('หน้า ' + (x.p || '') + ' ของ ' + b.title), loading: 'lazy', onclick: () => zoom(x.img, x.hl) }), hlSvg(x.hl, 'slice')),
         x.t ? el('p', {}, x.t) : null))),
-      (b.ending || b.review) ? [el('div', { class: 'plbl' }, 'อ่านจบแล้ว'), el('div', { class: 'endc doc' }, reviewBody(b.ending || b.review, b.ending ? '' : b.review_html)), closingCard(b, true)]
+      (b.ending || b.review) ? [el('div', { class: 'plbl' }, 'อ่านจบแล้ว'), el('div', { class: 'endc doc' }, reviewOf(b, b.ending || b.review, b.ending ? '' : b.review_html)), closingCard(b, true)]
         : b.status === 'reading' ? el('p', { class: 'notyet' }, 'ยังอ่านอยู่ อ่านจบแล้วจะมาเขียนตรงนี้') : null]
     : b.status === 'reading' ? el('p', { class: 'notyet' }, 'ยังไม่ได้เก็บหน้าที่ชอบ เจอเมื่อไรจะขึ้นตรงนี้')
-    : b.review ? [el('div', { class: 'plbl' }, 'รีวิวเต็ม'), el('div', { class: 'rv doc' }, reviewBody(b.review, b.review_html)), closingCard(b, true)]
+    : b.review ? [el('div', { class: 'plbl' }, 'รีวิวเต็ม'), el('div', { class: 'rv doc' }, reviewOf(b, b.review, b.review_html)), closingCard(b, true)]
       : b.liked ? [el('div', { class: 'plbl' }, 'ชอบตรงไหน'), el('div', { class: 'rv' }, el('p', {}, b.liked)), closingCard(b, false)] : null,
     (b.tags || []).length ? el('div', { class: 'ptags' }, b.tags.map(t => el('span', { class: 'tag' }, el('i', {}, '#'), t))) : null].flat(2).filter(Boolean));
   $('.sh').classList.toggle('jbook', !!(b.pages || []).length || b.status === 'reading');
