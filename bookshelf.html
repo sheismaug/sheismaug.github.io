@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400..600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#ffffff;--ink:#0d0d0d;--ink2:#3a3a3a;--mut:#7a7a7a;--line:#ececec;--soft:#f6f6f6;--pop:#f5c800}
@@ -132,7 +132,13 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
 .ptitle{font-size:34px;font-weight:500;letter-spacing:-.02em;line-height:1.2;margin-top:10px;text-wrap:balance}
 .pauthor{color:var(--mut);font-size:16px;margin-top:8px}
 .stars{color:var(--ink);letter-spacing:2px;margin-left:6px}
-.pq{margin-top:28px;font-family:'DM Serif Display','Google Sans',sans-serif;font-size:22px;line-height:1.6;font-weight:500;padding-left:18px;border-left:3px solid var(--pop);max-width:30em}
+.pq{margin-top:40px;padding:34px 0 38px;border-top:1px solid #e4e4e4;border-bottom:1px solid #e4e4e4;font-family:'Playfair Display','Google Sans',sans-serif;font-size:34px;line-height:1.14;font-weight:400;letter-spacing:-.02em;color:var(--ink)}
+.pq span{display:block;position:relative;max-width:15em;text-wrap:balance}
+.pq span::before{content:"\201C";position:absolute;left:-.42em}
+.pq span::after{content:"\201D"}
+.pq.th{font-family:'Google Sans',sans-serif;font-weight:400;line-height:1.45;letter-spacing:-.01em}
+.pq.th span{font-size:.86em}
+.pq.th span::before,.pq.th span::after{font-family:'Playfair Display',serif}
 .plbl{font-size:13px;font-weight:600;letter-spacing:.06em;color:#9a9a9a;margin-top:36px}
 /* before reading: why this book */
 .pwhy{margin-top:26px;max-width:36em;background:#f6f6f4;border-radius:16px;padding:16px 20px 18px;position:relative}
@@ -195,7 +201,7 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
 .doc ul,.doc ol{padding-left:1.4em;font-size:17px;line-height:2;color:#262626}
 .doc li+li{margin-top:.3em}
 .doc li::marker{color:var(--mut)}
-.doc blockquote{border-left:3px solid var(--pop);padding:2px 0 2px 20px;font-family:'DM Serif Display','Google Sans',sans-serif;font-size:18px;line-height:2;color:var(--ink);white-space:pre-line}
+.doc blockquote{border-left:3px solid var(--pop);padding:2px 0 2px 20px;font-family:'Playfair Display','Google Sans',sans-serif;font-size:20px;line-height:1.6;color:var(--ink);white-space:pre-line}
 .doc code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:#f1f1f1;padding:.1em .35em;border-radius:5px}
 .doc a{color:inherit;text-decoration:underline;text-decoration-color:var(--pop);text-decoration-thickness:2px;text-underline-offset:3px}
 .doc aside{background:var(--soft);border-radius:14px;padding:16px 20px;font-size:16.5px;line-height:1.95;color:#262626;white-space:pre-line}
@@ -207,18 +213,17 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
 .pz .pzx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:40px;cursor:pointer}
 .pz .pzh{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:13px;pointer-events:none;transition:opacity .3s}
 .pz.zin .pzh{opacity:0}
-/* wide screens: journal books get one calm reading column (cover + title on top); IG books keep their story on the left */
+/* wide screens: every book gets one calm reading column (cover + title on top); IG books show their old story small at the end */
 @media(min-width:821px){
-  .sh.jbook{grid-template-columns:minmax(0,1fr)}
-  .sh.jbook .sh-img{display:none}
-  .sh.jbook .sh-body{padding:46px 64px 80px}
-  .sh.jbook .sh-body>*:not(.sh-top){max-width:600px;margin-left:auto;margin-right:auto}
-  .sh.jbook .sh-body>.plbl{margin-top:48px}
-  .sh:not(.jbook) .jhead img{display:none}
+  .sh{grid-template-columns:minmax(0,1fr)}
+  .sh .sh-img{display:none}
+  .sh-body{padding:46px 64px 80px}
+  .sh-body>*:not(.sh-top){max-width:600px;margin-left:auto;margin-right:auto}
+  .sh-body>.plbl{margin-top:48px}
   .jhead{display:flex;gap:28px;align-items:flex-end;margin-top:8px}
   .jhead img{width:140px;border-radius:8px;box-shadow:0 18px 34px -16px rgba(0,0,0,.45);flex:none}
   .ptitle{font-size:40px;font-weight:600;line-height:1.18}
-  .pq{margin-top:44px;font-size:28px;line-height:1.55;padding-left:22px}
+  .pq{margin-top:44px;padding:40px 0 44px;font-size:44px}
   .doc h3{font-size:22px;margin-top:2em}
   .doc h2{font-size:26px;margin-top:2em}
   .doc blockquote{font-size:20px;line-height:1.85;margin-top:1.8em;margin-bottom:1.8em}
@@ -246,7 +251,7 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
 .sh.rbook .sh-img{display:none}
 .notyet{margin-top:18px;max-width:36em;padding:18px 22px;border-radius:16px;border:1.5px dashed var(--line);color:var(--mut);font-size:15px}
 /* phones: the cover sits at the top next to the title (the full IG story stays at the end for IG books) */
-@media(max-width:820px){.jhead{display:flex;gap:16px;align-items:center;margin-top:4px}.jhead img{width:92px;flex:none;border-radius:8px;box-shadow:0 10px 22px -12px rgba(0,0,0,.4)}.sh.jbook .sh-img{display:none}.endc p{font-size:16.5px;line-height:2}}
+@media(max-width:820px){.jhead{display:flex;gap:16px;align-items:center;margin-top:4px}.jhead img{width:92px;flex:none;border-radius:8px;box-shadow:0 10px 22px -12px rgba(0,0,0,.4)}.sh .sh-img{display:none}.endc p{font-size:16.5px;line-height:2}}
 @media(max-width:820px){
   .wrap{padding:0 16px}
   .bar{margin:0 -16px;padding:12px 16px}
@@ -283,7 +288,7 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
   .sh-body{overflow:visible;padding:0 22px 26px}
   .sh-top{position:sticky;top:0;margin:0 -22px;padding:12px 14px}
   .ptitle{font-size:28px}
-  .pq{font-size:19px}
+  .pq{font-size:30px;padding:28px 0 30px}
   .rv p{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
@@ -574,7 +579,7 @@ function openBook(i){
     b.author ? el('div', { class: 'pauthor' }, b.author, b.rating ? el('span', { class: 'stars' }, stars(b.rating)) : null) : null,
     b.status === 'reading' ? el('div', { class: 'pnow' }, el('i'), 'กำลังอ่าน · ' + nowLine(b)) : null)),
     b.why ? el('div', { class: 'pwhy' }, el('div', { class: 'plbl', style: 'margin-top:0' }, 'ทำไมถึงอยากอ่าน'), el('p', {}, b.why)) : null,
-    b.quote && !quoteInReview(b) ? el('blockquote', { class: 'pq' }, b.quote) : null,
+    b.quote ? el('blockquote', { class: /[\u0E00-\u0E7F]/.test(b.quote) ? 'pq th' : 'pq' }, el('span', {}, b.quote)) : null,
     (b.pages || []).length ? [railHead('ระหว่างอ่าน · ' + b.pages.length + ' หน้าที่ชอบ'),
       el('ol', { class: 'jr' }, b.pages.map(x => el('li', {},
         el('div', { class: 'jm' }, [x.p ? 'หน้า ' + x.p : '', x.d ? thDate(x.d) : ''].filter(Boolean).join(' · ')),
