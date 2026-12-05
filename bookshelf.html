@@ -217,6 +217,7 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
   .jhead{display:flex;gap:22px;align-items:flex-end}
   .jhead img{width:96px;border-radius:8px;box-shadow:0 10px 24px -12px rgba(0,0,0,.4);flex:none}
   .sh.jbook .endc{max-width:none}
+  .sh:not(.jbook) .jhead img{display:none}
 }
 /* reading now */
 .now{margin:4px 0 30px}
@@ -239,7 +240,8 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
 .pnow i{width:7px;height:7px;border-radius:50%;background:var(--pop)}
 .sh.rbook .sh-img{display:none}
 .notyet{margin-top:18px;max-width:36em;padding:18px 22px;border-radius:16px;border:1.5px dashed var(--line);color:var(--mut);font-size:15px}
-@media(max-width:820px){.jhead img{display:none}.endc p{font-size:16.5px;line-height:2}}
+/* phones: the cover sits at the top next to the title (the full IG story stays at the end for IG books) */
+@media(max-width:820px){.jhead{display:flex;gap:16px;align-items:center;margin-top:4px}.jhead img{width:92px;flex:none;border-radius:8px;box-shadow:0 10px 22px -12px rgba(0,0,0,.4)}.sh.jbook .sh-img{display:none}.endc p{font-size:16.5px;line-height:2}}
 @media(max-width:820px){
   .wrap{padding:0 16px}
   .bar{margin:0 -16px;padding:12px 16px}
@@ -549,6 +551,9 @@ function photoZoom(src, host = document.body, hl = null) {
   z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
 }
 const zoom = (src, hl) => photoZoom(src, sheet, hl);
+/* the quote already sits inside the review as a quote block: show it once, where Cheese put it */
+const squash = t => (t || '').replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, ' ').replace(/[\s"“”'‘’.…]+/g, '').toLowerCase();
+const quoteInReview = b => { const q = squash(b.quote); return !!q && [...(b.review_html || '').matchAll(/<blockquote>([\s\S]*?)<\/blockquote>/g)].some(m => squash(m[1]).includes(q)); };
 function openBook(i){
   cur = i; const b = order[i]; if (!b) return;
   $('#shimg').replaceChildren(el('img', { src: b.image, alt: 'Instagram story ของ ' + b.title }));
@@ -557,13 +562,13 @@ function openBook(i){
       el('button', { class: 'ib', 'aria-label': 'เล่มก่อนหน้า', disabled: i === 0 || null, onclick: () => openBook(i - 1) }, '‹'),
       el('button', { class: 'ib', 'aria-label': 'เล่มถัดไป', disabled: i === order.length - 1 || null, onclick: () => openBook(i + 1) }, '›'),
       el('button', { class: 'ib', 'aria-label': 'ปิด', onclick: close }, '✕')),
-    el('div', { class: 'jhead' }, ((b.pages || []).length || b.status === 'reading') ? el('img', { src: b.face || b.image, alt: '' }) : null, el('div', {},
+    el('div', { class: 'jhead' }, el('img', { src: b.face || b.image, alt: '' }), el('div', {},
     el('div', { class: 'pcat', style: '--bg-c:' + colors(b)[0] }, el('i'), b.category),
     el('h2', { class: 'ptitle' }, b.title),
     b.author ? el('div', { class: 'pauthor' }, b.author, b.rating ? el('span', { class: 'stars' }, stars(b.rating)) : null) : null,
     b.status === 'reading' ? el('div', { class: 'pnow' }, el('i'), 'กำลังอ่าน · ' + nowLine(b)) : null)),
     b.why ? el('div', { class: 'pwhy' }, el('div', { class: 'plbl', style: 'margin-top:0' }, 'ทำไมถึงอยากอ่าน'), el('p', {}, b.why)) : null,
-    b.quote ? el('blockquote', { class: 'pq' }, b.quote) : null,
+    b.quote && !quoteInReview(b) ? el('blockquote', { class: 'pq' }, b.quote) : null,
     (b.pages || []).length ? [railHead('ระหว่างอ่าน · ' + b.pages.length + ' หน้าที่ชอบ'),
       el('ol', { class: 'jr' }, b.pages.map(x => el('li', {},
         el('div', { class: 'jm' }, [x.p ? 'หน้า ' + x.p : '', x.d ? thDate(x.d) : ''].filter(Boolean).join(' · ')),
