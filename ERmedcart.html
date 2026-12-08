@@ -327,6 +327,28 @@ body{color:var(--ink)}
 .lost .track{height:10px}
 .lost .v{text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
 
+/* v2.5 เติมล่าสุด + ความเคลื่อนไหว */
+.had{border:1px solid var(--red-b);border-radius:5px;padding:0 5px;line-height:16px;display:inline-block;vertical-align:1px;font-weight:700}
+.expp{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:12.5px;font-weight:500;color:var(--red);white-space:nowrap}
+.expp i{font-style:normal;color:var(--muted);font-weight:400}
+.expp i::before{content:'·';margin-right:5px;color:#c3c6ce}
+.lf{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:10px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.lf1{margin-top:10px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.lv{font-size:16px;font-weight:700;margin-top:1px}
+.lv.old,.lv.old+.lbl{color:var(--red)}
+.mini{margin-top:4px;display:flex;flex-direction:column}
+.mr{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;padding:6px 0;font-size:13px;border-top:1px solid #eceef1}
+.mr .t{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fr3 .inp{font-size:14px;padding:0 8px}
+.mv{display:flex;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #eef0f3}
+.mv:first-child{border-top:0}
+.mt{font-size:12px;color:var(--muted);width:52px;flex:none;line-height:1.35;font-variant-numeric:tabular-nums}
+.mq{font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mq.w{color:var(--red)}
+#pg-report .seg.tabs{grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;scrollbar-width:none}
+#pg-report .seg.tabs::-webkit-scrollbar{display:none}
+#pg-report .seg.tabs .sg{white-space:nowrap;padding:4px 10px}
 </style>
 </head>
 <body>
@@ -355,7 +377,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_dPhW0DORMGlSTc1hzvT4Cw_9ChOlZ0H';
 const PHARMACISTS = ['ภญ.นัยนา', 'ภญ.วนิดา', 'ภญ.อัญชลี', 'ภญ.ยุพิน', 'ภญ.กรรณิกา'];
 const TECHS = ['จพ.วิภารัตน์', 'จพ.ปุญญพัฒน์', 'จพ.ธนารักษ์', 'จพ.สรัล'];
 const FRIDGE = 'ตู้เย็น ER';
-const READ_ACTIONS = { getStockSummary: 1, getStockByDrug: 1, getTodayShiftState: 1, getPendingNurseMisses: 1, getRecentActivity: 1, getDashboardData: 1, getDrugUsageReport: 1 };
+const READ_ACTIONS = { getStockSummary: 1, getStockByDrug: 1, getTodayShiftState: 1, getPendingNurseMisses: 1, getRecentActivity: 1, getDashboardData: 1, getDrugUsageReport: 1, getStockLog: 1 };
 
 /* ---------- API ---------- */
 async function api(action, payload) {
@@ -981,6 +1003,7 @@ function ccLatestLot(id) {
   return lots.slice().sort((a, b) => (b.lastRestock || '').localeCompare(a.lastRestock || '') || b.exp.localeCompare(a.exp))[0];
 }
 const EXP_NEAR_DAYS = 7;   // เกณฑ์เดียวกับ 'ใกล้ EXP' และ edge isExpOut
+const EXP_WHY_DAYS = 0;    // ถามเหตุผล จ่ายผู้ป่วย/ทิ้ง-ถอน เฉพาะล็อตเหลือ < 1 วัน (วิกฤต/หมดอายุ) · 15 พ.ย. 69
 function ccCalc(id) {
   const d = drugById(id), st = CC.st[id], lots = CC.lots[id] || [];
   let disp = 0, wd = 0;
@@ -989,7 +1012,7 @@ function ccCalc(id) {
   lots.forEach(l => {
     const c = Math.min(l.avail, Math.max(0, num(st.counts[l.exp])));
     const miss = l.avail - c;
-    const near = daysBetween(today, l.exp) <= EXP_NEAR_DAYS;
+    const near = daysBetween(today, l.exp) <= EXP_WHY_DAYS;
     /* v2.3: ล็อตใกล้/หมดอายุที่นับได้น้อยลง ต้องเลือกว่า "จ่ายผู้ป่วย" หรือ "ทิ้ง/ถอน" — กันยาหมดอายุถูกนับเป็นการใช้ */
     if (miss > 0 && near && st.why[l.exp] === 'wd') { wd += miss; wdItems.push({ exp: l.exp, qty: miss }); }
     else if (miss > 0) { disp += miss; dispItems.push({ exp: l.exp, qty: miss, real: near }); if (near && !st.why[l.exp]) needWhy.push(l.exp); }
@@ -1023,7 +1046,7 @@ function ccCardOpen(d) {
     const cnt = Math.min(l.avail, Math.max(0, num(st.counts[l.exp])));
     const miss = l.avail - cnt;
     const days = daysBetween(bkkToday(), l.exp);
-    const wdOn = !!st.wd[l.exp], near = days <= EXP_NEAR_DAYS, why = (st.why || {})[l.exp];
+    const wdOn = !!st.wd[l.exp], near = days <= EXP_WHY_DAYS, why = (st.why || {})[l.exp];
     const expTag = days < 0 ? ' <span class="lbl" style="color:var(--red);font-weight:600">หมดอายุแล้ว</span>' : days < 7 ? ' <span class="lbl" style="color:var(--red);font-weight:600">อีก ' + days + ' วัน</span>' : '';
     const tag = expTag + (wdOn ? '<br><span style="font-size:13px;color:var(--sub)">ถอนออก ' + cnt + '</span>'
       : miss > 0 ? (near && why === 'wd' ? '<br><span style="font-size:13px;color:var(--sub)">ถอนออก ' + miss + ' (หมดอายุ)</span>' : '<br><span style="font-size:13px;color:var(--red);font-weight:600">ขาด ' + miss + '</span>') : '');
@@ -1601,7 +1624,49 @@ async function submitRecord(btn) {
 /* ============================================================
    Stock รถยา + ฟอร์มเพิ่ม/แก้ไขยา (bottom sheet เดียว)
    ============================================================ */
-const STK = { filter: 'all', q: '', open: null };
+const STK = { filter: 'all', q: '', open: null, recent: null, recentAt: 0, hist: {} };
+const OLD_DAYS = 30;
+/* getStockLog ต้องได้ array — ถ้า edge function ยังไม่ได้ deploy จะได้ {success:false} → แจ้งให้ชัด */
+async function apiLog(payload) { const r = await api('getStockLog', payload); if (!Array.isArray(r)) throw new Error((r && r.message && /unknown action/.test(r.message)) ? 'เซิร์ฟเวอร์ยังไม่ได้อัปเดต (deploy edge function ก่อน)' : ((r && r.message) || 'ข้อมูลผิดรูปแบบ')); return r; }
+const MV_ACT = { RESTOCK: 'เติม', DISPENSE: 'จ่าย', WITHDRAW: 'ถอนออก' };
+/* ยาที่เติมใน 30 วันล่าสุด (โหลดครั้งเดียว/5 นาที) → ใช้กับตัวกรอง "ไม่ได้เติม > 30 วัน" */
+function stkLoadRecent() {
+  if (STK.recentAt && Date.now() - STK.recentAt < 300000) return;
+  STK.recentAt = Date.now();
+  apiLog({ type: 'RESTOCK', from: addDays(bkkToday(), -OLD_DAYS), to: bkkToday() })
+    .then(rows => { STK.recent = new Set((rows || []).map(r => r.drug_id)); if (APP.page === 'stock') renderStock(); })
+    .catch(() => { STK.recentAt = 0; });
+}
+/* ประวัติรายตัว: เติมล่าสุด + 3 ครั้งล่าสุด */
+function stkLoadHist(id, force) {
+  if (!id || (STK.hist[id] && !force)) return;
+  STK.hist[id] = { loading: true };
+  Promise.all([apiLog({ drug_id: id, type: 'RESTOCK', limit: 1 }), apiLog({ drug_id: id, limit: 3 })])
+    .then(([a, b]) => { STK.hist[id] = { last: (a || [])[0] || null, recent: b || [] }; })
+    .catch(e => { STK.hist[id] = { err: e.message }; })
+    .then(() => { if (APP.page === 'stock' && STK.open === id) renderStockList(); });
+}
+function stkHist(d) {
+  const H = STK.hist[d.id];
+  if (!H || H.loading) return '<div class="lf1"><div class="lbl">กำลังโหลดประวัติการเติม…</div></div>';
+  if (H.err) return '<div class="lf1"><div class="lbl">โหลดประวัติไม่ได้ · <button class="lnk" type="button" onclick="stkLoadHist(\'' + d.id + '\',true)">ลองใหม่</button></div></div>';
+  const l = H.last;
+  let h = !l ? '<div class="lf1"><div class="lbl">เติมล่าสุด</div><div class="lv old">ยังไม่มีบันทึกการเติม</div></div>'
+    : (() => { const old = daysBetween(tsDate(l.timestamp), bkkToday()) > OLD_DAYS, cell = (k, v, sub, cls) => '<div><div class="lbl">' + k + '</div><div class="lv' + (cls || '') + '">' + v + '</div>' + (sub ? '<div class="lbl">' + sub + '</div>' : '') + '</div>';
+        return '<div class="lf">' + cell('เติมล่าสุด', esc(thDate(l.timestamp)), esc(tsTime(l.timestamp)) + ' น.', old ? ' old' : '') + cell('จำนวนที่เติม', '+' + Math.abs(l.qty_change) + ' ' + esc(d.unit)) + cell('ผู้เติม', esc(l.pharmacist_name || '—')) + '</div>'; })();
+  if (H.recent.length) h += '<div class="mini"><div class="lbl" style="padding:8px 0 2px">ความเคลื่อนไหวล่าสุด</div>' + H.recent.map(r => '<div class="mr"><span class="t">' + esc(thDateShort(r.timestamp)) + ' ' + esc(tsTime(r.timestamp)) + '</span><span>' + (MV_ACT[r.action] || esc(r.action)) + ' ' + (r.qty_change > 0 ? '+' : '') + r.qty_change + '</span><span class="t">' + esc(r.pharmacist_name || '') + '</span></div>').join('') + '</div>';
+  if (APP.role === 'pharm') h += '<button class="lnk" type="button" style="margin-top:6px" onclick="mvOpenDrug(\'' + d.id + '\')">ดูประวัติทั้งหมด →</button>';
+  return h;
+}
+/* ใกล้ EXP แบบข้อความ (หน้า Stock) */
+function stkPill(d) {
+  const f = flags(d);
+  if (f.near && !f.nurse && !f.empty && d.status !== 'danger' && d.status !== 'critical') {
+    const n = daysBetween(bkkToday(), d.exp);
+    return '<span class="expp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>EXP ' + esc(expShort(d.exp)) + '<i>' + (n <= 0 ? 'หมดวันนี้' : 'อีก ' + n + ' วัน') + '</i></span>';
+  }
+  return statusPill(d, { ignoreDone: true });
+}
 const TYPE_TH = { inject: 'ยาฉีด', oral: 'ยากิน', other: 'อื่นๆ' };
 const UNITS = ['amp', 'vial', 'ซอง', 'ขวด', 'หลอด', 'ชิ้น', 'เม็ด', 'อื่นๆ'];
 
@@ -1611,6 +1676,7 @@ PAGES.stock = {
   topAction: () => APP.role === 'pharm' ? '<button class="btn sm" type="button" onclick="openDrugSheet()">+ เพิ่มยา</button>' : (APP.role === 'nurse' ? '<button class="chip" type="button" onclick="doLogout()">ออกจากระบบ</button>' : ''),
   render: (o) => {
     if (o.filter) STK.filter = o.filter;
+    STK.hist = {};
     renderStock();
     loadDrugs().then(() => { if (APP.page === 'stock') { renderStock(); setTop('stock'); } }).catch(() => {});
   },
@@ -1624,6 +1690,7 @@ function stkMatch(d) {
     case 'low': return f.low;
     case 'had': return d.had;
     case 'fridge': return d.location === FRIDGE;
+    case 'old': return !!STK.recent && !STK.recent.has(d.id);
     default: return true;
   }
 }
@@ -1631,10 +1698,12 @@ function renderStock() {
   const D = APP.drugs, c = {
     all: D.length, expired: D.filter(d => flags(d).expired).length, near: D.filter(d => flags(d).near).length,
     low: D.filter(d => flags(d).low).length, had: D.filter(d => d.had).length, fridge: D.filter(d => d.location === FRIDGE).length,
+    old: STK.recent ? D.filter(d => !STK.recent.has(d.id)).length : '…',
   };
+  stkLoadRecent();
   let h = '<div style="position:relative"><label for="stk-q" class="sr">ค้นหาชื่อยา</label><input id="stk-q" class="inp" placeholder="ค้นหาชื่อยา" value="' + esc(STK.q) + '" oninput="STK.q=this.value;renderStockList()" style="padding-left:38px"><span style="position:absolute;left:12px;top:12px">' + svg('search', 18, '#5b6280', 2) + '</span></div>';
   h += '<div class="chips" role="group" aria-label="ตัวกรอง">' + [
-    ['all', 'ทั้งหมด', ''], ['expired', 'หมดอายุ/วิกฤต', 'var(--red)'], ['near', 'ใกล้ EXP', 'var(--amb-dot)'], ['low', 'ไม่ครบ', 'var(--blu)'], ['had', 'HAD', ''], ['fridge', 'ตู้เย็น', ''],
+    ['all', 'ทั้งหมด', ''], ['expired', 'หมดอายุ/วิกฤต', 'var(--red)'], ['near', 'ใกล้ EXP', 'var(--amb-dot)'], ['low', 'ไม่ครบ', 'var(--blu)'], ['had', 'HAD', ''], ['fridge', 'ตู้เย็น', ''], ['old', 'ไม่ได้เติม > ' + OLD_DAYS + ' วัน', ''],
   ].map(([k, l, col]) => '<button type="button" class="chip' + (STK.filter === k ? ' on' : '') + '" aria-pressed="' + (STK.filter === k) + '" onclick="STK.filter=\'' + k + '\';renderStock()">' + (col ? '<span class="dot" style="background:' + col + '"></span>' : '') + l + ' <b>' + c[k] + '</b></button>').join('') + '</div>';
   h += '<div class="lbl">ใกล้ EXP = เหลือ &lt; 7 วัน · วิกฤต = &lt; 1 วัน (เกณฑ์เดียวกับ LINE แจ้งเตือน)</div>';
   h += '<div id="stk-list" style="display:flex;flex-direction:column;gap:10px"></div>';
@@ -1648,23 +1717,25 @@ function renderStockList() {
   list.forEach(d => { const k = shelfKey(d), g = groups[groups.length - 1]; if (g && g.k === k) g.items.push(d); else groups.push({ k: k, items: [d] }); });
   $('stk-list').innerHTML = groups.map(g => '<div class="shelf">' + esc(shelfName(g.k)) + ' · ' + g.items.length + ' รายการ</div><div class="group">' +
     g.items.map(d => STK.open === d.id ? stkOpen(d) : stkClosed(d)).join('') + '</div>').join('');
+  stkLoadHist(STK.open);
 }
 /* ในกลุ่มชั้นแล้ว ป้ายแสดงแค่ กล่อง · ช่อง · ตู้เย็นไม่ต้องมีป้าย */
 function stkLoc(d) { return d.location === FRIDGE ? '' : '<br>' + locPill(d, false); }
 function stkQty(d) { return '<span class="qtxt"' + (d.cur < d.target ? ' style="color:var(--red)"' : '') + '>' + d.cur + '<span class="lbl">/' + d.target + ' ' + esc(d.unit) + '</span></span>'; }
 function stkClosed(d) {
-  const p = statusPill(d, { ignoreDone: true });
+  const p = stkPill(d);
   return '<button class="gr" type="button" onclick="STK.open=\'' + d.id + '\';renderStockList()" aria-expanded="false">' +
     '<span class="grow"><span class="nm">' + esc(d.name) + '</span>' + hadTag(d) + stkLoc(d) + (p ? '<span style="display:block;margin-top:4px;text-align:left">' + p + '</span>' : '') + '</span>' + stkQty(d) + '</button>';
 }
 function stkOpen(d) {
-  const p = statusPill(d, { ignoreDone: true });
+  const p = stkPill(d);
   return '<div class="gr" style="flex-direction:column;align-items:stretch;background:var(--soft)">' +
     '<button type="button" style="display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:0;color:inherit" onclick="STK.open=null;renderStockList()" aria-expanded="true">' +
     '<span class="grow"><span class="nm">' + esc(d.name) + '</span>' + hadTag(d) + stkLoc(d) + (p ? '<span style="display:block;margin-top:4px">' + p + '</span>' : '') + '</span>' + stkQty(d) + '</button>' +
     '<div class="dl" style="margin-top:10px"><div><div class="lbl">EXP ใกล้สุด</div><div class="dv">' + esc(d.exp ? expFull(d.exp) : '—') + '</div></div>' +
     '<div><div class="lbl">ประเภท</div><div class="dv">' + esc(TYPE_TH[d.type] || d.type) + '</div></div>' +
     '<div><div class="lbl">' + (d.pack_size ? 'เม็ด/ซอง' : 'ที่เก็บ') + '</div><div class="dv">' + esc(d.pack_size ? d.pack_size + ' เม็ด' : d.location) + '</div></div></div>' +
+    stkHist(d) +
     (APP.role === 'pharm' ? '<div class="row" style="gap:8px;margin-top:10px"><button class="btn2" type="button" onclick="openDrugSheet(\'' + d.id + '\')">แก้ไขข้อมูลยา</button><button class="btn sm grow" type="button" onclick="go(\'cart\',{open:\'' + d.id + '\'})">ตรวจ/เติมในรถ →</button></div>' : '') +
   '</div>';
 }
@@ -1884,16 +1955,80 @@ function renderReport() {
   let h = '<div class="card no-print" style="gap:10px"><div class="chips">' +
     [['7', '7 วัน'], ['month', 'เดือนนี้'], ['90', '3 เดือน']].map(([k, l]) => '<button class="chip' + (RPT.preset === k ? ' on' : '') + '" type="button" onclick="rptPreset(\'' + k + '\')">' + l + '</button>').join('') +
     '<button class="chip' + (RPT.preset === 'custom' ? ' on' : '') + '" type="button" onclick="rptCustom()">' + (RPT.preset === 'custom' ? esc(thDateShort(RPT.from) + ' – ' + thDateShort(RPT.to)) : 'กำหนดเอง') + '</button>' +
-    '<button class="chip" id="rpt-xlsx" type="button" onclick="rptExport(this)" style="margin-left:auto">' + svg('down', 16, 'currentColor', 2) + 'Excel</button></div>' +
-    '<div class="seg tabs" role="tablist">' + [['overview', 'ภาพรวม'], ['stock', 'ยา & Stock'], ['safety', 'ความปลอดภัย'], ['work', 'ภาระงาน'], ['history', 'ประวัติเวร']]
+    (RPT.tab === 'move' ? '' : '<button class="chip" id="rpt-xlsx" type="button" onclick="rptExport(this)" style="margin-left:auto">' + svg('down', 16, 'currentColor', 2) + 'Excel</button>') + '</div>' +
+    '<div class="seg tabs" role="tablist">' + [['overview', 'ภาพรวม'], ['stock', 'ยา & Stock'], ['safety', 'ความปลอดภัย'], ['work', 'ภาระงาน'], ['history', 'ประวัติเวร'], ['move', 'ความเคลื่อนไหว']]
       .map(([k, l]) => '<button class="sg' + (RPT.tab === k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (RPT.tab === k) + '" onclick="RPT.tab=\'' + k + '\';renderReport()">' + l + '</button>').join('') + '</div></div>';
-  if (RPT.err) h += errorBox('โหลดรายงานไม่ได้: ' + RPT.err, 'rptLoad()');
+  if (RPT.tab === 'move') h += rptMoves();
+  else if (RPT.err) h += errorBox('โหลดรายงานไม่ได้: ' + RPT.err, 'rptLoad()');
   else if (RPT.loading || !RPT.data) h += skeleton(4);
   else {
     const m = rptDerive(RPT.data);
     h += RPT.tab === 'overview' ? rptOverview(m) : RPT.tab === 'stock' ? rptStock() : RPT.tab === 'safety' ? rptSafety(m) : RPT.tab === 'work' ? rptWork(m) : rptHistory(m);
   }
   $('pg-report').innerHTML = '<div class="wrap wide">' + h + '</div>';
+  if (RPT.tab === 'move') { mvRenderList(); const on = document.querySelector('#pg-report .seg.tabs .sg.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+}
+
+/* ---------- v2.5 ความเคลื่อนไหว (er_stock_log) ---------- */
+const MVS = { q: '', type: '', who: '', key: '', rows: null, loading: false, err: null, shown: 50 };
+function mvOpenDrug(id) { const d = drugById(id); MVS.q = d ? d.name : ''; MVS.type = ''; MVS.who = ''; RPT.tab = 'move'; if (!RPT.from) rptPreset('90', true); else if (RPT.preset === '7' || RPT.preset === 'month') rptPreset('90', true); go('report'); }
+async function mvLoad() {
+  const key = RPT.from + RPT.to;
+  MVS.key = key; MVS.loading = true; MVS.err = null; MVS.rows = null; mvRenderList();
+  try { const [r] = await Promise.all([apiLog({ from: RPT.from, to: RPT.to }), APP.drugs.length ? null : loadDrugs().catch(() => null)]); if (MVS.key === key) MVS.rows = r; }
+  catch (e) { if (MVS.key === key) MVS.err = e.message; }
+  if (MVS.key === key) { MVS.loading = false; if (APP.page === 'report' && RPT.tab === 'move') mvRenderList(); }
+}
+function mvFiltered() {
+  const q = MVS.q.trim().toLowerCase();
+  return (MVS.rows || []).filter(r => {
+    if (MVS.type && r.action !== MVS.type) return false;
+    if (MVS.who && r.pharmacist_name !== MVS.who) return false;
+    if (q) { const d = drugById(r.drug_id); if (!String(d ? d.name : r.drug_id).toLowerCase().includes(q)) return false; }
+    return true;
+  });
+}
+function rptMoves() {
+  const people = [...new Set((MVS.rows || []).map(r => r.pharmacist_name).filter(Boolean))].sort();
+  if (MVS.who && people.indexOf(MVS.who) < 0) people.unshift(MVS.who);
+  return '<div style="position:relative"><label for="mv-q" class="sr">ค้นหาชื่อยา</label><input id="mv-q" class="inp" placeholder="ค้นหาชื่อยา" value="' + esc(MVS.q) + '" oninput="MVS.q=this.value;MVS.shown=50;mvRenderList()" style="padding-left:38px"><span style="position:absolute;left:12px;top:12px">' + svg('search', 18, '#5b6280', 2) + '</span></div>' +
+    '<div class="fr3"><label class="sr" for="mv-t">ประเภท</label><select id="mv-t" class="inp" onchange="MVS.type=this.value;MVS.shown=50;mvRenderList()">' + [['', 'ทุกประเภท'], ['RESTOCK', 'เติม'], ['DISPENSE', 'จ่าย'], ['WITHDRAW', 'ถอนออก']].map(([k, l]) => '<option value="' + k + '"' + (MVS.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
+    '<label class="sr" for="mv-w">ผู้บันทึก</label><select id="mv-w" class="inp" data-k="' + (MVS.rows ? esc(MVS.key) : '') + '" onchange="MVS.who=this.value;MVS.shown=50;mvRenderList()"><option value="">ทุกคน</option>' + people.map(p => '<option' + (MVS.who === p ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '</select>' +
+    '<button class="btn2" type="button" onclick="mvExport(this)" style="min-height:44px;padding:0 8px;font-size:13px">' + svg('down', 16, 'currentColor', 2) + ' Excel</button></div>' +
+    '<div id="mv-list" style="display:flex;flex-direction:column;gap:10px"></div>';
+}
+function mvRenderList() {
+  const el = $('mv-list'); if (!el) return;
+  if (MVS.key !== RPT.from + RPT.to && !MVS.loading) { mvLoad(); return; }
+  if (MVS.err) { el.innerHTML = errorBox('โหลดความเคลื่อนไหวไม่ได้: ' + MVS.err, 'mvLoad()'); return; }
+  if (MVS.loading || !MVS.rows) { el.innerHTML = skeleton(3); return; }
+  const w = $('mv-w'); if (w && w.dataset.k !== MVS.key) { renderReport(); return; }   // เติมรายชื่อคนหลังโหลดเสร็จ
+  const R = mvFiltered();
+  let h = '<span class="lbl">' + R.length + ' รายการ · ' + esc(thDate(RPT.from)) + ' – ' + esc(thDate(RPT.to)) + '</span>';
+  if (!R.length) h += '<div class="group"><div class="empty">ไม่พบรายการ</div></div>';
+  else {
+    h += '<div class="group">' + R.slice(0, MVS.shown).map(r => { const d = drugById(r.drug_id); return '<div class="mv"><span class="mt">' + esc(thDateShort(r.timestamp)) + '<br>' + esc(tsTime(r.timestamp)) + '</span><span class="grow"><span class="nm">' + esc(d ? d.name : r.drug_id) + '</span><span class="lbl" style="display:block">' + esc(r.pharmacist_name || '—') + '</span></span><span class="mq' + (r.action === 'WITHDRAW' ? ' w' : '') + '">' + (MV_ACT[r.action] || esc(r.action)) + ' ' + (r.qty_change > 0 ? '+' : '') + r.qty_change + '</span></div>'; }).join('') + '</div>';
+    if (R.length > MVS.shown) h += '<button class="btn2" type="button" style="align-self:center" onclick="MVS.shown+=50;mvRenderList()">แสดงเพิ่ม (' + (R.length - MVS.shown) + ')</button>';
+  }
+  el.innerHTML = h;
+}
+async function mvExport(btn) {
+  if (!MVS.rows) { toast('ยังโหลดข้อมูลไม่เสร็จ', 'err'); return; }
+  setBusy(btn, true, '…');
+  try {
+    const X = await loadXlsx(), R = mvFiltered();
+    const aoa = [['วันที่', 'เวลา', 'ยา', 'รายการ', 'จำนวน', 'หน่วย', 'คงเหลือก่อน', 'คงเหลือหลัง', 'Lot', 'EXP', 'ผู้บันทึก', 'อ้างอิง']].concat(R.map(r => {
+      const d = drugById(r.drug_id);
+      return [tsDate(r.timestamp), tsTime(r.timestamp), d ? d.name : r.drug_id, MV_ACT[r.action] || r.action, r.qty_change, d ? d.unit : '', r.qty_before ?? '', r.qty_after ?? '', r.lot_number, r.exp_date, r.pharmacist_name, r.ref_rx];
+    }));
+    const ws = X.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [10, 6, 30, 8, 7, 7, 10, 10, 12, 11, 14, 14].map(w => ({ wch: w }));
+    ws['!autofilter'] = { ref: 'A1:L' + Math.max(1, aoa.length) };
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'ความเคลื่อนไหว');
+    X.writeFile(wb, 'ERmedcart_movement_' + RPT.from + '_' + RPT.to + '.xlsx', { compression: true });
+    toast('ดาวน์โหลด Excel แล้ว');
+  } catch (e) { toast(e.message, 'err'); }
+  setBusy(btn, false);
 }
 
 /* ---------- derive ---------- */
