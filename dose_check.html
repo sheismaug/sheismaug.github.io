@@ -334,7 +334,7 @@ const ORAL = [
         {ind:'ติดเชื้อทั่วไป', t:'day', lo:25, hi:50, div:[3,2], max1:500}]},
  {n:'Amoxi-clav', g:'abx', ic:'petri', forms:[{k:'liq',label:'น้ำ 400+57 mg/5 ml',mgml:80,bottle:70},{k:'tab',label:'เม็ด 875+125 mg',mg:875}],
   rows:[{ind:'ติดเชื้อทั่วไป (คิดเป็น amoxicillin)', t:'day', lo:25, hi:45, div:[2], max1:875, note:'สูตร 7:1 ไม่ใช้ high dose 90 mg/kg (clavulanate เกิน → ท้องเสีย)'}]},
- {n:'Azithromycin', g:'abx', ic:'petri', forms:[{k:'cap',label:'แคปซูล 250 mg',mg:250}],
+ {n:'Azithromycin', g:'abx', ic:'petri', forms:[{k:'liq',label:'น้ำ 200 mg/5 ml (15 ml)',mgml:40,bottle:15},{k:'cap',label:'แคปซูล 250 mg',mg:250}],
   rows:[{ind:'ทั่วไป', t:'dose', lo:5, hi:5, perDay:[1], max1:250, days:5, load:{mgkg:10, max:500}, freqTxt:'วันละครั้ง × 5 วัน (วันแรก 10 mg/kg)'},
         {ind:'Pharyngitis', t:'dose', lo:12, hi:12, perDay:[1], max1:500, days:5}]},
  {n:'Bromhexine', g:'sym', ic:'lungs', forms:[{k:'tab',label:'เม็ด 8 mg',mg:8,split:true}],
@@ -434,6 +434,10 @@ const INJ = [
   rows:[{ind:'ติดเชื้อ anaerobe', t:'day', lo:30, hi:30, div:[3,4], maxD:4000}]},
  {n:'Penicillin G sodium', g:'abx', ic:'syringe', unitName:'U', forms:[{k:'vial',label:'5 MU vial'}],
   rows:[{ind:'ติดเชื้อทั่วไป', t:'day', lo:25000, hi:400000, div:[6,4], maxD:24000000}]},
+ {n:'Hyoscine butylbromide', g:'other', ic:'syringe', forms:[{k:'amp',label:'20 mg/ml',mgml:20}],
+  rows:[{ind:'ปวดเกร็งท้อง (IV/IM)', t:'fixed', bands:[[0,5,0.5,0.5,1],[5,12,5,10],[12,99,10,20]], maxByAge:[[0,5,5],[5,12,10],[12,99,20]], perDay:[1,2,3,4], freqTxt:'ครั้งเดียว ซ้ำได้หลัง 30 นาทีถ้าจำเป็น', maxTxt:'max/วัน: < 5 ปี 1.5 mg/kg (≤ 15 mg) · 5–11 ปี 30 mg · ≥ 12 ปี 80 mg', note:'อิง BNFc · ≥ 1 เดือน · IV ช้าๆ ≥ 1 นาที', minAge:1/12}]},
+ {n:'Metoclopramide', g:'other', ic:'syringe', forms:[{k:'amp',label:'10 mg/2 ml',mgml:5}],
+  rows:[{ind:'คลื่นไส้อาเจียน (IV/IM)', t:'dose', lo:0.1, hi:0.15, perDay:[3,1], max1:10, maxDkg:0.5, maxD:30, freqTxt:'วันละ ≤ 3 ครั้ง', maxTxt:'max 0.5 mg/kg/วัน (≤ 30 mg/วัน)', note:'ห้าม < 1 ปี · ใช้ ≤ 5 วัน · ระวัง EPS/dystonia · IV ช้าๆ ≥ 3 นาที', minAge:1}]},
  {n:'Omeprazole', g:'other', ic:'syringe', forms:[{k:'vial',label:'40 mg vial'}],
   rows:[{ind:'เลือดออกทางเดินอาหาร/งดกิน', t:'dose', lo:0.5, hi:1, perDay:[1], max1:40, freqTxt:'q24h'}]}
 ];
@@ -1395,8 +1399,19 @@ function drugCard(tab, di) {
     const days = num(st.days) || row.days || null;
     let v = '—', calc = 'ใส่จำนวนวันเพื่อคำนวณ';
     if (days) {
-      if (A.kind === 'ml' && f.bottle) { const tot = A.hi * T.perDay * days; v = Math.ceil(tot / f.bottle - 1e-9) + ' ขวด'; calc = fmt(A.hi) + ' ml × ' + T.perDay + ' × ' + days + ' วัน = ' + fmt(tot) + ' ml · ขวดละ ' + f.bottle + ' ml'; }
-      else if (A.kind === 'tab') { const tot = A.n * T.perDay * days; v = fmt(Math.ceil(tot)) + ' ' + (f.k === 'cap' ? 'แคปซูล' : 'เม็ด'); calc = fmt(A.n) + ' × ' + T.perDay + ' × ' + days + ' วัน'; }
+      const ld = T.load && days > 1;
+      if (A.kind === 'ml' && f.bottle) {
+        const lml = ld ? Math.round(T.load / f.mgml * 10) / 10 : 0;
+        const tot = ld ? lml * T.perDay + A.hi * T.perDay * (days - 1) : A.hi * T.perDay * days;
+        v = Math.ceil(tot / f.bottle - 1e-9) + ' ขวด';
+        calc = (ld ? 'วันแรก ' + fmt(lml) + ' ml + ' + fmt(A.hi) + ' ml × ' + T.perDay + ' × ' + (days - 1) + ' วัน' : fmt(A.hi) + ' ml × ' + T.perDay + ' × ' + days + ' วัน') + ' = ' + fmt(tot) + ' ml · ขวดละ ' + f.bottle + ' ml';
+      }
+      else if (A.kind === 'tab') {
+        const ln = ld ? (f.split ? Math.ceil(T.load / f.mg * 2) / 2 : Math.ceil(T.load / f.mg - 1e-9)) : 0;
+        const tot = ld ? ln * T.perDay + A.n * T.perDay * (days - 1) : A.n * T.perDay * days;
+        v = fmt(Math.ceil(tot)) + ' ' + (f.k === 'cap' ? 'แคปซูล' : 'เม็ด');
+        calc = ld ? 'วันแรก ' + fmt(ln) + ' + ' + fmt(A.n) + ' × ' + T.perDay + ' × ' + (days - 1) + ' วัน' : fmt(A.n) + ' × ' + T.perDay + ' × ' + days + ' วัน';
+      }
     }
     h += `<div class="box"><img src="${I('clipboard')}" alt=""><span class="k">จ่ายทั้งหมด</span><span class="v">${v}</span><span class="calc">${calc}</span><label class="mini">นาน<input inputmode="numeric" data-days="1" value="${esc(st.days || row.days || '')}" aria-label="จำนวนวัน">วัน</label></div>`;
   }
