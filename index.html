@@ -372,15 +372,17 @@ function search(){
 }
 $('q').addEventListener('input',search);
 $('q').addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&hits.length)location.href=T[hits[0]].h;
+  if(e.key==='Enter'&&hits.length)location.href=T[hits.includes(sel)?sel:hits[0]].h;
   if(e.key==='Escape'){$('q').value='';search();$('q').blur()}
 });
 addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
 
 /* hover / focus on a launcher item features it */
 const launch=$('launch');
-launch.addEventListener('pointerover',e=>{const a=e.target.closest('[data-i]');if(a&&+a.dataset.i!==sel){feature(+a.dataset.i);auto()}});
-launch.addEventListener('focusin',e=>{const a=e.target.closest('[data-i]');if(a&&+a.dataset.i!==sel){feature(+a.dataset.i);auto()}});
+/* while searching, only matching items can take over, so the arrow keeps the first match */
+function pick(e){const a=e.target.closest('[data-i]');if(!a)return;const i=+a.dataset.i;if($('q').value.trim()&&!hits.includes(i))return;if(i!==sel){feature(i);auto()}}
+launch.addEventListener('pointerover',pick);
+launch.addEventListener('focusin',pick);
 
 /* parallax */
 const parts=[...$('scene').querySelectorAll('.p')];
