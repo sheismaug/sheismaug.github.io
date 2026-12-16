@@ -98,6 +98,28 @@ h1 span{display:inline-block;width:.2em;height:.2em;border-radius:50%;background
 .end{flex:none;width:12px;height:64px;margin-left:6px;border-radius:3px 3px 0 0;background:var(--pop);align-self:flex-end}
 .empty{padding:60px 0;color:var(--mut);text-align:center;width:100%}
 
+/* turn-out shelf: one row of spines; the picked book turns its real cover to face out */
+.row{display:flex;align-items:flex-end;gap:5px;margin-top:40px;padding:80px 20px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,var(--ml,#000),#000 48px,#000 calc(100% - 48px),var(--mr,#000));mask-image:linear-gradient(90deg,var(--ml,#000),#000 48px,#000 calc(100% - 48px),var(--mr,#000))}
+.row::-webkit-scrollbar{display:none}
+.row.fl{--ml:transparent}.row.fr{--mr:transparent}
+.row .sp .no{display:none}
+.row .sp[aria-pressed="true"]{transform:none;box-shadow:none}
+.face{flex:none;height:300px;margin:0 12px;position:relative;padding:0;transform-origin:left center;animation:turn .6s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.face img{height:100%;width:auto;display:block;border-radius:2px 6px 6px 2px;background:var(--soft);box-shadow:0 24px 40px -18px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.12)}
+.face::after{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.16) 40%,transparent);border-radius:2px 0 0 2px;pointer-events:none}
+.face:hover img{box-shadow:0 30px 46px -18px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.12)}
+@keyframes turn{from{transform:rotateY(-80deg);opacity:.3}to{transform:none;opacity:1}}
+.ledge{height:10px;border-radius:0 0 4px 4px;background:linear-gradient(#efe9de,#e3dccf);box-shadow:0 18px 26px -16px rgba(60,40,10,.35)}
+.cnt{font-size:13px;color:var(--mut);margin-top:12px;text-align:right;font-variant-numeric:tabular-nums}
+.info{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;margin:30px 0 100px;align-items:start}
+.info .c{font-size:13px;color:var(--mut);margin-bottom:8px}
+.info h2{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+.info .a{color:var(--ink2);margin-top:8px}
+.info .stars{display:block;margin:10px 0 0;font-size:13px}
+.info p{font-size:16.5px;line-height:1.9;color:#262626;border-left:3px solid var(--pop);padding-left:18px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.info .go{display:inline-flex;margin-top:18px;background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:500;transition:.2s}
+.info .go:hover{color:var(--pop)}
+@media(max-width:820px){.row{margin:26px -16px 0;padding:50px 16px 0}.face{height:220px;margin:0 8px}.ledge{margin:0 -16px;border-radius:0}.info{grid-template-columns:1fr;gap:0;margin:22px 0 80px}.info h2{font-size:24px}.info p{margin-top:16px;font-size:16px}}
 /* picked book */
 .pick{display:flex;gap:24px;margin:40px 0 0;padding:20px;border:1px solid var(--line);border-radius:20px;max-width:780px;text-align:left;width:100%;transition:border-color .2s,box-shadow .2s}
 .pick:hover{border-color:#d6d6d6;box-shadow:0 14px 30px -20px rgba(0,0,0,.3)}
@@ -324,9 +346,8 @@ dialog.sheet[open]{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
   <section class="now" id="now" hidden></section>
   <div id="barsent" style="height:1px"></div>
   <nav class="bar" id="bar" aria-label="หมวดหนังสือ"><span id="chips" style="display:contents"></span><span class="grow"></span><label class="srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ค้นหาเล่ม" aria-label="ค้นหาหนังสือ"></label></nav>
-  <main class="wall" id="wall"></main>
-  <button class="pick" id="pick" aria-label="เปิดโน้ตเล่มนี้"></button>
-  <p class="hint">แตะสันหนังสือเพื่อหยิบออกมาดู</p>
+  <main id="wall"><div class="row" id="row"></div><div class="ledge"></div><p class="cnt" id="cnt"></p></main>
+  <section class="info" id="info" aria-live="polite"></section>
 </div>
 <footer><span>sheislab · reading log</span><span>sheismaug.github.io</span></footer>
 <dialog class="sheet" id="sheet" aria-label="โน้ตหนังสือ"><div class="sh"><div class="sh-img" id="shimg"></div><div class="sh-body" id="shbody"></div></div></dialog>
@@ -413,49 +434,53 @@ function spine(b){
   const H = 196 + h % 56, W = 40 + (h >> 6) % 16, nf = Math.min(3, (b.pages || []).length + (b.quote ? 1 : 0));
   return el('button', { class: 'sp' + (lum(bg) > 225 ? ' lt' : ''), 'aria-pressed': String(b === picked), 'aria-label': b.title, title: b.title,
     style: `--bg-c:${bg};--fg-c:${fg};--ac-c:${ac};--h:${H}px;--hm:${Math.round(H * .72)};--w:${W}px`,
-    onclick: () => { hidePeek(); if (b === picked && phone.matches) return openBook(order.indexOf(b)); pick(b); },
-    onpointerenter: e => { if (e.pointerType === 'mouse' && hover.matches) showPeek(b, e.currentTarget); }, onpointerleave: hidePeek },
+    'data-id': b.id, onclick: () => pick(b) },
     nf ? el('span', { class: 'fl', 'aria-hidden': 'true' }, Array.from({ length: nf }, () => el('i'))) : null,
     el('span', { class: 'tt' }, shortTitle(b.title)), el('span', { class: 'au' }, lastName(b.author)),
     b._n ? el('span', { class: 'no', 'aria-hidden': 'true' }, String(b._n).padStart(2, '0')) : null);
 }
-const peek = el('div', { class: 'peek', 'aria-hidden': 'true' }, el('img', { alt: '' }));
-let peekT = 0;
-function showPeek(b, sp){
-  clearTimeout(peekT);
-  peekT = setTimeout(() => {
-    // clean cover from the web (bookshelf/real/<id>.jpg) when there is one, else Cheese's own photo
-    const img = peek.firstChild, own = b.face || b.image;
-    img.onerror = () => { img.onerror = null; img.src = own; };
-    img.src = 'bookshelf/real/' + b.id + '.jpg';
-    const place = () => {
-      const r = sp.getBoundingClientRect(), w = 150, h = img.naturalWidth ? w * img.naturalHeight / img.naturalWidth : w / .72;
-      let x = r.left + r.width / 2 - w / 2, y = r.top - h - 18;
-      if (y < 8) y = Math.min(innerHeight - h - 8, r.bottom + 18);
-      peek.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px'; peek.style.top = y + 'px';
-    };
-    img.onload = place; place();
-    peek.classList.add('on');
-  }, 350);
+let vis = [], hoverT = 0;
+const lastRead = l => l.reduce((m, b) => (b._n || 0) > (m._n || 0) ? b : m, l[0]);
+function cover(b){
+  const img = el('img', { src: 'bookshelf/real/' + b.id + '.jpg', alt: 'ปก ' + b.title });
+  img.onerror = () => { img.onerror = null; img.src = b.face || b.image; };
+  return el('button', { class: 'face', 'aria-label': 'เปิดรีวิว ' + b.title, onclick: () => openBook(order.indexOf(b)) }, img);
 }
-function hidePeek(){ clearTimeout(peekT); peek.classList.remove('on'); }
-addEventListener('scroll', hidePeek, { passive: true });
-function pick(b, quiet){
-  picked = b;
-  document.querySelectorAll('.sp').forEach(s => s.setAttribute('aria-pressed', String(s.title === b.title)));
-  const p = $('#pick'); const [bg] = colors(b);
-  p.replaceChildren(
-    el('img', { src: b.face || b.image, alt: '', onerror: e => { if (b.image && e.target.src.indexOf(b.image) < 0) e.target.src = b.image; } }),
-    el('span', { class: 'bd' },
-      el('span', { class: 'c' }, b.category),
-      el('span', { class: 't' }, shortTitle(b.title)),
-      el('span', { class: 'a' }, b.author, b.rating ? el('span', { class: 'stars' }, stars(b.rating)) : null),
-      (b.liked || b.quote) ? el('p', {}, b.liked || b.quote) : null,
-      el('span', { class: 'go' }, 'อ่านโน้ตเต็ม')),
-    el('span', { class: 'x', role: 'button', 'aria-label': 'ปิด', onclick: e => { e.stopPropagation(); p.classList.remove('on'); } }, '✕'));
-  p.style.setProperty('--bg-c', bg);
-  if (!quiet) p.classList.add('on');
+function drawRow(){
+  const row = $('#row'), keep = row.scrollLeft;
+  row.replaceChildren(...vis.map(b => b === picked ? cover(b) : spine(b)), el('i', { class: 'end', 'aria-hidden': 'true' }));
+  row.scrollLeft = keep;
+  const f = row.querySelector('.face');
+  if (f) { const img = f.firstChild; if (img.complete && img.naturalWidth) showFace(f); else img.addEventListener('load', () => showFace(f), { once: true }); }
+  fade();
 }
+// keep the turned-out cover in view (the row scrolls sideways on phones)
+function showFace(f){
+  const row = $('#row'), l = f.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft, w = f.offsetWidth;
+  if (l < row.scrollLeft + 40 || l + w > row.scrollLeft + row.clientWidth - 40) row.scrollTo({ left: l - (row.clientWidth - w) / 2, behavior: 'smooth' });
+  fade();
+}
+function fade(){ const r = $('#row'); r.classList.toggle('fl', r.scrollLeft > 4); r.classList.toggle('fr', r.scrollLeft + r.clientWidth < r.scrollWidth - 4); }
+function pick(b){
+  if (!b) return;
+  const same = b === picked; picked = b;
+  if (!same && vis.includes(b)) drawRow();
+  $('#info').replaceChildren(
+    el('div', {}, el('div', { class: 'c' }, b.category + (b._n ? ' · เล่มที่ ' + String(b._n).padStart(2, '0') : '')),
+      el('h2', {}, b.title), b.author ? el('div', { class: 'a' }, b.author) : null,
+      b.rating ? el('span', { class: 'stars', 'aria-label': b.rating + ' ดาว' }, '★'.repeat(b.rating)) : null),
+    el('div', {}, (b.liked || b.quote || b.why) ? el('p', {}, b.liked || b.quote || b.why) : null,
+      el('button', { class: 'go', onclick: () => openBook(order.indexOf(b)) }, 'อ่านรีวิวเต็ม →')));
+}
+// desktop: resting the mouse on a spine turns that book out (only real mouse moves count, not the row shifting under a still mouse)
+$('#row').addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !hover.matches) return;
+  const sp = e.target.closest('.sp'); clearTimeout(hoverT); if (!sp) return;
+  hoverT = setTimeout(() => { const b = vis.find(x => x.id === sp.dataset.id); if (b && b !== picked) pick(b); }, 140);
+});
+$('#row').addEventListener('pointerleave', () => clearTimeout(hoverT));
+$('#row').addEventListener('scroll', fade, { passive: true });
+addEventListener('resize', fade);
 const dayN = d => Math.round((new Date(new Date().toDateString()) - new Date(d + 'T00:00')) / 864e5) + 1;
 const nowLine = b => [b.start ? 'เริ่ม ' + thDate(b.start) : '', b.start ? 'วันที่ ' + dayN(b.start) : '', b.page ? 'ถึงหน้า ' + b.page : ''].filter(Boolean).join(' · ');
 function renderNow(){
@@ -475,13 +500,11 @@ function render(){
   $('#chips').replaceChildren(chip('ทั้งหมด', books.length, null), ...all.map(([k, l]) => chip(k, l.length, k)));
   const match = b => !q || [b.title, b.author, b.category, ...(b.tags || [])].some(t => norm(t).includes(norm(q)));
   const groups = all.filter(([k]) => q || !mode || k === mode).map(([k, l]) => [k, l.filter(match)]).filter(([, l]) => l.length);
-  const wall = $('#wall');
-  if (!groups.length) { wall.replaceChildren(el('p', { class: 'empty' }, 'ไม่เจอเล่มที่ค้นหา ลองคำอื่นดูนะ')); return; }
-  wall.replaceChildren(...groups.map(([k, l], gi) => el('section', { class: 'grp' },
-    el('h2', { class: 'gl' }, k, el('small', {}, l.length)),
-    el('div', { class: 'gs' }, l.map(spine), gi === groups.length - 1 ? el('i', { class: 'end', 'aria-hidden': 'true' }) : null))));
-  const vis = groups.flatMap(([, l]) => l);
-  if (!picked || !vis.includes(picked)) pick(vis.includes(books[0]) ? books[0] : vis[0], true);
+  vis = groups.flatMap(([, l]) => l);
+  $('#cnt').textContent = vis.length ? vis.length + ' เล่ม' : '';
+  if (!vis.length) { $('#row').replaceChildren(el('p', { class: 'empty' }, 'ไม่เจอเล่มที่ค้นหา ลองคำอื่นดูนะ')); $('#info').replaceChildren(); fade(); return; }
+  if (!picked || !vis.includes(picked)) picked = lastRead(vis);
+  const p = picked; picked = null; pick(p);
 }
 const thDate = d => { try { return new Date(d + 'T00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d; } };
 /* highlighter strokes over a page photo: hl = {ar: H/W, s:[{w, p:[x,y,x,y…]}]} in units where image width = 1000. The photo itself is never changed. */
@@ -606,10 +629,9 @@ function openBook(i){
   $('#shbody').scrollTop = 0; $('#shimg').scrollTop = 0; $('.sh').scrollTop = 0;
   if (!sheet.open) { sheet.showModal(); document.body.style.overflow = 'hidden'; }
   history.replaceState(null, '', '#' + b.id);
-  if (b.status !== 'reading') pick(b, true);
+  if (b.status !== 'reading' && vis.includes(b)) pick(b);
 }
 function close(){ sheet.close(); }
-$('#pick').addEventListener('click', () => picked && openBook(order.indexOf(picked)));
 sheet.addEventListener('close', () => { document.body.style.overflow = ''; cur = -1; history.replaceState(null, '', location.pathname); });
 sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
 addEventListener('keydown', e => { if (!sheet.open) return; if (e.key === 'ArrowRight' && cur < order.length - 1) openBook(cur + 1); if (e.key === 'ArrowLeft' && cur > 0) openBook(cur - 1); });
@@ -621,7 +643,6 @@ fetch('bookshelf/books.json', { cache: 'no-cache' }).then(r => r.json()).then(d 
   books = books.filter(b => b.status !== 'reading');
   // label on each spine = the order the books were finished (books.json keeps that order)
   (d.books || []).filter(b => b.status !== 'reading').forEach((b, i) => b._n = i + 1);
-  document.body.append(peek);
   cats = d.categories || [...new Set(books.map(b => b.category))];
   books.forEach(b => { if (!b.category) { b.category = 'อื่นๆ'; if (!cats.includes('อื่นๆ')) cats.push('อื่นๆ'); } });
   $('#n').textContent = books.length;
