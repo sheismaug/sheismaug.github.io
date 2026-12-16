@@ -3,747 +3,419 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>sheisphere — pharmacy digital tools</title>
+<meta name="claude:search" content="Home page for a collection of pharmacy web tools with a separate personal lab section, switched by tabs at the top. A glassy stage with a gradient blob and a floating 3D icon of the featured app sits beside a launcher panel of most-used, personal and other tools, all visible without scrolling, plus quick search. Soft glassmorphism landing page, app launcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Google+Sans:wght@400;500;700&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@700&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#e8e9ee,#15161b);
+  --ink:light-dark(#1b1c20,#f1f1f4);
+  --mute:light-dark(#6b6e78,#a3a6b0);
+  --glass:light-dark(rgba(255,255,255,.62),rgba(38,40,48,.62));
+  --glass2:light-dark(rgba(255,255,255,.88),rgba(48,50,60,.88));
+  --line:light-dark(rgba(20,22,30,.07),rgba(255,255,255,.08));
+  --shadow:light-dark(rgba(60,64,80,.16),rgba(0,0,0,.5));
+  --g1:#ffe27a;--g2:#f7a93b;--g3:#f2716a;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Google Sans',sans-serif;overflow-x:clip;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2.5px solid #4c6fff;outline-offset:3px;border-radius:12px}
 
-body{
-  font-family:'Google Sans','Noto Sans Thai',sans-serif;
-  background:#fff;
-  color:#0D0D0D;
-  min-height:100vh;
-}
+.amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.amb i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate;transition:background 1s}
+.amb i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:-14vw;background:var(--g1)}
+.amb i:nth-child(2){width:36vw;height:36vw;right:-10vw;top:20vh;background:#c9b8ff;animation-delay:-8s}
+.amb i:nth-child(3){width:30vw;height:30vw;left:30vw;bottom:-14vw;background:#ffc2c9;animation-delay:-14s}
+body.lab .amb i:nth-child(3){background:#b8f0e0}
+@keyframes drift{to{transform:translate(6vw,4vh) scale(1.12)}}
 
-/* ── TOPBAR ── */
-.topbar{
-  background:#0D0D0D;
-  padding:13px 32px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.logo{
-  font-family:'Montserrat',sans-serif;
-  font-size:18px;
-  font-weight:900;
-  color:#fff;
-  letter-spacing:-0.03em;
-  display:inline-flex;
-  align-items:baseline;
-  line-height:1;
-  text-decoration:none;
-}
-.logo-dot{
-  display:inline-block;
-  width:0.42em;height:0.42em;
-  border-radius:50%;
-  background:#fff;
-  position:relative;top:-0.06em;
-}
-.logo-dot::after{
-  content:'';position:absolute;
-  bottom:-0.28em;left:50%;
-  transform:translateX(-50%);
-  width:100%;height:2.5px;
-  background:#F5C800;border-radius:1px;
-}
-.logo-p{display:inline-block;}
-.topbar-right{
-  display:flex;align-items:center;gap:6px;
-  font-family:'Google Sans',sans-serif;
-  font-size:10px;
-  color:rgba(255,255,255,0.3);
-  letter-spacing:0.08em;
-  text-transform:uppercase;
-}
+/* header + page tabs */
+header{max-width:1240px;margin:0 auto;padding:22px 24px 0;display:flex;align-items:center;gap:18px}
+.logo{font:700 22px/1 'Google Sans Display','Google Sans',sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo b{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g3));box-shadow:inset 0 -4px 8px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.6);display:grid;place-items:center;transition:background .8s}
+.logo b::after{content:'';width:10px;height:10px;border-radius:50%;background:#fff}
+.tabs{display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);margin-right:auto}
+.tabs button{white-space:nowrap;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mute);transition:.3s}
+.tabs button svg{width:17px}
+.tabs button[aria-pressed=true]{background:#2a2c33;color:#fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.clock em{font-style:normal}
+.social{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--mute);transition:.2s}
+.social svg{width:18px;height:18px}
+.social:hover{color:var(--ink);background:var(--glass)}
+.clock{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:10px}
+.clock span{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);font-weight:500}
 
-.topbar-tag{margin-right:8px}
-.social{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:rgba(255,255,255,0.6);transition:color .2s,background .2s}
-.social svg{width:17px;height:17px}
-.social:hover{color:#fff;background:rgba(255,255,255,0.1)}
-.social:focus-visible{outline:2px solid #F5C800;outline-offset:2px}
-@media(max-width:600px){.topbar-tag{display:none}}
+/* stage */
+.wrap{max-width:1240px;margin:0 auto;padding:22px 24px}
+.stage{position:relative;border-radius:44px;background:var(--glass);backdrop-filter:blur(30px) saturate(1.3);-webkit-backdrop-filter:blur(30px) saturate(1.3);border:1px solid rgba(255,255,255,.55);box-shadow:0 40px 80px -30px var(--shadow),inset 0 1px 0 rgba(255,255,255,.7);min-height:660px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.blob{position:absolute;left:0;top:0;width:50%;height:88%;border-radius:44px 46% 58% 10% / 44px 42% 62% 26%;background:linear-gradient(160deg,var(--g1),var(--g2) 62%,var(--g3));transition:background .8s;animation:morph 14s ease-in-out infinite}
+.blob::after{content:'';position:absolute;right:-12%;top:40%;width:50%;height:50%;border-radius:50%;background:var(--g3);filter:blur(60px);opacity:.5}
+@keyframes morph{50%{border-radius:44px 58% 46% 18% / 44px 56% 48% 34%}}
+.left{position:relative;z-index:2;padding:44px 48px 130px;display:flex;flex-direction:column}
+.feat{margin-top:auto;max-width:300px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#fff;background:rgba(255,255,255,.24);padding:6px 12px;border-radius:99px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#fff}
+.ftitle{font:700 clamp(38px,4.6vw,60px)/1.0 'Google Sans Display','Google Sans',sans-serif;letter-spacing:-.03em;color:#fff;margin:16px 0 14px;text-shadow:0 6px 30px rgba(80,30,0,.18)}
+.fdesc{color:rgba(255,255,255,.95);font-size:15px;line-height:1.55}
+.cta{margin-top:22px;display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1b1c20;font-weight:500;padding:12px 18px 12px 20px;border-radius:99px;box-shadow:0 12px 30px -10px rgba(80,30,0,.45);transition:transform .25s}
+.cta:hover{transform:translateY(-2px)}
+.cta svg{width:18px;height:18px}
+.swap{animation:swapin .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes swapin{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
 
-/* ── TAB NAV ── */
-.tab-nav{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:14px 32px;
-  border-bottom:1px solid #F0F0F0;
-  background:#fff;
-}
-.tab-btn{
-  padding:9px 20px;
-  font-family:'Google Sans',sans-serif;
-  font-size:13px;font-weight:600;
-  color:#888;
-  cursor:pointer;
-  border-radius:10px;
-  border:1.5px solid #E5E5E5;
-  background:#fff;
-  transition:all 0.15s;
-  user-select:none;
-  display:flex;align-items:center;gap:7px;
-}
-.tab-btn:hover{border-color:#ccc;color:#333;}
-.tab-btn.active.pharm{background:#0D0D0D;border-color:#0D0D0D;color:#F5C800;}
-.tab-btn.active.lab{background:#0D0D0D;border-color:#0D0D0D;color:#c084fc;}
-.tab-icon{width:14px;height:14px;flex-shrink:0;}
+/* 3D scene: the featured app's own icon, as a clay object */
+.scene{position:absolute;right:calc(50% + 28px);top:6%;width:26%;height:50%;z-index:3;pointer-events:none;perspective:900px}
+.p{position:absolute;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.p>*{animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-16px)}}
+.hero3d{right:2%;top:10%;width:58%;aspect-ratio:1}
+.hero3d>div{position:absolute;inset:0}
+.obj{position:absolute;inset:0;border-radius:30%;background:linear-gradient(150deg,var(--g2),var(--g3));box-shadow:inset 0 -14px 24px rgba(0,0,0,.18),inset 0 12px 20px rgba(255,255,255,.35),0 30px 50px -18px rgba(0,0,0,.35);display:grid;place-items:center;transition:background .8s,box-shadow .8s}
+.obj svg{width:50%;height:50%;color:#fff;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18));stroke-width:2.3}
+.pop .obj{animation:pop .9s cubic-bezier(.3,1.5,.4,1)}
+@keyframes pop{from{transform:rotateY(-180deg) scale(.6);opacity:.4}}
+.shadow{position:absolute;left:26%;bottom:-18%;width:52%;height:9%;border-radius:50%;background:rgba(60,30,0,.22);filter:blur(12px);animation:sh 6s ease-in-out infinite}
+@keyframes sh{50%{transform:scale(.8);opacity:.6}}
+.tab{width:18%;aspect-ratio:1;left:6%;top:4%}
+.tab div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#eef0f6 55%,#c9ccd8);box-shadow:inset -6px -8px 14px rgba(80,90,120,.2),0 14px 26px -10px rgba(40,40,80,.3);position:relative;animation-delay:-2s}
+.tab div::after{content:'';position:absolute;left:20%;right:20%;top:47%;height:6%;border-radius:4px;background:rgba(120,130,160,.35)}
+.orb1{width:14%;aspect-ratio:1;left:86%;top:96%}
+.orb1 div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3ff,#d58cf0 60%,#a35bd0);filter:blur(5px);animation-delay:-3s}
+.orb2{width:15%;aspect-ratio:1;left:-12%;top:40%}
+.orb2 div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4c4,#e3b04b 55%,#9a6a1c);filter:blur(8px);animation-delay:-1s}
+.mini{width:24%;aspect-ratio:1;left:30%;top:-8%}
+.mini div{width:100%;height:46%;margin-top:27%;border-radius:99px;background:linear-gradient(90deg,#ff8b7c 0 50%,#fff 50%);box-shadow:inset -4px -6px 10px rgba(120,20,20,.2),inset 4px 4px 8px rgba(255,255,255,.7),0 12px 22px -10px rgba(120,40,40,.4);transform:rotate(28deg);animation-delay:-4s;filter:blur(1.5px)}
+body.lab .mini div{background:linear-gradient(90deg,#a98bff 0 50%,#fff 50%)}
 
-/* ── PANE SWITCH ── */
-.pane{display:none;}
-.pane.active{display:block;}
+/* launcher (right) */
+.right{position:relative;z-index:4;padding:40px 40px 130px 30px;display:flex;flex-direction:column;gap:18px}
+.gl{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:10px}
+.gl em{font-style:normal;font-weight:400;font-size:12px}
+.favs,.mine{display:grid;gap:12px}
+.favs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.right>div:has(>.mine){margin-top:-6px}
+.mine{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px;border-radius:22px;background:var(--glass2);border:1px solid var(--line);box-shadow:0 10px 24px -20px var(--shadow);transition:box-shadow .3s,border-color .3s,opacity .3s}
+.favs .tile{min-height:128px}
+.tile:hover{box-shadow:0 18px 32px -20px var(--shadow)}
+.tile.on{border-color:color-mix(in srgb,var(--g2) 60%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--g2) 60%,transparent),0 18px 32px -20px var(--shadow)}
+.tn{font-weight:500;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tv{font-size:12px;color:var(--mute);margin-top:2px}
+.tile>div:last-of-type{width:100%}
+.go2{position:absolute;right:16px;top:18px;width:20px;height:20px;display:grid;place-items:center;color:var(--mute);opacity:.55;transition:transform .25s,opacity .25s,color .25s}
+.tile:hover .go2,.tile.on .go2{opacity:1;color:var(--ink);transform:translateX(2px)}
+.go2 svg{width:15px}
+.ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 -4px 8px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.5),0 3px 0 -1px var(--ed),0 10px 14px -8px var(--shadow)}
+.ico svg{width:22px;height:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 5px;border-radius:99px;background:var(--glass2);border:1px solid rgba(255,255,255,.6);font-size:13.5px;font-weight:500;transition:transform .25s,opacity .3s,background .25s}
+.chip .ico{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 -3px 6px rgba(0,0,0,.14),inset 0 3px 5px rgba(255,255,255,.5)}
+.chip .ico svg{width:16px;height:16px}
+.chip .ico{background:var(--line)!important;color:var(--ink);box-shadow:none;transition:background .3s,color .3s}
+.chip:hover .ico,.chip.on .ico{background:linear-gradient(145deg,var(--g1),var(--g2) 55%,var(--g3))!important;color:#fff}
+.chip:hover,.chip.on{transform:translateY(-2px);background:var(--glass2);box-shadow:0 10px 20px -14px var(--shadow)}
+.dim{opacity:.22}
+.hit{box-shadow:0 0 0 2px #6a4cff,0 14px 30px -18px var(--shadow)!important}
+.soon{display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line);border-radius:22px;color:var(--mute);font-size:13px;min-height:120px;padding:14px;text-align:center}
 
-/* ── HERO ── */
-.hero{padding:36px 32px 28px;}
-.hero-row{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:16px;
-}
-.hero-name{
-  font-family:'Montserrat',sans-serif;
-  font-size:clamp(38px,8vw,60px);
-  font-weight:900;
-  line-height:0.92;
-  letter-spacing:-0.035em;
-  color:#0D0D0D;
-}
-.hero-stats{display:flex;gap:10px;}
-.stat{
-  background:#F5F5F5;
-  border-radius:14px;
-  padding:12px 18px;
-  text-align:center;
-  min-width:76px;
-}
-.stat-n{
-  font-family:'Montserrat',sans-serif;
-  font-size:22px;font-weight:700;
-  color:#0D0D0D;line-height:1;
-}
-.stat-l{
-  font-family:'Google Sans',sans-serif;
-  font-size:10px;color:#999;
-  margin-top:4px;letter-spacing:0.04em;
-}
-.stat.accent{background:#F5C800;}
-.stat.accent .stat-n,.stat.accent .stat-l{color:#0D0D0D;}
+/* dock */
+.dock{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 18px;border-radius:99px;background:var(--glass2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.6);box-shadow:0 24px 50px -18px var(--shadow)}
+.srch{display:flex;align-items:center;gap:10px;height:46px;color:var(--mute)}
+.srch svg{width:19px;flex:none}
+.srch input{width:230px;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);outline:0}
+kbd{font:500 12px 'Google Sans',sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:7px;padding:2px 7px}
+.go{width:62px;height:62px;border-radius:22px;background:#2a2c33;color:#fff;display:grid;place-items:center;box-shadow:0 14px 26px -10px rgba(0,0,0,.6);margin-left:8px;transition:transform .25s}
+.go:hover{transform:translateX(3px)}
+.go svg{width:22px}
 
-/* ── FILTER BAR ── */
-.filter-bar{
-  padding:14px 32px;
-  display:flex;align-items:center;
-  gap:8px;flex-wrap:wrap;
-  border-top:1px solid #F0F0F0;
-  border-bottom:1px solid #F0F0F0;
-}
-.filter-lbl{
-  font-family:'Google Sans',sans-serif;
-  font-size:10px;font-weight:700;
-  letter-spacing:0.16em;text-transform:uppercase;
-  color:#bbb;margin-right:4px;
-}
-.chip{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:7px 16px;border-radius:99px;
-  border:1.5px solid #E5E5E5;background:#fff;
-  font-family:'Google Sans',sans-serif;
-  font-size:12px;font-weight:600;color:#888;
-  cursor:pointer;transition:all 0.15s;user-select:none;
-}
-.chip:hover{border-color:#ccc;color:#333;}
-.chip.active{background:#F5C800;border-color:#F5C800;color:#0D0D0D;}
-.dot-chip{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.dot-green{background:#22c55e;}
-.dot-amber{background:#f59e0b;}
-.dot-blue{background:#3b82f6;}
-.dot-purple{background:#a855f7;}
-.dot-teal{background:#14b8a6;}
-.search-wrap{margin-left:auto;}
-.search{
-  display:inline-flex;align-items:center;gap:7px;
-  background:#F5F5F5;border:1px solid #EBEBEB;
-  border-radius:10px;padding:7px 14px;
-  font-family:'Google Sans',sans-serif;
-  font-size:12px;color:#aaa;
-}
-.search input{
-  border:none;outline:none;background:transparent;
-  font-family:'Google Sans',sans-serif;
-  font-size:12px;color:#555;width:120px;
-}
-.search input::placeholder{color:#aaa;}
+/* detail grid */
+.sec{max-width:1240px;margin:0 auto;padding:48px 24px 24px}
+.sh h2{font:700 clamp(28px,3.4vw,40px)/1.05 'Google Sans Display','Google Sans',sans-serif;letter-spacing:-.02em}
+.sh p{color:var(--mute);font-size:15px;margin-top:6px}
+.gh{font-size:13px;font-weight:500;color:var(--mute);margin:32px 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.card{position:relative;border-radius:24px;padding:22px;background:var(--glass2);border:1px solid rgba(255,255,255,.6);box-shadow:0 20px 40px -28px var(--shadow);display:flex;flex-direction:column;gap:10px;transition:box-shadow .35s,transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden;animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*50ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.card:hover{box-shadow:0 30px 60px -26px var(--shadow)}
+.card .ico{width:44px;height:44px;border-radius:14px;background:var(--line)!important;color:var(--ink);box-shadow:none;transition:background .3s,color .3s}
+.card .ico svg{width:21px;height:21px}
+.card:hover .ico{background:var(--c1)!important;color:#fff}
+.card:hover{transform:translateY(-3px)}
+.ctop{display:flex;justify-content:space-between;align-items:center;position:relative}
+.badge{font-size:12px;color:var(--mute)}
+.card h3{font-size:17px;font-weight:500;position:relative;margin-top:6px}
+.ct{display:none}
+.cd{font-size:14px;line-height:1.55;color:var(--mute);flex:1;position:relative;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cf{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);position:relative}
+.arr{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.3s}
+.arr svg{width:16px}
+.card:hover .arr{background:#2a2c33;color:#fff;border-color:transparent;transform:rotate(-45deg)}
+.lk{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
 
-/* ── GRID ── */
-.grid-area{padding:24px 32px 48px;}
-.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
-.sec-lbl{
-  font-family:'Google Sans',sans-serif;
-  font-size:10px;font-weight:700;
-  letter-spacing:0.18em;text-transform:uppercase;color:#bbb;
-}
-.sec-badge{
-  font-family:'Google Sans',sans-serif;
-  font-size:9px;font-weight:700;
-  padding:3px 10px;border-radius:99px;letter-spacing:0.06em;
-}
-.badge-open{background:#dcfce7;color:#15803d;}
-.badge-lock{background:#fef3c7;color:#92400e;}
-.badge-lab{background:#ede9fe;color:#6d28d9;}
-.sec-line{flex:1;height:1px;background:#F0F0F0;}
+footer{max-width:1240px;margin:40px auto 0;padding:28px 24px 48px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
+footer b{color:var(--ink);font-weight:500;display:block;font-size:15px}
 
-.cards{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
-  gap:14px;margin-bottom:32px;
+@media (max-width:1120px) and (min-width:861px){
+  .feat{max-width:250px}
+  .ftitle{font-size:46px}
+  .scene{width:21%}
+  .mine .tn{white-space:normal}
+  .orb1{display:none}
 }
-.card{
-  background:#fff;
-  border:2px solid #0D0D0D;
-  border-radius:20px;padding:22px;
-  cursor:pointer;
-  display:flex;flex-direction:column;
-  min-height:210px;
-  position:relative;overflow:hidden;
-  transition:transform 0.18s,box-shadow 0.18s;
-  text-decoration:none;color:inherit;
+@media (max-width:980px){
+  .srch input{width:150px}
+  .left{padding:36px 32px 130px}
+  .right{padding:34px 26px 130px 10px}
 }
-.card::before{
-  content:'';position:absolute;inset:0;
-  background:#F5C800;opacity:0;
-  transition:opacity 0.18s;z-index:0;
+@media (max-width:860px){
+  header{flex-wrap:wrap}
+  .tabs{order:3;width:100%}
+  .tabs button{flex:1 1 50%;justify-content:center;padding:0 10px}
+  .clock{margin-left:auto}
+  .clock em{display:none}
+  .stage{grid-template-columns:1fr;min-height:0;border-radius:34px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--glass2)}
+  .blob{width:100%;height:300px;border-radius:34px 34px 40% 60% / 34px 34px 24% 18%}
+  .left{padding:26px 24px 0;min-height:300px}
+  .feat{max-width:60%}
+  .fdesc{display:none}
+  .ftitle{font-size:40px;margin:12px 0 4px}
+  .cta{margin-top:12px}
+  .scene{right:24px;top:24px;width:38%;height:250px}
+  .tab,.orb2{display:none}
+  .right{padding:26px 14px 120px}
+  .dock{position:fixed;bottom:14px;width:max-content;max-width:calc(100vw - 20px);padding-left:14px}
+  .srch input{width:100%}
+  .srch kbd{display:none}
+  .go{width:54px;height:54px;border-radius:19px}
 }
-.card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,0.10);}
-.card:hover::before{opacity:1;}
-.card>*{position:relative;z-index:1;}
-.card:hover .cico{background:#0D0D0D;color:#fff;}
-.card:hover .carr{background:#0D0D0D;color:#fff;border-color:#0D0D0D;}
-
-/* ── LAB CARD VARIANT ── */
-.card-lab{border-color:#a855f7;border-width:1.5px;}
-.card-lab::before{background:#ede9fe;}
-.card-lab:hover .cico{background:#7c3aed;color:#fff;}
-.card-lab:hover .carr{background:#7c3aed;color:#fff;border-color:#7c3aed;}
-
-.cnum{
-  font-family:'Google Sans',sans-serif;
-  font-size:10px;font-weight:700;
-  color:#ccc;letter-spacing:0.14em;margin-bottom:14px;
+@media (max-width:520px){
+  .mine{gap:8px}
+  .tile{padding:14px}
+  .mine .tn{white-space:normal;font-size:13.5px}
+  .mine .go2{display:none}
 }
-.cico{
-  width:40px;height:40px;border-radius:11px;
-  background:#F5F5F5;color:#0D0D0D;
-  display:flex;align-items:center;justify-content:center;
-  margin-bottom:12px;transition:all 0.18s;
+@media (max-width:420px){
+  .favs .tile{min-height:112px}
+  .ftitle{font-size:34px}
 }
-.cico svg{width:19px;height:19px;}
-.ctag{
-  font-family:'Google Sans',sans-serif;
-  font-size:9px;font-weight:700;
-  letter-spacing:0.1em;text-transform:uppercase;
-  color:#aaa;margin-bottom:5px;display:block;
-}
-.cname{
-  font-family:'Montserrat',sans-serif;
-  font-size:16px;font-weight:800;
-  color:#0D0D0D;margin-bottom:6px;
-  line-height:1.2;letter-spacing:-0.01em;
-}
-.cdesc{
-  font-family:'Google Sans','Noto Sans Thai',sans-serif;
-  font-size:12px;color:#555;
-  line-height:1.65;flex:1;margin-bottom:12px;
-}
-.cfoot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
-.cbadge{
-  font-family:'Google Sans',sans-serif;
-  font-size:9px;font-weight:700;
-  padding:3px 9px;border-radius:99px;letter-spacing:0.05em;
-}
-.cbadge.open{background:#dcfce7;color:#15803d;}
-.cbadge.lock{background:#fef3c7;color:#92400e;}
-.carr{
-  width:30px;height:30px;border-radius:50%;
-  background:#F5F5F5;border:1.5px solid #E0E0E0;
-  color:#0D0D0D;
-  display:flex;align-items:center;justify-content:center;
-  transition:all 0.18s;
-}
-.carr svg{width:13px;height:13px;}
-.cclicks{display:flex;align-items:center;gap:4px;font-family:'Google Sans',sans-serif;font-size:9px;color:#aaa;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;}
-.cclicks svg{width:10px;height:10px;flex-shrink:0;}
-.card:hover .cclicks{color:rgba(0,0,0,0.35);}
-
-/* ── SHEISLAB HERO ── */
-.lab-hero{padding:36px 32px 28px;}
-.lab-eyebrow{
-  display:inline-flex;align-items:center;gap:8px;
-  background:#F5F5F5;border-radius:99px;
-  padding:6px 14px;
-  font-family:'Google Sans',sans-serif;
-  font-size:10px;font-weight:700;
-  letter-spacing:0.1em;text-transform:uppercase;
-  color:#777;margin-bottom:14px;
-}
-.lab-dot{width:6px;height:6px;border-radius:50%;background:#a855f7;}
-.lab-title{
-  font-family:'Montserrat',sans-serif;
-  font-size:clamp(38px,8vw,60px);
-  font-weight:900;
-  line-height:0.92;
-  letter-spacing:-0.035em;
-  color:#0D0D0D;
-}
-.lab-sub{
-  font-family:'Montserrat',sans-serif;
-  font-size:13px;font-weight:700;
-  color:#aaa;
-  margin-top:12px;
-  letter-spacing:0.02em;
-}
-.lab-sub-slash{color:#ddd;margin:0 6px;}
-
-/* ── FOOTER ── */
-.foot-bar{
-  background:#0D0D0D;padding:16px 32px;
-  display:flex;align-items:center;justify-content:space-between;
-}
-.flogo{
-  font-family:'Montserrat',sans-serif;
-  font-size:16px;font-weight:900;color:#fff;
-  letter-spacing:-0.03em;
-  display:inline-flex;align-items:baseline;line-height:1;
-}
-.flogo-dot{
-  display:inline-block;
-  width:0.42em;height:0.42em;
-  border-radius:50%;background:#fff;
-  position:relative;top:-0.06em;
-}
-.flogo-dot::after{
-  content:'';position:absolute;
-  bottom:-0.28em;left:50%;
-  transform:translateX(-50%);
-  width:100%;height:2.5px;
-  background:#F5C800;border-radius:1px;
-}
-.flogo-p{display:inline-block;}
-.fcontact{text-align:center;}
-.fcontact-name{font-family:'Google Sans',sans-serif;font-size:12px;font-weight:600;color:rgba(255,255,255,0.6);}
-.fcontact-sub{font-family:'Google Sans',sans-serif;font-size:11px;color:rgba(255,255,255,0.3);margin-top:2px;}
-.fcontact-email{font-family:'Google Sans',sans-serif;font-size:11px;color:rgba(255,255,255,0.35);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.15);margin-top:4px;display:inline-block;}
-.fcontact-email:hover{color:rgba(255,255,255,0.6);}
-.fright{
-  font-family:'Google Sans',sans-serif;
-  font-size:10px;color:rgba(255,255,255,0.25);letter-spacing:0.06em;
-}
-
-/* ── RESPONSIVE ── */
-@media(max-width:600px){
-  .hero,.lab-hero,.grid-area,.filter-bar,.topbar,.foot-bar,.tab-nav{padding-left:20px;padding-right:20px;}
-  .cards{grid-template-columns:1fr;}
-  .search-wrap{display:none;}
-}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<div class="topbar">
-  <div class="logo">sheis<span class="logo-dot"></span><span class="logo-p">p</span>here</div>
-  <div class="topbar-right">
-    <span class="topbar-tag">pharmacy digital tools</span>
-    <a class="social" href="https://www.facebook.com/sheis.park" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a>
-    <a class="social" href="https://www.instagram.com/sheismaug/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
-  </div>
-</div>
+<header>
+  <div class="logo"><b></b>sheisphere</div>
+  <nav class="tabs" aria-label="เลือกหน้า">
+    <button data-m="pharm" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="m9.5 8.5 5 7"/></svg>Pharmacy tools</button>
+    <button data-m="lab" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>sheislab</button>
+  </nav>
+  <div class="clock"><em>pharmacy digital tools</em><a class="social" href="https://www.facebook.com/sheis.park" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a><a class="social" href="https://www.instagram.com/sheismaug/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><span id="clk">--:--</span></div>
+</header>
 
-<!-- ── TAB NAV ── -->
-<div class="tab-nav">
-  <div class="tab-btn active pharm" data-tab="pharm">
-    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    Pharmacy Tools
-  </div>
-  <div class="tab-btn lab" data-tab="lab">
-    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-4"/><path d="M14 3h7v7"/><path d="M14 10L21 3"/></svg>
-    sheislab
-  </div>
-</div>
+<main class="wrap">
+  <section class="stage" aria-label="เครื่องมือ">
+    <div class="blob" aria-hidden="true"></div>
+    <div class="left"><div class="feat" id="feat" aria-live="polite"></div></div>
 
-<!-- ══════════════════════════════════════
-     PANE: PHARMACY TOOLS
-══════════════════════════════════════ -->
-<div id="pane-pharm" class="pane active">
-
-<div class="hero">
-  <div class="hero-row">
-    <div>
-      <div class="hero-name">pharmacy<br>tools</div>
+    <div class="scene" id="scene" aria-hidden="true">
+      <div class="p orb1" data-d="38"><div></div></div>
+      <div class="p tab" data-d="-26"><div></div></div>
+      <div class="p orb2" data-d="44"><div></div></div>
+      <div class="p mini" data-d="-34"><div></div></div>
+      <div class="p hero3d" id="hero3d" data-d="0"><div><div class="obj" id="obj"></div><div class="shadow"></div></div></div>
     </div>
-    <div class="hero-stats">
-      <div class="stat accent"><div class="stat-n">14</div><div class="stat-l">Live Apps</div></div>
-      <div class="stat"><div class="stat-n">6</div><div class="stat-l">Open Access</div></div>
-      <div class="stat"><div class="stat-n" id="clk" style="font-family:'Google Sans',sans-serif;">--:--</div><div class="stat-l">เวลาปัจจุบัน</div></div>
+
+    <div class="right" id="launch"></div>
+
+    <div class="dock">
+      <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="พิมพ์ชื่อแอป แล้วกด Enter" autocomplete="off" aria-label="ค้นหาแอป"><kbd>/</kbd></label>
+      <a class="go" id="go" href="#" aria-label="เปิดแอปที่เลือก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
-  </div>
-</div>
+  </section>
+</main>
 
-<div class="filter-bar">
-  <span class="filter-lbl">กรอง</span>
-  <div class="chip active" data-filter="all">ทั้งหมด</div>
-  <div class="chip" data-filter="open"><span class="dot-chip dot-green"></span>Open Access</div>
-  <div class="chip" data-filter="lock"><span class="dot-chip dot-amber"></span>Requires Password</div>
-  <div class="chip" data-filter="nursing"><span class="dot-chip dot-blue"></span>Nursing</div>
-  <div class="chip" data-filter="clinical"><span class="dot-chip dot-purple"></span>Clinical</div>
-  <div class="search-wrap">
-    <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input id="search-input" type="text" placeholder="ค้นหา app..." autocomplete="off">
-    </div>
-  </div>
-</div>
+<section class="sec" id="all">
+  <div class="sh"><h2>All apps</h2><p id="count"></p></div>
+  <div id="cards"></div>
+</section>
 
-<div class="grid-area">
-  <div class="sec-head" id="open-head">
-    <div class="sec-lbl">Open Access</div>
-    <span class="sec-badge badge-open">ใช้งานได้เลย</span>
-    <div class="sec-line"></div>
-  </div>
-  <div class="cards" id="open-cards">
-    <a class="card" href="iv_calculator.html" data-cat="open nursing">
-      <div class="cnum">01</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l1 6H7L8 2z"/><path d="M7 8v12a1 1 0 001 1h8a1 1 0 001-1V8"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="9.5" y1="14.5" x2="14.5" y2="14.5"/></svg></div>
-      <span class="ctag">Nursing · IV Fluid</span>
-      <div class="cname">IV Drip Calculator</div>
-      <div class="cdesc">คำนวณเวลาน้ำเกลือหมดแบบ real-time พร้อม progress bar อัปเดตอัตโนมัติ</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-iv">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="large-print-label.html" data-cat="open clinical pharmacy">
-      <div class="cnum">02</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7h8M8 11h5M8 15h3"/><path d="M17 14l2 2 3-3" stroke-width="2"/></svg></div>
-      <span class="ctag">Pharmacy · Patient Care</span>
-      <div class="cname">Large Print Label</div>
-      <div class="cdesc">พิมพ์ฉลากยาขนาดใหญ่ A5 สำหรับผู้ป่วยสายตาไม่ดี พร้อม syringe guide อินซูลิน และโหมดสัญลักษณ์</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-largeprint">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="amikacin_calendar.html" data-cat="open clinical nursing">
-      <div class="cnum">03</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15" r="2" fill="currentColor"/></svg></div>
-      <span class="ctag">Pharmacy · IV Antibiotic</span>
-      <div class="cname">Amikacin Calendar</div>
-      <div class="cdesc">ปฏิทินจัดยา amikacin คำนวณ STAT + รถยา 15:00 อัตโนมัติ ใช้ยาเหลือต่อได้ พิมพ์ A4 แปะ ward</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-amikacin">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="shift-swap-excel-diff.html" data-cat="open">
-      <div class="cnum">04</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg></div>
-      <span class="ctag">Pharmacy · Scheduling</span>
-      <div class="cname">Shift Swap Form</div>
-      <div class="cdesc">สร้างใบแลกเปลี่ยนเวรอัตโนมัติ อัปโหลดตารางเวร Excel 2 ไฟล์ ระบบ diff และ auto-fill ใบพิมพ์ A4</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-shiftswap">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="date-counter-demo.html" data-cat="open clinical">
-      <div class="cnum">05</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h5"/><path d="M11 13l2 2-2 2"/></svg></div>
-      <span class="ctag">Pharmacy · TB · Melioidosis</span>
-      <div class="cname">Date Counter</div>
-      <div class="cdesc">คำนวณวันนัดตามสูตรยาวัณโรคและเมลิออยโดสิส แล้วคัดลอก note ไปวางใน HosXP ได้ทันที</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-datecounter">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="dose_check.html" data-cat="open clinical pharmacy">
-      <div class="cnum">06</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><line x1="7" y1="10" x2="14" y2="17"/><path d="M15 4l2 2 4-4" stroke-width="2"/></svg></div>
-      <span class="ctag">Pharmacy · Pediatric · Renal</span>
-      <div class="cname">Dose Check</div>
-      <div class="cdesc">ตรวจขนาดยาเทียบ order แพทย์ ยากิน/ยาพ่น/ยาฉีดเด็กตามน้ำหนัก ปรับยาตามไต และ HAD Handbook ในที่เดียว</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-dosecheck">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-  </div>
+<footer>
+  <div><b>sheisphere</b>pharmacy digital tools · © 2026</div>
+  <div><b>Kannika Santipanichwong</b>Pharmacist · Huaiphueng Hospital</div>
+</footer>
 
-  <div class="sec-head" id="lock-head">
-    <div class="sec-lbl">Requires Login</div>
-    <span class="sec-badge badge-lock">ต้องใช้รหัสผ่าน</span>
-    <div class="sec-line"></div>
-  </div>
-  <div class="cards" id="lock-cards">
-    <a class="card" href="narcotic_log_sheets.html" data-cat="lock clinical">
-      <div class="cnum">06</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-4"/><path d="M9 3a2 2 0 004 0"/><path d="M12 12v4M10 14h4"/></svg></div>
-      <span class="ctag">Pharmacy · Narcotic</span>
-      <div class="cname">Narcotic Drug Log</div>
-      <div class="cdesc">บันทึกการจ่ายยาควบคุม ติดตามคลังยา dashboard real-time เชื่อมต่อ Google Sheets</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-narcotic">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="med_error.html" data-cat="lock clinical">
-      <div class="cnum">07</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-      <span class="ctag">Pharmacy · Safety</span>
-      <div class="cname">Med Error Report</div>
-      <div class="cdesc">บันทึกและวิเคราะห์ความคลาดเคลื่อนทางยา dashboard real-time พร้อม trend & intervention</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-mederr">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="med_reconciliation.html" data-cat="lock clinical">
-      <div class="cnum">08</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></div>
-      <span class="ctag">Pharmacy · Quality</span>
-      <div class="cname">Med Reconciliation</div>
-      <div class="cdesc">ติดตามกระบวนการ MR รายเคส IPD วัด KPI เกณฑ์เวลา คุณภาพ DRP และ MD response</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-medrecon">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="emergency_box.html" data-cat="lock clinical">
-      <div class="cnum">09</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg></div>
-      <span class="ctag">Pharmacy · Emergency</span>
-      <div class="cname">Emergency Box</div>
-      <div class="cdesc">ติดตามและเติมยา Emergency Box แต่ละหน่วยงาน พร้อมระบบตรวจสอบ real-time</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-emergency">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="had_round_app.html" data-cat="lock clinical">
-      <div class="cnum">10</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
-      <span class="ctag">Pharmacy · Clinical · HAD</span>
-      <div class="cname">HAD Round</div>
-      <div class="cdesc">ติดตาม round คนไข้ High Alert Drug ตรวจสอบ dose compatibility และ unit conversion</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-hadround">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="ipd_pharm_hub_lite.html" data-cat="lock clinical">
-      <div class="cnum">11</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-      <span class="ctag">Pharmacy · Clinical · IPD</span>
-      <div class="cname">IPD Pharm Hub</div>
-      <div class="cdesc">ลงข้อมูล MR · แพทย์สั่งยาเดิม · สอนยาเทคนิคพิเศษ ผู้ป่วยใน พร้อมรายงานตัวชี้วัด</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-ipdhub">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="ERmedcart.html" data-cat="lock clinical nursing">
-      <div class="cnum">12</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div>
-      <span class="ctag">Pharmacy · ER Night Shift</span>
-      <div class="cname">ER Med Cart</div>
-      <div class="cdesc">ติดตามรถยาเวรดึก ตรวจนับยา บันทึก Med Error และภาระงานเภสัช เชื่อมต่อ Google Sheets</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-ermedcart">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card" href="tb-pharm-stock.html" data-cat="lock clinical">
-      <div class="cnum">13</div>
-      <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
-      <span class="ctag">Pharmacy · Tuberculosis</span>
-      <div class="cname">TB Stock</div>
-      <div class="cdesc">รับเข้า–จ่ายออกยาวัณโรคราย Lot ตัด Lot ที่หมดก่อนให้อัตโนมัติ นับสต๊อกจริง และรายงานส่งหัวหน้า PDF / Excel</div>
-      <div class="cfoot"><span class="cclicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="v-tbpharm">—</span> views</span><div class="carr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-
-  </div>
-
-  <div id="empty-msg" style="display:none;text-align:center;padding:48px 0;color:#bbb;font-size:14px;font-family:'Google Sans',sans-serif;">ไม่พบ app ในหมวดนี้</div>
-</div>
-
-</div><!-- /pane-pharm -->
-
-<!-- ══════════════════════════════════════
-     PANE: SHEISLAB
-══════════════════════════════════════ -->
-<div id="pane-lab" class="pane">
-
-<div class="lab-hero">
-  <div class="lab-eyebrow"><span class="lab-dot"></span>experiments &amp; data</div>
-  <div class="lab-title">sheislab</div>
-  <div class="lab-sub">data experiment<span class="lab-sub-slash">/</span>playground</div>
-</div>
-
-<div class="filter-bar">
-  <span class="filter-lbl">หมวดหมู่</span>
-  <div class="chip active" data-filter-lab="all">ทั้งหมด</div>
-  <div class="chip" data-filter-lab="environment"><span class="dot-chip dot-purple"></span>Environment</div>
-  <div class="chip" data-filter-lab="reading"><span class="dot-chip dot-purple"></span>Reading</div>
-  <div class="chip" data-filter-lab="watching"><span class="dot-chip dot-purple"></span>Watching</div>
-</div>
-
-<div class="grid-area">
-  <div class="sec-head">
-    <div class="sec-lbl">Active Experiments</div>
-    <span class="sec-badge badge-lab">กำลังทดสอบ</span>
-    <div class="sec-line"></div>
-  </div>
-  <div class="cards" id="lab-cards">
-    <a class="card card-lab" href="gym-springer.html" data-lab-cat="environment">
-      <div class="cnum">L01</div>
-      <div class="cico" style="background:#ede9fe;color:#7c3aed;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
-      <span class="ctag" style="color:#a855f7;">Environment · Gym</span>
-      <div class="cname">Gym Springer</div>
-      <div class="cdesc">ติดตาม trend อุณหภูมิและความชื้นในยิม เปรียบเทียบก่อน-หลังใช้ springer บนหลังคา</div>
-      <div class="cfoot"><div></div><div class="carr" style="border-color:#c4b5fd;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card card-lab" href="bookshelf.html" data-lab-cat="reading">
-      <div class="cnum">L02</div>
-      <div class="cico" style="background:#ede9fe;color:#7c3aed;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
-      <span class="ctag" style="color:#a855f7;">Reading · Life</span>
-      <div class="cname">Bookshelf</div>
-      <div class="cdesc">บันทึกหลังอ่านหนังสือจบ ชอบตรงไหน ประโยคไหนที่ยังจำได้ พร้อม story ต้นฉบับ</div>
-      <div class="cfoot"><div></div><div class="carr" style="border-color:#c4b5fd;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <a class="card card-lab" href="movieshelf.html" data-lab-cat="watching">
-      <div class="cnum">L03</div>
-      <div class="cico" style="background:#ede9fe;color:#7c3aed;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M7 4v5M12 4v5M17 4v5"/></svg></div>
-      <span class="ctag" style="color:#a855f7;">Watching · Life</span>
-      <div class="cname">Movieshelf</div>
-      <div class="cdesc">รีวิวหนังและซีรีส์ที่ดูจบ ให้คะแนนเป็นชีส 🧀 เต็ม 10 จาก #sheisbingewatchin</div>
-      <div class="cfoot"><div></div><div class="carr" style="border-color:#c4b5fd;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div>
-    </a>
-    <div class="card" style="border:1.5px dashed #E0E0E0;background:#FAFAFA;justify-content:center;align-items:center;min-height:210px;cursor:default;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="1.5" style="width:28px;height:28px;margin-bottom:8px;"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
-      <div style="font-family:'Google Sans',sans-serif;font-size:12px;color:#ccc;letter-spacing:0.06em;">coming soon</div>
-    </div>
-  </div>
-</div>
-
-</div><!-- /pane-lab -->
-
-<div class="foot-bar">
-  <div class="flogo">sheis<span class="flogo-dot"></span><span class="flogo-p">p</span>here</div>
-  <div class="fcontact">
-    <div class="fcontact-name">Kannika Santipanichwong</div>
-    <div class="fcontact-sub">Pharmacist · Huaiphueng Hospital</div>
-    <span class="fcontact-email">sheismaug · github.io</span>
-  </div>
-  <div class="fright">pharmacy digital tools &middot; &copy; 2026 All rights reserved</div>
-</div>
-
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false">
-/* ── VIEW COUNTER (Supabase RPC: get_clicks / add_click) ── */
-const SB_URL = 'https://qvtlekphxsubuklyirlz.supabase.co/rest/v1/rpc/';
-const SB_KEY = 'sb_publishable_dPhW0DORMGlSTc1hzvT4Cw_9ChOlZ0H';
-const SB_HEADERS = {'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
-
-// href → key ในตาราง app_clicks (ต้องตรงกับ id="v-<key>" ในการ์ด)
-const CLICK_APPS = {
-  'iv_calculator.html':'iv',
-  'large-print-label.html':'largeprint',
-  'amikacin_calendar.html':'amikacin',
-  'shift-swap-excel-diff.html':'shiftswap',
-  'date-counter-demo.html':'datecounter',
-  'dose_check.html':'dosecheck',
-  'narcotic_log_sheets.html':'narcotic',
-  'med_error.html':'mederr',
-  'med_reconciliation.html':'medrecon',
-  'emergency_box.html':'emergency',
-  'had_round_app.html':'hadround',
-  'ipd_pharm_hub.html':'ipdhub',
-  'ipd_pharm_hub_lite.html':'ipdhub',
-  'ERmedcart.html':'ermedcart',
-  'tb-pharm-stock.html':'tbpharm'
+<script>
+{
+const IC={
+ drip:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
+ label:'<path d="M6 3h12v18l-6-3.5L6 21Z"/><path d="M9 8h6M9 11.5h4"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6"/>',
+ swap:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+ count:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+ check:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+ vial:'<path d="M9 2h6M10 2v4l-3 3v11a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-3-3V2"/><path d="M7 13h10"/><rect x="10.5" y="15" width="3" height="3" rx=".5"/>',
+ alert:'<path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17v.5"/>',
+ heart:'<path d="M12 20s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.5-8 11-8 11Z"/><path d="M7 12h3l1.5-2.5L13 14l1.5-2H17"/>',
+ box:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/>',
+ round:'<circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><circle cx="12" cy="12" r="2.5"/>',
+ bed:'<path d="M3 18V7M21 18v-5a3 3 0 0 0-3-3h-7v5"/><path d="M3 14h18"/><circle cx="7.5" cy="11" r="2"/>',
+ cart:'<path d="M3 4h2l2.4 10.5a2 2 0 0 0 2 1.5H18a2 2 0 0 0 2-1.6L21 9H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M13.5 10.5v3M12 12h3"/>',
+ lung:'<path d="M12 3v8M12 11c-2 0-3-2-5-2-2.5 0-4 5-4 9 0 2 1 3 3 3 3 0 4-3 4-6M12 11c2 0 3-2 5-2 2.5 0 4 5 4 9 0 2-1 3-3 3-3 0-4-3-4-6"/>',
+ book:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5Z"/><path d="M20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5Z"/><path d="M7 7h1.5M15.5 7H17"/>',
+ film:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9.5h18M7 5l2 4.5M12 5l2 4.5M17 5l2 4.5"/><path d="m10.5 12.5 4 2-4 2Z"/>',
+ temp:'<path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0Z"/><path d="M12 9v7"/>'
 };
+const PAL={
+ sun:['#ffe27a','#f7a93b','#f2716a'], peach:['#ffd6a5','#ff9f7a','#f2617a'],
+ rose:['#ffc3d8','#f78fb3','#c05bd8'], sky:['#bfe6ff','#6fb7ff','#5a6cf0'],
+ mint:['#c9f5dc','#5fd3a4','#1f9e8a'], lilac:['#e2d6ff','#a98bff','#6a4cff'],
+ lemon:['#fff3a6','#ffc94a','#f08a2c'], coral:['#ffd0c2','#ff8a6a','#e0455a'],
+ teal:['#c6f1f5','#4fc3d9','#2a7fc0'],
+ plum:['#ead9ff','#b48cff','#7b4fe0']
+};
+/* g: fav = ใช้บ่อย, mine = ใช้คนเดียว, other = อื่นๆ, lab = sheislab */
+const T=[
+ {h:'narcotic_log_sheets.html',k:'narcotic',n:'Narcotic Drug Log',s:'Narcotic',t:'Pharmacy · Narcotic',d:'บันทึกการจ่ายยาควบคุม ติดตามคลังยา dashboard real-time เชื่อมต่อ Google Sheets',c:'lock',g:'fav',i:'vial',p:'rose'},
+ {h:'ERmedcart.html',k:'ermedcart',n:'ER Med Cart',s:'ER Med Cart',t:'Pharmacy · ER Night Shift',d:'ติดตามรถยาเวรดึก ตรวจนับยา บันทึก Med Error และภาระงานเภสัช เชื่อมต่อ Google Sheets',c:'lock',g:'fav',i:'cart',p:'sun'},
+ {h:'emergency_box.html',k:'emergency',n:'Emergency Box',s:'Emergency Box',t:'Pharmacy · Emergency',d:'ติดตามและเติมยา Emergency Box แต่ละหน่วยงาน พร้อมระบบตรวจสอบ real-time',c:'lock',g:'fav',i:'box',p:'coral'},
+ {h:'med_error.html',k:'mederr',n:'Med Error Report',s:'Med Error',t:'Pharmacy · Safety',d:'บันทึกและวิเคราะห์ความคลาดเคลื่อนทางยา dashboard real-time พร้อม trend & intervention',c:'lock',g:'fav',i:'alert',p:'plum'},
+ {h:'tb-pharm-stock.html',k:'tbpharm',n:'TB Stock',s:'TB Stock',t:'Pharmacy · Tuberculosis',d:'รับเข้า–จ่ายออกยาวัณโรคราย Lot ตัด Lot ที่หมดก่อนให้อัตโนมัติ นับสต๊อกจริง และรายงานส่งหัวหน้า PDF / Excel',c:'lock',g:'mine',i:'lung',p:'teal'},
+ {h:'ipd_pharm_hub_lite.html',k:'ipdhub',n:'IPD Pharm Hub',s:'IPD Pharm Hub',t:'Pharmacy · Clinical · IPD',d:'ลงข้อมูล MR · แพทย์สั่งยาเดิม · สอนยาเทคนิคพิเศษ ผู้ป่วยใน พร้อมรายงานตัวชี้วัด',c:'lock',g:'mine',i:'bed',p:'sky'},
+ {h:'dose_check.html',k:'dosecheck',n:'Dose Check',s:'Dose Check',t:'Pharmacy · Pediatric · Renal',d:'ตรวจขนาดยาเทียบ order แพทย์ ยากิน/ยาพ่น/ยาฉีดเด็กตามน้ำหนัก ปรับยาตามไต และ HAD Handbook ในที่เดียว',c:'open',g:'mine',i:'check',p:'mint'},
+ {h:'had_round_app.html',k:'hadround',n:'HAD Round',s:'HAD Round',t:'Pharmacy · Clinical · HAD',d:'ติดตาม round คนไข้ High Alert Drug ตรวจสอบ dose compatibility และ unit conversion',c:'lock',g:'other',i:'round',p:'peach'},
+ {h:'med_reconciliation.html',k:'medrecon',n:'Med Reconciliation',s:'Med Recon',t:'Pharmacy · Quality',d:'ติดตามกระบวนการ MR รายเคส IPD วัด KPI เกณฑ์เวลา คุณภาพ DRP และ MD response',c:'lock',g:'other',i:'heart',p:'lemon'},
+ {h:'date-counter-demo.html',k:'datecounter',n:'Date Counter',s:'Date Counter',t:'Pharmacy · TB · Melioidosis',d:'คำนวณวันนัดตามสูตรยาวัณโรคและเมลิออยโดสิส แล้วคัดลอก note ไปวางใน HosXP ได้ทันที',c:'open',g:'other',i:'count',p:'peach'},
+ {h:'amikacin_calendar.html',k:'amikacin',n:'Amikacin Calendar',s:'Amikacin',t:'Pharmacy · IV Antibiotic',d:'ปฏิทินจัดยา amikacin คำนวณ STAT + รถยา 15:00 อัตโนมัติ ใช้ยาเหลือต่อได้ พิมพ์ A4 แปะ ward',c:'open',g:'other',i:'cal',p:'mint'},
+ {h:'iv_calculator.html',k:'iv',n:'IV Drip Calculator',s:'IV Drip',t:'Nursing · IV Fluid',d:'คำนวณเวลาน้ำเกลือหมดแบบ real-time พร้อม progress bar อัปเดตอัตโนมัติ',c:'open',g:'other',i:'drip',p:'sky'},
+ {h:'large-print-label.html',k:'largeprint',n:'Large Print Label',s:'Large Label',t:'Pharmacy · Patient Care',d:'พิมพ์ฉลากยาขนาดใหญ่ A5 สำหรับผู้ป่วยสายตาไม่ดี พร้อม syringe guide อินซูลิน และโหมดสัญลักษณ์',c:'open',g:'other',i:'label',p:'lemon'},
+ {h:'shift-swap-excel-diff.html',k:'shiftswap',n:'Shift Swap Form',s:'Shift Swap',t:'Pharmacy · Scheduling',d:'สร้างใบแลกเปลี่ยนเวรอัตโนมัติ อัปโหลดตารางเวร Excel 2 ไฟล์ ระบบ diff และ auto-fill ใบพิมพ์ A4',c:'open',g:'other',i:'swap',p:'lilac'},
+ {h:'gym-springer.html',k:null,n:'Gym Springer',s:'Gym Springer',t:'sheislab · Environment',d:'ติดตาม trend อุณหภูมิและความชื้นในยิม เปรียบเทียบก่อน-หลังใช้ springer บนหลังคา',c:'lab',g:'lab',i:'temp',p:'lilac'},
+ {h:'bookshelf.html',k:null,n:'Bookshelf',s:'Bookshelf',t:'sheislab · Reading',d:'บันทึกหลังอ่านหนังสือจบ ชอบตรงไหน ประโยคไหนที่ยังจำได้ พร้อม story ต้นฉบับ',c:'lab',g:'lab',i:'book',p:'rose'},
+ {h:'movieshelf.html',k:null,n:'Movieshelf',s:'Movieshelf',t:'sheislab · Watching',d:'รีวิวหนังและซีรีส์ที่ดูจบ ให้คะแนนเป็นชีสเต็ม 10 จาก #sheisbingewatchin',c:'lab',g:'lab',i:'film',p:'lemon'}
+];
+const GROUPS={pharm:[['fav','Most used'],['mine',''],['other','More tools']],lab:[['lab','Experiments']]};
+const DOT={open:'#2fb36b',lock:'#f0a020',lab:'#8b5cf6'};
+const LBL={open:'ใช้งานได้เลย',lock:'ต้องใช้รหัสผ่าน',lab:'ทดลอง'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* normalise every glyph: its longest side fills the same share of the box, centred */
+const VB={};
+{const ns='http://www.w3.org/2000/svg',m=document.createElementNS(ns,'svg');m.setAttribute('style','position:absolute;width:0;height:0;visibility:hidden');document.body.appendChild(m);
+ for(const k in IC){const g=document.createElementNS(ns,'g');g.innerHTML=IC[k];m.appendChild(g);const b=g.getBBox(),side=Math.max(b.width,b.height)+7,cx=b.x+b.width/2,cy=b.y+b.height/2;VB[k]=`${(cx-side/2).toFixed(2)} ${(cy-side/2).toFixed(2)} ${side.toFixed(2)} ${side.toFixed(2)}`}
+ m.remove()}
+const svg=k=>`<svg viewBox="${VB[k]||'0 0 24 24'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const ico=t=>{const c=PAL[t.p];return `<span class="ico" style="background:linear-gradient(150deg,color-mix(in srgb,${c[0]} 35%,${c[1]}),${c[2]});--ed:color-mix(in srgb,${c[2]} 70%,#000)">${svg(t.i)}</span>`};
+const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const views={};
+const vtxt=t=>t.k?((views[t.k]??'—').toLocaleString()+' views'):'sheislab';
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+let mode='pharm',sel=0,timer,hits=[];
+const inMode=t=>(mode==='lab')===(t.c==='lab');
 
-function showClicks(d){
-  Object.values(CLICK_APPS).forEach(app=>{
-    const el=document.getElementById('v-'+app);
-    if(el) el.textContent=(d[app]||0).toLocaleString();
-  });
-}
-async function loadClicks(){
-  try{
-    const r=await fetch(SB_URL+'get_clicks',{method:'POST',headers:SB_HEADERS,body:'{}'});
-    if(r.ok) showClicks(await r.json());
-  }catch(e){ console.warn('loadClicks',e); }
-}
-function recordClick(app){
-  // keepalive ให้ request ส่งสำเร็จแม้หน้าเปลี่ยนไปแอปแล้ว
-  fetch(SB_URL+'add_click',{method:'POST',headers:SB_HEADERS,body:JSON.stringify({p_app:app}),keepalive:true}).catch(()=>{});
-}
-Object.entries(CLICK_APPS).forEach(([href,app])=>{
-  document.querySelector('[href="'+href+'"]')?.addEventListener('click',()=>recordClick(app));
-});
-
-loadClicks();
-
-/* ── TAB SWITCHING ── */
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
-  });
-});
-// open the sheislab tab when linked as index.html#lab
-if (location.hash === '#lab') document.querySelector('.tab-btn[data-tab="lab"]')?.click();
-
-/* ── PHARMACY FILTER CHIPS ── */
-const chips = document.querySelectorAll('.chip[data-filter]');
-const allCards = document.querySelectorAll('.card[data-cat]');
-const openHead = document.getElementById('open-head');
-const openCards = document.getElementById('open-cards');
-const lockHead = document.getElementById('lock-head');
-const lockCards = document.getElementById('lock-cards');
-const emptyMsg = document.getElementById('empty-msg');
-
-chips.forEach(chip => {
-  chip.addEventListener('click', () => {
-    chips.forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    const f = chip.dataset.filter;
-    let visOpen = 0, visLock = 0;
-    allCards.forEach(card => {
-      const cats = card.dataset.cat.split(' ');
-      const show = f === 'all' || cats.includes(f);
-      card.style.display = show ? '' : 'none';
-      if(show){ if(cats.includes('open')) visOpen++; if(cats.includes('lock')) visLock++; }
-    });
-    openHead.style.display = visOpen ? '' : 'none';
-    openCards.style.display = visOpen ? '' : 'none';
-    lockHead.style.display = visLock ? '' : 'none';
-    lockCards.style.display = visLock ? '' : 'none';
-    emptyMsg.style.display = (!visOpen && !visLock) ? '' : 'none';
-  });
-});
-
-document.getElementById('search-input').addEventListener('input', function(){
-  const q = this.value.trim().toLowerCase();
-  let visOpen = 0, visLock = 0;
-  allCards.forEach(card => {
-    const name = card.querySelector('.cname')?.textContent.toLowerCase() || '';
-    const tag = card.querySelector('.ctag')?.textContent.toLowerCase() || '';
-    const desc = card.querySelector('.cdesc')?.textContent.toLowerCase() || '';
-    const match = !q || name.includes(q) || tag.includes(q) || desc.includes(q);
-    card.style.display = match ? '' : 'none';
-    if(match){
-      const cats = card.dataset.cat.split(' ');
-      if(cats.includes('open')) visOpen++;
-      if(cats.includes('lock')) visLock++;
+function renderLaunch(){
+  $('launch').innerHTML=GROUPS[mode].map(([g,lbl])=>{
+    const items=T.map((t,i)=>[t,i]).filter(([t])=>t.g===g);
+    let body;
+    if(g==='fav'||g==='lab'){
+      body=`<div class="favs">${items.map(([t,i])=>`<a class="tile" href="${t.h}" data-i="${i}" data-k="${t.k||''}">${ico(t)}<div><div class="tn">${esc(t.s)}</div><div class="tv" data-v="${i}">${esc(vtxt(t))}</div></div><span class="go2">${ARR}</span></a>`).join('')}</div>`;
+    }else if(g==='mine'){
+      body=`<div class="mine">${items.map(([t,i])=>`<a class="tile" href="${t.h}" data-i="${i}" data-k="${t.k||''}">${ico(t)}<div><div class="tn">${esc(t.s)}</div><div class="tv" data-v="${i}">${esc(vtxt(t))}</div></div><span class="go2">${ARR}</span></a>`).join('')}</div>`;
+    }else{
+      body=`<div class="chips">${items.map(([t,i])=>`<a class="chip" href="${t.h}" data-i="${i}" data-k="${t.k||''}" title="${esc(t.n)}">${ico(t)}${esc(t.s)}</a>`).join('')}</div>`;
     }
-  });
-  openHead.style.display = visOpen ? '' : 'none';
-  openCards.style.display = visOpen ? '' : 'none';
-  lockHead.style.display = visLock ? '' : 'none';
-  lockCards.style.display = visLock ? '' : 'none';
-  emptyMsg.style.display = (!visOpen && !visLock) ? '' : 'none';
-});
-
-/* ── SHEISLAB FILTER CHIPS ── */
-document.querySelectorAll('.chip[data-filter-lab]').forEach(chip => {
-  chip.addEventListener('click', () => {
-    document.querySelectorAll('.chip[data-filter-lab]').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    const f = chip.dataset.filterLab;
-    document.querySelectorAll('#lab-cards .card[data-lab-cat]').forEach(card => {
-      card.style.display = (f === 'all' || card.dataset.labCat === f) ? '' : 'none';
-    });
-  });
-});
-
-/* ── CLOCK ── */
-function tick(){
-  const now = new Date();
-  const el = document.getElementById('clk');
-  if(el) el.textContent = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    return `<div>${lbl?`<div class="gl">${lbl}<em>${items.length} apps</em></div>`:''}${body}</div>`;
+  }).join('');
 }
-tick();
-setInterval(tick, 1000);
+function mark(){document.querySelectorAll('#launch [data-i]').forEach(el=>el.classList.toggle('on',+el.dataset.i===sel))}
+function feature(i,anim=true){
+  sel=i;const t=T[i],c=PAL[t.p];
+  root.style.setProperty('--g1',c[0]);root.style.setProperty('--g2',c[1]);root.style.setProperty('--g3',c[2]);
+  const w=t.n.split(' ');const title=w.length>1?esc(w.slice(0,-1).join(' '))+'<br>'+esc(w.at(-1)):esc(t.n);
+  $('feat').innerHTML=`<div class="swap"><span class="eyebrow"><i></i>${esc(LBL[t.c])}</span><h1 class="ftitle">${title}</h1><p class="fdesc">${esc(t.d)}</p><a class="cta" href="${t.h}" data-k="${t.k||''}">เปิดใช้งาน ${ARR}</a></div>`;
+  $('obj').innerHTML=svg(t.i);
+  $('go').href=t.h;$('go').dataset.k=t.k||'';
+  if(anim){const h=$('hero3d');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}
+  mark();
+}
+/* auto-rotate only through ใช้บ่อย (or lab items) */
+function auto(){
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    if($('q').value)return;
+    const pool=T.map((t,i)=>i).filter(i=>T[i].g===(mode==='lab'?'lab':'fav'));
+    if(pool.length<2)return;
+    feature(pool[(pool.indexOf(sel)+1)%pool.length]);
+  },6000);
+}
+
+function renderCards(){
+  let n=0;
+  const CG=mode==='lab'?[['lab','Experiments']]:[['open','Open access · ใช้ได้เลย ไม่ต้องล็อกอิน'],['lock','Login required · ต้องใช้รหัสผ่าน']];
+  $('cards').innerHTML=CG.map(([g,lbl])=>`<div class="gh">${lbl}</div><div class="cards">`+T.filter(t=>t.c===g).map(t=>`<a class="card" href="${t.h}" data-k="${t.k||''}" style="--c1:${PAL[t.p][2]};--n:${n++}"><div class="ctop">${ico(t)}</div><h3>${esc(t.n)}</h3><div class="ct">${esc(t.t)}</div><p class="cd">${esc(t.d)}</p><div class="cf"><span data-cv="${t.k||''}">${esc(vtxt(t))}</span><span class="arr">${ARR}</span></div></a>`).join('')+'</div>').join('');
+  $('count').textContent=mode==='lab'?'Personal data playground':`${T.filter(t=>t.c!=='lab').length} apps for pharmacy work`;
+}
+
+/* search: highlight matches in the launcher, Enter opens the first */
+function search(){
+  const q=$('q').value.trim().toLowerCase();
+  hits=q?T.map((t,i)=>i).filter(i=>inMode(T[i])&&(T[i].n+' '+T[i].s+' '+T[i].t+' '+T[i].d+' '+T[i].h).toLowerCase().includes(q)):[];
+  document.querySelectorAll('#launch [data-i]').forEach(el=>{const i=+el.dataset.i;el.classList.toggle('dim',!!q&&!hits.includes(i));el.classList.toggle('hit',!!q&&hits[0]===i)});
+  if(hits.length&&hits[0]!==sel)feature(hits[0]);
+}
+$('q').addEventListener('input',search);
+$('q').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&hits.length)location.href=T[hits[0]].h;
+  if(e.key==='Escape'){$('q').value='';search();$('q').blur()}
+});
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
+
+/* hover / focus on a launcher item features it */
+const launch=$('launch');
+launch.addEventListener('pointerover',e=>{const a=e.target.closest('[data-i]');if(a&&+a.dataset.i!==sel){feature(+a.dataset.i);auto()}});
+launch.addEventListener('focusin',e=>{const a=e.target.closest('[data-i]');if(a&&+a.dataset.i!==sel){feature(+a.dataset.i);auto()}});
+
+/* parallax */
+const parts=[...$('scene').querySelectorAll('.p')];
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;parts.forEach(p=>{const d=+p.dataset.d;p.style.transform=`translate(${x*d}px,${y*d}px)`})});
+}
+
+/* clock */
+const tick=()=>{$('clk').textContent=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,10000);
+
+/* view counter (Supabase RPC: get_clicks / add_click), same as old index.html */
+const SB_URL='https://qvtlekphxsubuklyirlz.supabase.co/rest/v1/rpc/';
+const SB_KEY='sb_publishable_dPhW0DORMGlSTc1hzvT4Cw_9ChOlZ0H';
+const SB_H={'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
+function paintViews(){
+  document.querySelectorAll('[data-v]').forEach(el=>{el.textContent=vtxt(T[+el.dataset.v])});
+  document.querySelectorAll('[data-cv]').forEach(el=>{const k=el.dataset.cv;if(k)el.textContent=(views[k]??'—').toLocaleString()+' views'});
+}
+fetch(SB_URL+'get_clicks',{method:'POST',headers:SB_H,body:'{}'}).then(r=>r.ok?r.json():null).then(d=>{if(d){Object.assign(views,d);paintViews()}}).catch(()=>{});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(a&&a.dataset.k)fetch(SB_URL+'add_click',{method:'POST',headers:SB_H,body:JSON.stringify({p_app:a.dataset.k}),keepalive:true}).catch(()=>{})});
+
+/* page tabs: Pharmacy tools | sheislab */
+function setMode(m,first){
+  mode=m;$('q').value='';hits=[];
+  document.body.classList.toggle('lab',m==='lab');
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  document.title=m==='lab'?'sheislab — sheisphere':'sheisphere — pharmacy digital tools';
+  renderLaunch();renderCards();paintViews();
+  feature(T.findIndex(t=>t.g===(m==='lab'?'lab':'fav')),!first);auto();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.m===mode)return;history.replaceState(null,'',b.dataset.m==='lab'?'#lab':location.pathname+location.search);setMode(b.dataset.m)}));
+const isLab=()=>location.hash==='#lab'||location.hash==='#sheislab';
+addEventListener('hashchange',()=>{const m=isLab()?'lab':'pharm';if(m!==mode)setMode(m)});
+setMode(isLab()?'lab':'pharm',true);
+}
 </script>
 </body>
 </html>
