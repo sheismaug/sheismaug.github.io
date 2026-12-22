@@ -6,7 +6,7 @@
 <title>Date Counter — sheisphere</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Montserrat:wght@700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{--ink:#0D0D0D;--yellow:#F5C800;--gray:#888;--faint:#bbb;--line:#F0F0F0;--soft:#F5F5F5;}
@@ -87,6 +87,95 @@
   .flogo{font-family:'Google Sans','Noto Sans Thai',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:-.03em;display:inline-flex;align-items:baseline;line-height:1}
   .fright{font-size:10px;color:rgba(255,255,255,.3);letter-spacing:.06em}
   @media(max-width:600px){h1{font-size:44px}}
+
+  /* ===== นับวันนัด (appointment) ===== */
+  #appt button,#appt input{font-family:'Google Sans',sans-serif}
+  #appt{font-family:'Google Sans',sans-serif}
+  .ap{border:2px solid var(--ink);border-radius:20px;margin-top:22px;overflow:hidden;background:#fff}
+  .ap-top{background:var(--yellow);padding:22px 24px 20px}
+  .ap-dates{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:center}
+  .ap-dates label,.ap-lb{font-size:14px;font-weight:500;letter-spacing:0;color:var(--ink);margin-bottom:6px}
+  .ap-dates input{border:2px solid var(--ink);border-radius:12px;font-size:18px;font-weight:700;padding:11px 12px;font-variant-numeric:tabular-nums}
+  .ap-dates input:focus,.ap-num input:focus{outline:3px solid #fff;outline-offset:0}
+  .ap-dates input[aria-invalid=true]{border-color:#B3261E;color:#B3261E}
+  .ap-day{font-size:14px;margin-top:6px;min-height:21px;line-height:1.5}
+  .ap-arrow{justify-self:center;width:22px;height:22px}
+  .ap-num{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+  .ap-num .big{display:flex;align-items:baseline;justify-content:center;gap:10px;min-width:0}
+  #appt .ap-num input{font-family:'Montserrat','Google Sans',sans-serif;font-size:clamp(76px,20vw,124px);font-weight:700;line-height:1;letter-spacing:-.05em;
+     width:2ch;min-width:0;padding:0;border:0;border-radius:12px;background:transparent;text-align:center;font-variant-numeric:tabular-nums}
+  .ap-num .u{font-size:24px;font-weight:700}
+  .ap-step{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--ink);color:var(--yellow);cursor:pointer;display:grid;place-items:center}
+  .ap-step svg{width:20px;height:20px}
+  .ap-step:hover{background:#333}
+  .ap-eq{text-align:center;font-size:16px;font-weight:500;min-height:24px}
+  .ap-rule{text-align:center;font-size:13px;margin-top:2px;color:#3d3200}
+  .ap-body{padding:20px 24px 24px}
+  .ap-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .ap-wk button{height:44px;border:1.5px solid #ddd;border-radius:11px;background:#fff;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
+  .ap-wk button:hover{border-color:var(--ink)}
+  .ap-wk button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--yellow);font-weight:700}
+  .ap-alert{margin-top:16px;border-radius:14px;background:#FDE8E4;color:#7A1C12;padding:14px 16px;font-size:15px;line-height:1.5}
+  .ap-alert div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .ap-alert button{min-height:44px;padding:8px 16px;border:0;border-radius:11px;background:#7A1C12;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+  .ap-calhead{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:14px;color:#666}
+  .ap-calhead button{width:44px;height:44px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--ink)}
+  .ap-calhead button:hover{background:var(--soft)}
+  .ap-calhead svg{width:20px;height:20px;display:block;margin:auto}
+  .ap-cals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:4px}
+  .ap-cals h3{font-family:'Montserrat','Google Sans',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px}
+  .ap-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;text-align:center}
+  .ap-g span{font-size:13px;color:#777;padding-bottom:4px}
+  .ap-g button{height:38px;border:0;padding:0;background:none;font-size:15px;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+  .ap-g button.we{color:#C0392B}
+  .ap-g button:hover{box-shadow:inset 0 0 0 1.5px var(--ink);border-radius:10px}
+  .ap-g button.in{background:#FFF1B0}
+  .ap-g button.s{background:var(--yellow);border-radius:10px 0 0 10px;font-weight:700;color:var(--ink)}
+  .ap-g button.e{background:var(--ink);color:var(--yellow);border-radius:0 10px 10px 0;font-weight:700}
+  .ap-g button.s.e{border-radius:10px}
+  .ap-note{display:flex;align-items:center;gap:14px;margin-top:20px;padding-top:18px;border-top:1.5px solid var(--line)}
+  .ap-note p{flex:1;min-width:0;font-size:15px;line-height:1.55}
+  .ap-note button{flex:none;height:46px;padding:0 20px;border:0;border-radius:12px;background:var(--ink);color:var(--yellow);font-size:15px;font-weight:700;cursor:pointer}
+  .ap-note button:disabled{opacity:.35;cursor:default}
+  .ap-foot{font-size:13px;color:#777;margin-top:12px}
+  #appt button:focus-visible,.tab-btn:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+  @media(max-width:600px){
+    .ap-top{padding:18px 16px}.ap-body{padding:18px 16px 20px}
+    .ap-dates{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr)}.ap-dates input{font-size:16px;padding:11px 8px;text-align:center}
+    .ap-arrow{width:16px}
+    .ap-cals{grid-template-columns:minmax(0,1fr)}.ap-cals>div:not(.main){display:none}.ap-g button{height:42px}
+    .hero{padding:22px 0 14px}.hero-row{flex-wrap:nowrap}.hero-art{width:84px}
+    #appt .ap-num input[data-n='3']{font-size:60px}#appt .ap-num input[data-n='4']{font-size:44px}
+    .ap-num{min-height:80px}.ap-num .u{font-size:20px}
+    .tab-nav{gap:6px}.tab-btn{padding:9px 13px}
+  }
+
+  /* ===== print card ===== */
+  .pcard-box{border:1.5px dashed #ccc;border-radius:14px;padding:16px;margin-top:18px}
+  .pcard-box .ttl{font-size:12px;font-weight:700;margin-bottom:12px}
+  .btn2{background:#fff;color:var(--ink)}
+  .btn2:hover{background:var(--ink);color:var(--yellow)}
+  #printArea{display:none}
+  .sheet{display:flex;flex-direction:column;align-items:center;gap:6mm;font-family:'Google Sans',sans-serif;color:#000}
+  .card{width:85.6mm;height:54mm;border:.3mm dashed #999;padding:3.2mm 3.8mm;overflow:hidden;position:relative;background:#fff}
+  .c-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:.5mm solid #000;padding-bottom:1.3mm;margin-bottom:1.6mm}
+  .c-hosp{font-size:6.8pt;font-weight:600;line-height:1.25}
+  .c-type{font-size:10.5pt;font-weight:700;line-height:1.1}
+  .c-badge{font-size:6pt;font-weight:700;background:#000;color:#fff;padding:.6mm 1.8mm;border-radius:1mm;white-space:nowrap}
+  .c-f{display:flex;gap:1.5mm;font-size:7.6pt;line-height:1.45;align-items:flex-end;height:4.3mm}
+  .c-f b{font-weight:600;min-width:15mm;color:#444;font-size:6.6pt;line-height:1.2;padding-bottom:.5mm}
+  .c-f span{flex:1;border-bottom:.2mm dotted #999;line-height:1.2;padding-bottom:.3mm;min-height:3.6mm;font-weight:600}
+  .c-end{margin-top:1.8mm;border:.4mm solid #000;border-radius:1.4mm;padding:1.2mm 2mm;display:flex;justify-content:space-between;align-items:center}
+  .c-end small{font-size:6.4pt}
+  .c-end strong{font-size:10pt}
+  .c-warn{position:absolute;left:3.8mm;right:3.8mm;bottom:2.4mm;font-size:6.2pt;font-weight:600;text-align:center}
+  .p-hint{font-size:8pt;color:#777;text-align:center}
+  @media print{
+    @page{size:A4 portrait;margin:12mm}
+    body>*:not(#printArea){display:none!important}
+    #printArea{display:block!important}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
 </style>
 </head>
 <body>
@@ -100,9 +189,9 @@
   <div class="hero">
     <div class="hero-row">
       <div>
-        <div class="eyebrow">คลินิกวัณโรค · เมลิออยโดสิส</div>
+        <div class="eyebrow">นัดทั่วไป · วัณโรค · เมลิออยโดสิส</div>
         <h1>Date<br>Counter</h1>
-        <p class="lede">คำนวณวันนัดตามสูตร แล้วคัดลอก note ไปวางใน HosXP</p>
+        <p class="lede">นับวันนัดคนไข้ หรือคำนวณตามสูตรยา แล้วคัดลอกไปวางใน HosXP</p>
       </div>
       <div class="hero-art">
         <svg viewBox="0 0 120 120" fill="none" stroke="#0D0D0D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
@@ -123,12 +212,46 @@
   </div>
 
   <div class="tab-nav">
-    <div class="tab-btn active" onclick="showTab('tb',this)">วัณโรค (TB)</div>
+    <div class="tab-btn active" onclick="showTab('appt',this)">นับวันนัด</div>
+    <div class="tab-btn" onclick="showTab('tb',this)">วัณโรค (TB)</div>
     <div class="tab-btn" onclick="showTab('melio',this)">Melioidosis</div>
   </div>
 
+  <!-- ================= นับวันนัด ================= -->
+  <div id="appt" class="pane active">
+    <div class="ap">
+      <div class="ap-top">
+        <div class="ap-dates">
+          <div><label for="apStart">วันเริ่มนับ</label><input id="apStart" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" autocomplete="off"><div class="ap-day" id="apStartDay"></div></div>
+          <svg class="ap-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M14 5l7 7-7 7"/></svg>
+          <div><label for="apEnd">วันนัด</label><input id="apEnd" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" autocomplete="off"><div class="ap-day" id="apEndDay"></div></div>
+        </div>
+        <div class="ap-num">
+          <button class="ap-step" id="apMinus" aria-label="ลด 1 วัน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          <div class="big"><input id="apDays" inputmode="numeric" maxlength="4" aria-label="จำนวนวัน" autocomplete="off"><span class="u">วัน</span></div>
+          <button class="ap-step" id="apPlus" aria-label="เพิ่ม 1 วัน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+        <div class="ap-eq" id="apEq" aria-live="polite"></div>
+        <div class="ap-rule" id="apRule"></div>
+      </div>
+      <div class="ap-body">
+        <div class="ap-lb" id="apWkLb">นัดอีกกี่สัปดาห์</div>
+        <div class="ap-wk" id="apWk" role="group" aria-labelledby="apWkLb"></div>
+        <div id="apAlert" role="status"></div>
+        <div class="ap-calhead">
+          <button id="apPrev" aria-label="เดือนก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span>แตะวันที่เพื่อเลือกวันนัด</span>
+          <button id="apNext" aria-label="เดือนถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="ap-cals" id="apCals"></div>
+        <div class="ap-note"><p id="apNote"></p><button id="apCopy">คัดลอก</button></div>
+        <p class="ap-foot">เตือนเฉพาะเสาร์-อาทิตย์ ยังไม่เช็กวันหยุดราชการ</p>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TB ================= -->
-  <div id="tb" class="pane active">
+  <div id="tb" class="pane">
     <div class="panel">
       <div class="phead">
         <div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v7"/><path d="M12 9c-1.2-2.4-3.4-2-3.4 1.2 0 0-2.1.2-2.1 4.3 0 3 .9 5.5 2.8 5.5 1.7 0 2.7-1.1 2.7-3.4z"/><path d="M12 9c1.2-2.4 3.4-2 3.4 1.2 0 0 2.1.2 2.1 4.3 0 3-.9 5.5-2.8 5.5-1.7 0-2.7-1.1-2.7-3.4z"/></svg></div>
@@ -206,6 +329,8 @@
   </div>
 </div>
 
+<div id="printArea"></div>
+
 <div class="foot-bar"><div class="foot-in">
   <div class="flogo">sheis<span class="logo-dot"></span><span>p</span>here</div>
   <div class="fright">pharmacy digital tools · © 2026</div>
@@ -236,8 +361,7 @@ document.addEventListener('input',function(e){
 });
 
 function showTab(id,el){
-  document.getElementById('tb').classList.toggle('active',id==='tb');
-  document.getElementById('melio').classList.toggle('active',id==='melio');
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id===id));
   document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
 }
@@ -266,32 +390,27 @@ function calcTB(){
   const endInt=snapFriday(addDays(start,28*intM));
   const endTot=snapFriday(addDays(start,28*total));
 
-  const regParts=regTxt.split('/').map(s=>s.trim());
-  const intReg=regParts[0]||intM+' mo';
-  const contReg=regParts[1]||contM+' mo';
+  // 2HRE / 7HR -> ชื่อยาแต่ละช่วง: HRE, HR
+  const [intDrug,contDrug]=regTxt.split('/').map(x=>x.trim().replace(/^\d+/,''));
 
-  let rows='', intLines='', contLines='';
+  let rows='', list='';
   for(let m=1;m<=total;m++){
     const d=snapFriday(addDays(start,28*m));
-    const isInt=m<=intM;
-    const phase=isInt?'intensive':'continuation';
-    rows+='<tr><td>ครบ '+m+' เดือน</td><td>ศ '+fmtTH(d)+'</td><td style="color:var(--gray)">'+phase+'</td></tr>';
-    let mark='';
-    if(m===intM) mark='  *ครบ intensive';
-    else if(m===total) mark='  *ครบคอร์ส';
-    const line='\n  - ครบ '+m+' mo : ศ '+fmtTH(d)+mark;
-    if(isInt) intLines+=line;
-    else contLines+=line;
+    const todo=m===total?'ครบคอร์ส':m===intM?'เปลี่ยนเป็น '+contDrug:'รับ '+(m<intM?intDrug:contDrug);
+    const key=m===total||m===intM;
+    rows+='<tr><td>'+m+'</td><td>ศ '+fmtDMY(d)+'</td><td style="'+(key?'font-weight:700':'color:var(--gray)')+'">'+todo+'</td></tr>';
+    list+='\nครบเดือนที่ '+m+' : '+fmtDMY(d)+' '+(key?'** '+todo+' **':todo);
   }
 
-  const header=(dx?dx+' | ':'')+regTxt;
-  const note=header
-    +'\nStart: '+fmtTH(start)+' -> ครบ '+intM+' mo ~'+fmtTH(endInt)+' -> ครบ '+total+' mo ~'+fmtTH(endTot)
-    +'\n\n[INTENSIVE : '+intReg+'] นัดทุกศุกร์'+intLines
-    +'\n\n[CONTINUATION : '+contReg+'] นัดทุกศุกร์'+contLines;
+  // HosXP ใช้ฟอนต์ความกว้างไม่เท่ากัน จึงไม่จัดคอลัมน์ด้วยช่องว่าง
+  const note=(dx?dx+' ':'')+'สูตร '+regTxt.replace(/\s*\/\s*/,'/')
+    +'\nเริ่มยา '+fmtDMY(start)
+    +'\nเปลี่ยนเป็น '+contDrug+' '+fmtDMY(endInt)+' (ครบ '+intM+' เดือน)'
+    +'\nครบคอร์ส '+fmtDMY(endTot)+' (ครบ '+total+' เดือน)'
+    +'\n\nนัดทุกวันศุกร์'+list;
   document.getElementById('tbNoteWrap').innerHTML=noteBlock(note);
   document.getElementById('tbTableWrap').innerHTML=
-    '<table><tr><th>นัดครบเดือน</th><th>วันที่ (ทุกศุกร์)</th><th>ระยะ</th></tr>'+rows+'</table>';
+    '<table><tr><th>ครบเดือนที่</th><th>วันที่ (ทุกศุกร์)</th><th>ยา</th></tr>'+rows+'</table>';
 }
 
 function calcMelio(){
@@ -299,10 +418,33 @@ function calcMelio(){
   if(!start){alert('กรุณากรอกวันเริ่ม ceftazidime ให้ครบ dd/mm/yyyy');return;}
   const iv=+document.getElementById('mIV').value;
   const wk=+document.getElementById('mWk').value;
-  const oral=snapWeekdayFwd(addDays(start,iv));
+  if(!(iv>=0)||!(wk>0)){alert('กรุณากรอกจำนวนวัน IV และจำนวนสัปดาห์ของยา oral');return;}
+  const oral=iv?snapWeekdayFwd(addDays(start,iv)):start;
   const end=snapWeekdayFwd(addDays(oral,wk*7));
-  const note='Melioidosis\nceftazidime IV x '+iv+' d\nstart '+fmtTH(start)+' -> oral '+fmtTH(oral)+'\noral (bactrim/augmentin) x '+wk+' wk\nครบ ~'+fmtTH(end);
-  document.getElementById('mNoteWrap').innerHTML=noteBlock(note);
+  const note='Melioidosis\n'+(iv?'ceftazidime IV x '+iv+' d\nstart '+fmtTH(start)+' -> oral '+fmtTH(oral):'start oral '+fmtTH(oral))+'\noral (bactrim/augmentin) x '+wk+' wk\nครบ ~'+fmtTH(end);
+  const keep=id=>{const e=document.getElementById(id);return e?e.value:'';};
+  const name=keep('melioName'),hn=keep('melioHN');
+  melioCard={oral:oral,end:end,wk:wk};
+  document.getElementById('mNoteWrap').innerHTML=noteBlock(note)+
+    '<div class="pcard-box"><div class="ttl">พิมพ์ใบนัดพกพา (ขนาดบัตรเครดิต 8.6 × 5.4 ซม.)</div>'+
+    '<div class="row"><div><label for="melioName">ชื่อ-สกุล (เว้นว่างเพื่อเขียนมือ)</label><input id="melioName"></div>'+
+    '<div style="flex:.6"><label for="melioHN">HN</label><input id="melioHN" inputmode="numeric"></div></div>'+
+    '<button class="btn btn2" onclick="printMelio()">พิมพ์ใบนัด</button></div>';
+  document.getElementById('melioName').value=name;document.getElementById('melioHN').value=hn;
+}
+
+/* ===== ใบนัด melioidosis ===== */
+let melioCard=null;
+function printMelio(){
+  const v=id=>esc(document.getElementById(id).value.trim()), d=melioCard;
+  const f=(k,t)=>'<div class="c-f"><b>'+k+'</b><span>'+t+'</span></div>';
+  document.getElementById('printArea').innerHTML='<div class="sheet"><div class="card">'+
+    '<div class="c-top"><div><div class="c-hosp">โรงพยาบาลห้วยผึ้ง จ.กาฬสินธุ์</div><div class="c-type">บัตรนัดยาเมลิออยโดสิส</div></div><div class="c-badge">MELIOIDOSIS</div></div>'+
+    f('ชื่อ-สกุล',v('melioName'))+f('HN',v('melioHN'))+f('เริ่มยากิน',fmtDMY(d.oral))+f('ระยะเวลา',d.wk+' สัปดาห์')+f('ยาที่ได้','')+
+    '<div class="c-end"><small>กินยาครบ ประมาณ</small><strong>'+fmtDMY(d.end)+'</strong></div>'+
+    '<div class="c-warn">กินยาทุกวันจนครบ ห้ามหยุดยาเอง แม้อาการดีขึ้น</div></div>'+
+    '<div class="p-hint">ตัดตามเส้นประ · ตั้งค่าพิมพ์ Scale 100% / Actual size</div></div>';
+  setTimeout(function(){window.print();},50);
 }
 
 function calcDose(){
@@ -342,6 +484,138 @@ function calcDose(){
 
 document.getElementById('tbStart').value=today();
 document.getElementById('mStart').value=today();
+
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_D=['อา','จ','อ','พ','พฤ','ศ','ส'];
+function fmtDMY(d){return d.getDate()+' '+TH_M[d.getMonth()]+' '+String((d.getFullYear()+543)%100).padStart(2,'0');}
+
+/* ===== นับวันนัด: แก้ช่องไหน อีกช่องคำนวณตาม ===== */
+{
+  const $=id=>document.getElementById(id);
+  const FULL=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const p2=n=>String(n).padStart(2,'0');
+  const show=d=>p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+(d.getFullYear()+543);
+  const long=d=>d.getDate()+' '+TH_M[d.getMonth()]+' '+(d.getFullYear()+543);
+  const diff=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+  const midnight=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate());};
+  // ปี 4 หลัก (พ.ศ./ค.ศ.) หรือ 2 หลัก = พ.ศ. 25xx เมื่อออกจากช่อง
+  const read=(v,done)=>{
+    if(done)v=v.replace(/^(\d{1,2}\/\d{1,2}\/)(\d{2})$/,'$125$2');
+    return /\/\d{4}$/.test(v)?parseDate(v):null;
+  };
+  let start=midnight(), days=28, end=addDays(start,28), keep='days', view=null, focus=1;
+
+  function resetView(){
+    if(!end)return;
+    const same=start&&start.getFullYear()===end.getFullYear()&&start.getMonth()===end.getMonth();
+    focus=same?0:1;
+    view=new Date(end.getFullYear(),end.getMonth()-focus,1);
+  }
+  function monthsDays(a,b){
+    const anchor=m=>{const last=new Date(a.getFullYear(),a.getMonth()+m+1,0).getDate();return new Date(a.getFullYear(),a.getMonth()+m,Math.min(a.getDate(),last));};
+    let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();
+    if(anchor(m)>b)m--;
+    return [m,diff(anchor(m),b)];
+  }
+  function cal(first,main){
+    const y=first.getFullYear(),mo=first.getMonth(),n=new Date(y,mo+1,0).getDate();
+    let s='<div'+(main?' class="main"':'')+'><h3>'+MON[mo]+' '+(y+543)+'</h3><div class="ap-g">'+TH_D.map(d=>'<span>'+d+'</span>').join('');
+    for(let i=1;i<=n;i++){
+      const d=new Date(y,mo,i),w=d.getDay(),c=[];
+      if(w===0||w===6)c.push('we');
+      if(start&&end&&d>start&&d<end)c.push('in');
+      if(start&&+d===+start)c.push('s');
+      if(end&&+d===+end)c.push('e');
+      s+='<button data-d="'+y+'-'+mo+'-'+i+'" class="'+c.join(' ')+'"'+(i===1?' style="grid-column:'+(w+1)+'"':'')+' aria-label="'+FULL[w]+' '+long(d)+'">'+i+'</button>';
+    }
+    return s+'</div></div>';
+  }
+  function drawCals(){$('apCals').innerHTML=cal(view,focus===0)+cal(new Date(view.getFullYear(),view.getMonth()+1,1),focus===1);}
+  const noteText=()=>'นัดวัน'+FULL[end.getDay()]+'ที่ '+long(end)+' ('+days+' วัน นับจาก '+long(start)+')';
+
+  function draw(active){
+    const ok=start&&end&&days!==null&&days>=0, back=start&&end&&days<0;
+    if(active!=='apStart'&&start)$('apStart').value=show(start);
+    if(active!=='apEnd'&&end)$('apEnd').value=show(end);
+    if(active!=='apDays')$('apDays').value=ok?days:'–';
+    $('apDays').dataset.n=$('apDays').value.length;
+    $('apDays').style.width=Math.max(1.3,$('apDays').value.length*.68+.12)+'em';
+    $('apStartDay').textContent=start?'วัน'+FULL[start.getDay()]+(diff(midnight(),start)===0?' (วันนี้)':''):'ใส่ วัน/เดือน/ปี';
+    $('apEndDay').textContent=end?'วัน'+FULL[end.getDay()]:'ใส่ วัน/เดือน/ปี';
+    let eq='';
+    if(ok&&days>0){
+      const w=Math.floor(days/7),r=days%7,[m,d]=monthsDays(start,end);
+      if(w)eq='= '+w+' สัปดาห์'+(r?' '+r+' วัน':'พอดี');
+      if(m)eq+=' หรือ '+m+' เดือน'+(d?' '+d+' วัน':'พอดี');
+    }
+    $('apEq').textContent=eq;
+    $('apRule').textContent=ok?'ไม่นับวันเริ่ม (ถ้านับวันเริ่มด้วยจะเป็น '+(days+1)+' วัน)':'';
+    document.querySelectorAll('#apWk button').forEach(b=>b.setAttribute('aria-pressed',ok&&+b.dataset.w*7===days));
+    let al='';
+    if(back)al='<div class="ap-alert">วันนัดอยู่ก่อนวันเริ่มนับ<div><button data-swap>สลับสองวันนี้</button></div></div>';
+    else if(ok&&(end.getDay()===0||end.getDay()===6)){
+      const sat=end.getDay()===6,f=addDays(end,sat?-1:-2),m=addDays(end,sat?2:1);
+      al='<div class="ap-alert"><b>วันนัดตรงกับวัน'+FULL[end.getDay()]+'</b> เลื่อนเป็นวันทำการไหม<div>'+
+        (f>=start?'<button data-go="'+diff(start,f)+'">ศุกร์ '+fmtDMY(f)+' ('+diff(start,f)+' วัน)</button>':'')+
+        '<button data-go="'+diff(start,m)+'">จันทร์ '+fmtDMY(m)+' ('+diff(start,m)+' วัน)</button></div></div>';
+    }
+    $('apAlert').innerHTML=al;
+    $('apNote').textContent=ok?noteText():'ใส่วันให้ครบ แล้วข้อความสำหรับคัดลอกจะขึ้นตรงนี้';
+    $('apCopy').disabled=!ok;
+    drawCals();
+  }
+  function setDays(n,active){
+    keep='days';
+    days=n===null?null:Math.min(9999,Math.max(0,n));
+    end=start&&days!==null?addDays(start,days):end;
+    resetView();draw(active);
+  }
+  function setEnd(d,active){
+    keep='end';end=d;days=start&&end?diff(start,end):null;
+    resetView();draw(active);
+  }
+  function setStart(d,active){
+    start=d;
+    if(start&&keep==='days'&&days!==null)end=addDays(start,days);
+    else if(keep==='end')days=start&&end?diff(start,end):null;
+    resetView();draw(active);
+  }
+  // 22122569 -> 22/12/2569 และพิมพ์ 1/2/2569 เองก็ได้
+  function mask(el){
+    if(el.selectionStart!==el.value.length)return;
+    const p=el.value.replace(/[^\d/]/g,'').split('/').slice(0,3);
+    for(let i=0;i<2;i++)if(p[i]!==undefined&&p[i].length>2){p[i+1]=p[i].slice(2)+(p[i+1]||'');p[i]=p[i].slice(0,2);}
+    if(p[2])p[2]=p[2].slice(0,4);
+    el.value=p.join('/');
+  }
+  [['apStart',setStart],['apEnd',setEnd]].forEach(([id,set])=>{
+    const el=$(id);
+    el.addEventListener('focus',()=>el.select());
+    el.addEventListener('input',()=>{mask(el);el.removeAttribute('aria-invalid');set(read(el.value),id);});
+    el.addEventListener('change',()=>{const d=read(el.value,true);el.setAttribute('aria-invalid',!d);set(d,d?null:id);});
+  });
+  $('apDays').addEventListener('focus',e=>e.target.select());
+  $('apDays').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;setDays(v===''?null:+v,'apDays');});
+  $('apDays').addEventListener('blur',()=>{if(days===null&&start&&end)days=diff(start,end);draw();});
+  $('apMinus').onclick=()=>setDays((days||0)-1);
+  $('apPlus').onclick=()=>setDays((days||0)+1);
+  $('apWk').innerHTML=[1,2,3,4,6,8,12].map(w=>'<button data-w="'+w+'" aria-label="'+w+' สัปดาห์">'+w+'</button>').join('');
+  $('apWk').onclick=e=>{const b=e.target.closest('button');if(b)setDays(b.dataset.w*7);};
+  $('apAlert').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.go)setDays(+b.dataset.go);
+    else{const a=start;start=end;setEnd(a);}
+  };
+  $('apPrev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);drawCals();};
+  $('apNext').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);drawCals();};
+  $('apCals').onclick=e=>{const b=e.target.closest('button');if(b){const [y,m,d]=b.dataset.d.split('-').map(Number);$('apEnd').removeAttribute('aria-invalid');setEnd(new Date(y,m,d));}};
+  $('apCopy').onclick=()=>{
+    const b=$('apCopy'),say=t=>{b.textContent=t;setTimeout(()=>b.textContent='คัดลอก',1500);};
+    navigator.clipboard.writeText(noteText()).then(()=>say('คัดลอกแล้ว'),()=>say('คัดลอกไม่ได้'));
+  };
+  resetView();draw();
+}
 </script>
 </body>
 </html>
