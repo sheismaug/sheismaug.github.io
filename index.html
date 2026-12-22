@@ -242,6 +242,12 @@ footer b{color:var(--ink);font-weight:500;display:block;font-size:15px}
 .dock:has(#q:placeholder-shown) .go{display:none}
 .dock:has(#q:placeholder-shown){padding-right:16px}
 </style>
+<style id="snowcss">
+#snowbg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header,main,footer{position:relative;z-index:1}
+.blob{overflow:hidden}
+.blob canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
 </head>
 <body>
 <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -447,6 +453,31 @@ const isLab=()=>location.hash==='#lab'||location.hash==='#sheislab';
 addEventListener('hashchange',()=>{const m=isLab()?'lab':'pharm';if(m!==mode)setMode(m)});
 setMode(isLab()?'lab':'pharm',true);
 }
+</script>
+<canvas id="snowbg" aria-hidden="true"></canvas>
+<script>
+/* seasonal snow: 1 Dec - 31 Jan, behind all text; ?snow=1 forces it on */
+(()=>{
+  const m=new Date().getMonth();
+  const on=/[?&]snow=1/.test(location.search)||m===11||m===0;
+  const bg=document.getElementById('snowbg');
+  if(!on||matchMedia('(prefers-reduced-motion: reduce)').matches){bg.remove();return}
+  const blob=document.querySelector('.blob'),bc=document.createElement('canvas');bc.setAttribute('aria-hidden','true');blob.appendChild(bc);
+  const make=(cv,n,big)=>{
+    const ctx=cv.getContext('2d');let w=0,h=0,fl=[];
+    const fit=()=>{const r=cv.getBoundingClientRect(),p=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=w*p;cv.height=h*p;ctx.setTransform(p,0,0,p,0,0)};
+    const one=y=>({x:Math.random()*w,y:y??Math.random()*h,r:(big?1.6:1)+Math.random()*(big?2.6:2.2),v:.25+Math.random()*.7,s:Math.random()*6.28,a:.45+Math.random()*.5});
+    fit();fl=Array.from({length:n},()=>one());
+    new ResizeObserver(fit).observe(cv);
+    return t=>{ctx.clearRect(0,0,w,h);
+      for(const f of fl){f.y+=f.v;f.x+=Math.sin(t/1600+f.s)*.35;
+        if(f.y>h+6)Object.assign(f,one(-6));
+        ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fillStyle='#fff';ctx.fill()}}
+  };
+  const small=innerWidth<700;
+  const a=make(bg,small?40:90,false),b=make(bc,small?30:55,true);
+  const loop=t=>{a(t);b(t);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
