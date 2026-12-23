@@ -426,6 +426,8 @@ function search(){
   if(hits.length&&hits[0]!==sel)feature(hits[0]);
 }
 $('q').addEventListener('input',search);
+/* phones have no Enter key to mention, and the long hint gets cut off */
+if(matchMedia('(max-width:900px)').matches)$('q').placeholder='ค้นหาแอป';
 $('q').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&hits.length)location.href=T[hits.includes(sel)?sel:hits[0]].h;
   if(e.key==='Escape'){$('q').value='';search();$('q').blur()}
