@@ -31,8 +31,16 @@ body.light {
   --surface2: #F0F2F5;
   --border: rgba(0,0,0,0.09);
   --text: #0D1117;
-  --muted: #6B7280;
+  --muted: #5B6472;
+  --ok: #047857;
+  --warning: #B45309;
+  --critical: #B91C1C;
+  --accent: #1D4ED8;
+  color-scheme: light;
 }
+body.light .btn-primary.success { background: var(--ok); }
+body.light .btn-primary.danger { background: var(--critical); }
+body.light .popup-overlay, body.light .modal-overlay, body.light .auth-overlay { background: rgba(15,23,42,.38); }
 body.light::before { background-image: linear-gradient(rgba(0,0,0,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.025) 1px,transparent 1px); }
 body.light .back-btn { background:#fff; border-color:rgba(0,0,0,0.12); color:#555; }
 body.light .back-btn:hover { color:#111; border-color:rgba(0,0,0,0.25); }
@@ -44,22 +52,21 @@ body.light .form-group select:focus { border-color: var(--accent); }
 body.light .form-group select option { background:#fff; color:#111; }
 body.light .modal { background:#fff; border-color:rgba(0,0,0,0.1); }
 body.light .landing-card { background:#fff; border-color:rgba(0,0,0,0.1); }
-body.light .landing-footer { color:#999; }
+body.light .landing-footer { color:var(--muted); }
 body.light .box-card { background:#fff; border-color:rgba(0,0,0,0.1); }
 body.light .box-label { color:#111; }
 body.light .stat-card { background:#fff; border-color:rgba(0,0,0,0.1); }
 body.light .drug-row { border-bottom-color:rgba(0,0,0,0.06); }
 body.light .drug-row:hover { background:rgba(0,0,0,0.02); }
 body.light .drug-name { color:#111; }
-body.light .drug-meta { color:#888; }
+body.light .drug-meta { color:var(--muted); }
 body.light .drug-master-row { border-bottom-color:rgba(0,0,0,0.06); }
 body.light .drug-master-row:hover { background:#F5F7FA; }
 body.light .drug-master-name { color:#111; }
-body.light .drug-master-meta { color:#888; }
-body.light .section-label { color:#999; }
+body.light .drug-master-meta { color:var(--muted); }
+body.light .section-label { color:var(--muted); }
 body.light .page-title { color:#111; }
-body.light .page-title small { color:#888; }
-body.light .staff-entry-btn { background:#fff; border-color:rgba(0,0,0,0.12); color:#555; }
+body.light .page-title small { color:var(--muted); }
 body.light .staff-menu { background:#fff; border-color:rgba(59,130,246,0.2); }
 body.light .staff-menu-item { color:#111; }
 body.light .staff-menu-item:hover { background:#F5F7FA; }
@@ -77,7 +84,7 @@ body.light .skel-line { background: linear-gradient(90deg,#f0f2f5 25%,#e5e7eb 50
 body.light .auth-box { background:#fff; border-color:rgba(0,0,0,0.1); }
 body.light .auth-input-wrap input { background:#fff; color:#111; border-color:rgba(0,0,0,0.15); }
 body.light .btn-secondary { background:#F0F2F5; color:#555; border-color:rgba(0,0,0,0.12); }
-body.light .landing-logo { color:#888; }
+body.light .landing-logo { color:var(--muted); }
 body.light .landing-title { color:#111; }
 body.light .alert-banner.warn { background:rgba(245,158,11,0.08); color:#92400e; }
 body.light .alert-banner.crit { background:rgba(239,68,68,0.08); color:#991b1b; }
@@ -1264,8 +1271,6 @@ body.light select option { background: #fff; color: #111; }
   .page { padding: 16px 16px 80px; }
   #page-landing { padding: 16px 16px 40px; }
   #page-landing > div:first-child { margin-bottom: 18px !important; }
-  #theme-label { display: none; }
-  #theme-toggle { height: 32px; padding: 0 10px; font-size: 12px; }
   .back-btn { font-size: 12px; padding: 6px 11px; }
   .landing-cards { grid-template-columns: 1fr; gap: 12px; }
   .landing-card { padding: 22px 18px; }
@@ -1531,9 +1536,158 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
 .stk-qty b { min-width:24px; text-align:center; }
 .stk-cell .stk { background:linear-gradient(to top,#F3EFE6 12mm,#fff 12mm); border:1px dashed #C9BFAE; border-radius:3mm; }
 .stk-empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:40px 0; }
+
+/* ============================================================
+   POLISH — หน้าตาเดิม ใช้ง่ายขึ้น
+   ============================================================ */
+.lcard-boxes { display: flex; flex-wrap: wrap; gap: 8px; position: relative; min-height: 44px; }
+.lbox { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.lbox:hover { border-color: var(--accent); }
+.lbox i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+.lbox.warning i { background: var(--warning); } .lbox.critical i { background: var(--critical); }
+.lbox.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.lcard-desc { min-height: 21px; }
+.lcard-desc .warning { color: var(--warning); font-weight: 600; } .lcard-desc .critical { color: var(--critical); font-weight: 600; } .lcard-desc .ok { color: var(--ok); }
+#staffSection { max-width: 900px !important; }
+.staff-icon-bar { padding: 10px 16px; }
+.sib-item { min-width: 0; min-height: 64px; }
+#boxHop { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; } #boxHop:empty { display: none; }
+#boxHop .lbox { flex: none; }
+body:not(.is-staff) #page-detail .tabs { display: none; }
+.sync-note { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -8px 0 8px; font-size: 12px; min-height: 32px; }
+.sync-note button { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; min-height: 32px; padding: 0 12px; font-family: inherit; font-size: 12px; cursor: pointer; }
+.drug-header { padding: 8px 14px 4px; } .drug-header:hover { background: none; } .drug-icon-box { width: 30px; height: 30px; font-size: 14px; }
+.drug-qty-wrap { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 5px; max-width: 45%; } .drug-qty-max { font-size: 12px; } .refill-badge { margin: 0; font-size: 12px; } .drug-qty { font-size: 18px !important; }
+.lot-list { border: 0; padding-bottom: 6px; }
+.lot-row { border: 0; min-height: 34px; padding: 1px 14px; flex-wrap: nowrap !important; gap: 10px !important; }
+.lot-info { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.lot-id, .lot-exp { font-size: 13px !important; margin: 0; }
+.lot-id b { color: var(--text); font-weight: 500; }
+.withdraw-btn { font-size: 13px; min-height: 36px; padding: 0 14px; border-radius: 10px; margin: 0; flex: none; }
+.lot-row .edit-btn { min-width: 36px; min-height: 34px; } .lot-row .lot-qty-badge { padding: 2px 9px; }
+.box-status { align-self: flex-start; }
+.chip.took { border-color: color-mix(in srgb, var(--critical) 45%, var(--border)); background: color-mix(in srgb, var(--critical) 8%, var(--surface)); color: var(--text); }
+.chip.took.on { color: #fff; }
+.chip:not(.on) .tag { color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, var(--surface)); }
+.count-hint { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.r-card { padding: 10px 14px; margin-bottom: 8px; }
+.r-need { flex: none; font-size: 12px; color: var(--muted); text-align: right; }
+.r-add { flex: none; min-height: 36px; padding: 0 10px; margin: -4px -6px -4px 0; background: none; border: 0; color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.c-lot { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.c-lot .d-sub { font-size: 13px; margin: 0; } .c-lot .d-sub b { font-weight: 600; }
+.stepper button { width: 44px; height: 44px; }
+.popup { max-height: 92vh; overflow: auto; }
+#popupForm { margin-bottom: 4px; }
+#popupForm .form-group { margin-bottom: 12px; }
+.popup-actions { position: sticky; bottom: -26px; background: inherit; margin: 0 -26px -26px; padding: 12px 26px 26px; }
+.popup-actions .btn-primary { flex: 1; }
+/* ช่องวันที่หน้ารายงาน */
+.dmy { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dmy:focus-within { outline: 3px solid #1d4ed8; outline-offset: 1px; }
+.dmy input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; } .dmy input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+/* กลุ่มยาในคลัง */
+.inv-h { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 17px; font-weight: 700; color: var(--text); }
+.inv-h:not(:first-child) { margin-top: 10px; } .inv-h.need { color: var(--critical); }
+.inv-h button { border: 1px solid var(--border); background: #fff; color: #1d4ed8; border-radius: 10px; min-height: 40px; padding: 0 14px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+#drugList { align-items: start; } #drugList .drug-header { padding: 11px 14px; min-height: 52px; cursor: pointer; } #drugList .drug-header:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; border-radius: 14px; }
+#drugList .drug-next { display: inline-flex; align-items: stretch; margin-top: 6px; border: 1px solid #d5dbe5; border-radius: 8px; overflow: hidden; font-size: 13.5px; line-height: 1.7; background: #fff; }
+#drugList .drug-next span { padding: 0 8px; background: #e9edf4; border-right: 1px solid #d5dbe5; color: #4a5565; font-size: 12px; line-height: 23px; font-weight: 600; letter-spacing: .04em; } #drugList .drug-next b { padding: 0 9px; color: var(--text); font-weight: 600; }
+#drugList .chev { flex: none; width: 10px; height: 10px; margin: 0 4px; border-right: 2px solid #6b7686; border-bottom: 2px solid #6b7686; transform: rotate(45deg) translate(-2px,-2px); }
+#drugList .drug-card:has(.lot-list.open) .chev { transform: rotate(-135deg) translate(-2px,-2px); } #drugList .drug-card:has(.lot-list.open) .drug-next { display: none; }
+#drugList .drug-card.need:not(.had-card) { border: 1.5px solid #e2a3a3; }
+#drugList .lot-head { background: #f3f5f9; padding-top: 5px !important; padding-bottom: 5px !important; } #drugList .lot-row .edit-btn { background: none; }
+/* แถว Lot แบบคอลัมน์ */
+#drugList .lot-row, #drugList .lot-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(104px, 1.15fr) 44px; column-gap: 10px !important; row-gap: 6px !important; align-items: center; padding: 6px 16px; }
+#drugList .staff .lot-row, #drugList .staff .lot-head { grid-template-columns: minmax(0, 1fr) minmax(104px, 1.15fr) 44px 34px; }
+#drugList .lot-row { border-top: 1px solid rgba(0,0,0,.07); min-height: 46px; }
+#drugList .lot-head { padding-top: 6px; padding-bottom: 4px; font-size: 12.5px; color: var(--muted); } #drugList .lot-head span:nth-child(3) { text-align: center; }
+#drugList .lot-id { font-size: 15.5px !important; font-weight: 700; color: var(--text); letter-spacing: .02em; overflow-wrap: anywhere; }
+#drugList .lot-exp { font-size: 15px !important; font-weight: 400; margin: 0; } #drugList .lot-exp.expired, #drugList .lot-exp.critical, #drugList .lot-exp.warning { font-weight: 700; }
+#drugList .lot-row { min-height: 60px; } #drugList .lot-id { font-weight: 500; }
+#drugList .ymd { font-size: 16.5px; font-weight: 700; line-height: 1.35; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; } #drugList .ymd i { font-style: normal; }
+#drugList .lot-exp.expired .ymd, #drugList .lot-exp.critical .ymd { color: var(--critical); } #drugList .lot-exp.warning .ymd { color: var(--warning); }
+#drugList .lot-exp small { display: block; font-size: 13.5px; color: #55606f; line-height: 1.4; }
+#drugList .lot-qty-badge { justify-self: center; font-size: 15px; }
+#drugList .lot-note { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; padding-bottom: 4px; }
+#drugList .lot-note.expired, #drugList .lot-note.critical { color: var(--critical); } #drugList .lot-note.warning { color: var(--warning); }
+/* การ์ดกล่องกว้างเท่าช่องสรุป */
+@media (min-width: 601px) { #boxesGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px; } #page-dashboard .summary-grid { gap: 14px; } #boxesGrid .box-card { min-height: 0; padding: 24px 22px; } }
+@media (min-width: 901px) { #boxesGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+/* จุดล็อกอินเจ้าหน้าที่ (การ์ดชุดเดียวกับการ์ดกล่องยา) */
+.staff-entry-btn, .staff-entry-btn:hover { display: flex; align-items: center; gap: 14px; max-width: 900px; margin: 0 auto 14px; padding: 16px 18px; border: 1px solid rgba(0,0,0,.1); border-radius: 20px; background: #fff; color: #111; text-align: left; }
+.staff-entry-btn:hover { box-shadow: 0 0 0 1px var(--accent), 0 20px 50px rgba(59,130,246,.15); }
+.staff-entry-btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.staff-entry-btn .ic { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.staff-entry-btn b { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.4; } .staff-entry-btn small { display: block; font-size: 13.5px; font-weight: 400; color: #55606f; }
+.staff-entry-btn .go { flex: none; padding: 12px 16px; border-radius: 12px; background: #1d4ed8; color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.staff-entry-btn:hover .go { background: #1e40af; }
+body .staff-entry-btn, body .staff-entry-btn:hover { padding: 18px 20px; border: 2px solid #1d4ed8; background: #eaf1ff; box-shadow: 0 10px 26px -10px rgba(29,78,216,.35); }
+.staff-entry-btn .ic { width: 54px; height: 54px; }
+.staff-entry-btn b { font-size: 19px; } .staff-entry-btn small { font-size: 15px; color: #3f4a5a; }
+.staff-entry-btn .go { min-width: 200px; padding: 15px 22px; font-size: 17px; text-align: center; }
+@media (max-width: 600px) { .staff-entry-btn { flex-wrap: wrap; } .staff-entry-btn .go { flex: 1 0 100%; } }
+/* ปุ่มเปิดการสอน */
+.guide.off:not(:empty) { margin-bottom: 10px; }
+.guide .g-open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 14px 3px 4px; border: 1.5px solid #1d4ed8; border-radius: 999px; background: #1d4ed8; color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 4px 12px rgba(29,78,216,.28); }
+.g-open img { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+.g-open:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+/* ทวนสอบ Lot */
+.vf-n { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.vf { border: 2px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; background: var(--surface); } .vf.ok { border-color: var(--ok); }
+.vf-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 16px; font-weight: 700; color: var(--text); } .vf-h span { color: var(--ok); white-space: nowrap; }
+.vf dl { margin: 12px 0; display: grid; gap: 8px; } .vf dl div { background: var(--surface2); border-radius: 12px; padding: 10px 14px; }
+.vf dt { font-size: 13px; color: var(--muted); } .vf dd { margin: 2px 0 0; font-weight: 700; color: var(--text); line-height: 1.25; overflow-wrap: anywhere; } .vf dd.l { font-size: 32px; letter-spacing: .05em; } .vf dd.e { font-size: 26px; } .vf dd small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.vf-w { color: var(--warning); font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.vf-b { display: flex; gap: 8px; } .vf-b button { min-height: 50px; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; padding: 6px 12px; border: 1.5px solid var(--border); background: transparent; color: var(--text); } .vf-b .y { flex: 1; border-color: #047857; background: #047857; color: #fff; } .vf.ok .vf-b .y { background: transparent; color: var(--ok); border-color: var(--ok); }
+#popupSummaryBox.vf-box { background: none; border: 0; padding: 0; max-height: none !important; }
+/* กล่องข้อความชี้จุด */
+#coachHole, #coach { position: fixed; display: none; } #coachHole.on, #coach.on { display: block; }
+#coachHole { z-index: 2000; pointer-events: none; border-radius: 16px; border: 3px solid #1d4ed8; box-shadow: 0 0 0 200vmax rgba(15,23,42,.32); }
+#coach { z-index: 2001; width: min(320px, calc(100vw - 24px)); background: #1d4ed8; color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+#coach .c-arrow { position: absolute; width: 18px; height: 18px; background: #1d4ed8; transform: rotate(45deg); margin-left: -9px; }
+#coach.below .c-arrow { top: -8px; } #coach.above .c-arrow { bottom: -8px; } #coach.over .c-arrow { display: none; }
+#coach .c-text { font-size: 18px; font-weight: 700; line-height: 1.4; } #coach .c-sub { font-size: 14px; line-height: 1.5; margin-top: 3px; }
+#coach .c-btns { display: flex; gap: 8px; margin-top: 12px; } #coach .c-btns button { flex: 1; min-height: 48px; border-radius: 12px; border: 1.5px solid #fff; background: transparent; color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; padding: 6px 10px; } #coach .c-btns button.main { background: #fff; color: #1d4ed8; }
+#coach .c-foot { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 -8px; font-size: 13px; } #coach .c-foot button { background: none; border: 0; color: #fff; text-decoration: underline; font-family: inherit; font-size: 13px; min-height: 40px; padding: 0 0 0 12px; cursor: pointer; }
+.toast { z-index: 2100 !important; }
+body.g-count .tabs, body.g-count .sync-note { display: none; }
+/* โหมดนำทาง */
+.modal { max-height: 92vh; overflow: auto; }
+#gPopup, #gWithdraw { position: sticky; top: -8px; z-index: 5; }
+@media (max-width: 600px) { .modal-overlay { padding: 12px; } }
+.guide:empty { display: none; }
+.guide { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 14px; padding: 11px 14px; margin-bottom: 14px; text-align: left; }
+#gLanding { width: 100%; max-width: 900px; } #gDetail { position: sticky; top: 8px; z-index: 50; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.g-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.g-top i { flex: 1; height: 4px; border-radius: 4px; background: var(--border); } .g-top i.on { background: var(--accent); }
+.g-top button, .g-open { background: none; border: 0; color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 0 6px 8px; }
+.g-text { font-size: 16px; font-weight: 700; line-height: 1.4; margin-top: 2px; } .g-text small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.guide.off { background: none; border: 0; padding: 0; text-align: right; position: static !important; box-shadow: none !important; margin-bottom: 4px; }
+.g-prog { font-size: 13px; color: var(--muted); margin-bottom: 8px; } .g-prog div { height: 6px; border-radius: 6px; background: var(--surface2); margin-top: 6px; overflow: hidden; } .g-prog span { display: block; height: 100%; background: var(--ok); }
+body.g-one #panel-dis .count-hint, body.g-one #dSearch { display: none; }
+body.guiding #dispenseList { min-height: 90vh; } #dSearch { scroll-margin-top: 16px; }
+.g-pick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-bottom: 8px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+.g-pick b { flex: 1; font-size: 15px; } .g-pick span { font-size: 13px; color: var(--muted); white-space: nowrap; } .g-pick .need { color: var(--warning); font-weight: 700; } .g-pick.touched { border-color: var(--ok); } .g-pick.touched span { color: var(--ok); font-weight: 700; }
+body.guiding #panel-dis .d-name { font-size: 18px; }
+.bottom-action { display: flex; gap: 10px; } .bottom-action .full { flex: 1; min-width: 0; white-space: normal; line-height: 1.35; } #gPrev { display: none; } #gPrev.show { display: block; flex: none; }
+@media (max-width: 600px) {
+  .landing-header { margin-bottom: 16px; } .landing-title br { display: none; } .landing-title { font-size: 21px; } .landing-logo { margin-bottom: 6px; }
+  .alert-banner { margin-bottom: 14px; }
+  .landing-card { padding: 14px; border-radius: 16px; display: grid; grid-template-columns: 44px minmax(0,1fr); column-gap: 12px; align-items: center; }
+  .lcard-badge, .lcard-title br, .lcard-arrow { display: none; }
+  .lcard-icon { grid-row: 1 / 3; margin: 0; } .lcard-title { margin: 0; font-size: 15px; } .lcard-desc { margin: 0; }
+  .lcard-boxes { grid-column: 1 / -1; margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .lcard-boxes .lbox { padding: 0; justify-content: center; font-size: 13px; }
+  .staff-icon-bar { padding: 8px; } .sib-label { display: none; } .sib-item { padding: 8px 2px; } .sib-item .lbl { font-size: 12px; }
+  .page-title small, .stat-lbl { font-size: 12px; }
+  .summary-grid { grid-template-columns: repeat(4,1fr); } .stat-card { padding: 10px 4px; }
+  .box-card { min-height: 0; padding: 16px 14px; } .box-icon { margin-bottom: 8px; } .box-icon img { width: 44px; height: 44px; } .box-label { margin-bottom: 8px; }
+  .popup-overlay { padding: 12px; } .popup { padding: 18px; } .popup-actions { bottom: -18px; margin: 0 -18px -18px; padding: 12px 18px 18px; }
+}
 </style>
 </head>
-<body>
+<body class="light">
 
 <!-- ============================================================
      PAGE 1: LANDING
@@ -1546,43 +1700,40 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
       กลับหน้าหลัก
     </a>
-    <button id="theme-toggle" onclick="toggleTheme()"
-      style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);color:var(--text);height:36px;padding:0 12px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:12px;font-family:'Google Sans','Noto Sans Thai',sans-serif;font-weight:500;transition:background 0.15s;flex-shrink:0;white-space:nowrap;">
-      <span id="theme-icon">🌙</span>
-      <span id="theme-label">Dark Mode</span>
-    </button>
   </div>
 
   <div class="landing-header">
     <div class="landing-logo">Pharmacy · Emergency Drug System</div>
-    <h1 class="landing-title">Emergency <span>Box</span><br>Tracking System</h1>
+    <h1 class="landing-title">Emergency <span>Box</span> <br>Tracking System</h1>
   </div>
 
+  <div class="guide" id="gLanding"></div>
   <div class="alert-banner" id="landingAlert"></div>
+  <button class="staff-entry-btn" id="staffEntryBtn" onclick="requireAuth(() => showStaffMenu())"><img class="ic" src="icons/unlocked_3d.png" alt=""><b>สำหรับเจ้าหน้าที่ห้องยา<small>เข้าสู่ระบบก่อนนับและเติมยา</small></b><span class="go">เข้าสู่ระบบ</span></button>
 
   <!-- Guest cards — ซ่อนหลัง login -->
   <div class="landing-cards" id="guestCards" style="margin-bottom:20px">
     <div class="landing-card hospital" onclick="goToDashboard('hospital')">
       <div class="lcard-badge">HOSPITAL</div>
       <img class="lcard-icon" src="icons/hospital_3d.png" alt="">
-      <div class="lcard-title">Emergency Box<br>ในโรงพยาบาล</div>
-      <div class="lcard-desc">ดูรายการยาและสถานะกล่องทั้งหมด</div>
-      <div class="lcard-arrow">ดูข้อมูล →</div>
+      <div class="lcard-title">Emergency Box <br>ในโรงพยาบาล</div>
+      <div class="lcard-desc" id="ls-hospital">กำลังโหลด…</div>
+      <div class="lcard-boxes" id="lb-hospital"></div>
       <div class="lcard-alert" id="alertHospital"></div>
     </div>
     <div class="landing-card maternity" onclick="goToDashboard('maternity')">
       <div class="lcard-badge" style="background:rgba(168,85,247,0.15);color:#a855f7">MATERNITY</div>
       <img class="lcard-icon" src="icons/pregnant_woman_3d.png" alt="">
-      <div class="lcard-title">Emergency Box<br>ห้องคลอด</div>
-      <div class="lcard-desc">ดูรายการยาและสถานะกล่องทั้งหมด</div>
-      <div class="lcard-arrow">ดูข้อมูล →</div>
+      <div class="lcard-title">Emergency Box <br>ห้องคลอด</div>
+      <div class="lcard-desc" id="ls-maternity">กำลังโหลด…</div>
+      <div class="lcard-boxes" id="lb-maternity"></div>
     </div>
     <div class="landing-card refer" onclick="goToDashboard('refer')">
       <div class="lcard-badge">REFER CAR</div>
       <img class="lcard-icon" src="icons/ambulance_3d.png" alt="">
-      <div class="lcard-title">Emergency Box<br>บนรถ Refer</div>
-      <div class="lcard-desc">ดูรายการยาและสถานะกล่องทั้งหมด</div>
-      <div class="lcard-arrow">ดูข้อมูล →</div>
+      <div class="lcard-title">Emergency Box <br>บนรถ Refer</div>
+      <div class="lcard-desc" id="ls-refer">กำลังโหลด…</div>
+      <div class="lcard-boxes" id="lb-refer"></div>
       <div class="lcard-alert" id="alertRefer"></div>
     </div>
   </div>
@@ -1591,26 +1742,11 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
   <div style="margin-top:16px;width:100%;max-width:620px" id="staffSection">
 
     <!-- ก่อน login: ปุ่มกด -->
-    <button class="staff-entry-btn" id="staffEntryBtn" onclick="requireAuth(() => showStaffMenu())">
-      🔐 เจ้าหน้าที่ห้องยา — จ่าย/เติมยา และจัดการระบบ
-    </button>
 
     <!-- หลัง login: icon bar ที่หดได้ -->
     <div class="staff-icon-bar" id="staffIconBar">
       <div class="sib-label">เจ้าหน้าที่<br>ห้องยา</div>
       <div class="sib-items">
-        <div class="sib-item" onclick="goToDashboard('hospital')">
-          <img class="icon" src="icons/hospital_3d.png" alt="">
-          <span class="lbl">โรงพยาบาล</span>
-        </div>
-        <div class="sib-item" onclick="goToDashboard('maternity')">
-          <img class="icon" src="icons/pregnant_woman_3d.png" alt="">
-          <span class="lbl">ห้องคลอด</span>
-        </div>
-        <div class="sib-item" onclick="goToDashboard('refer')">
-          <img class="icon" src="icons/ambulance_3d.png" alt="">
-          <span class="lbl">รถ Refer</span>
-        </div>
         <div class="sib-item" onclick="goToPage('page-report')">
           <img class="icon" src="icons/bar_chart_3d.png" alt="">
           <span class="lbl">รายงาน</span>
@@ -1653,6 +1789,7 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
     <div class="staff-badge" onclick="logout()">🔓 ออกจากระบบ</div>
   </div>
 
+  <div class="guide" id="gDash"></div>
   <div class="summary-grid">
     <div class="stat-card ok"><div class="stat-num" id="sOk">—</div><div class="stat-lbl">ปกติ</div></div>
     <div class="stat-card warn"><div class="stat-num" id="sWarn">—</div><div class="stat-lbl">เตือน</div></div>
@@ -1672,7 +1809,7 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
      ============================================================ -->
 <div id="page-detail" class="page">
   <div class="topbar">
-    <button class="back-btn" onclick="goToPage('page-dashboard')">← กลับ</button>
+    <button class="back-btn" onclick="backFromDetail()">← กลับ</button>
     <div class="page-title">
       <span id="detailTitle">กล่อง</span>
       <small id="detailSub">—</small>
@@ -1680,11 +1817,13 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
     <div class="staff-badge" onclick="logout()">🔓 ออกจากระบบ</div>
   </div>
 
+  <div id="boxHop"></div>
+  <div class="guide" id="gDetail"></div>
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('inv')">📦 คลังยา</button>
     <button class="tab-btn staff-only" onclick="switchTab('dis')">🧮 นับ + เติมยา</button>
   </div>
-  <div class="sync-note" id="syncNote"></div>
+  <div class="sync-note"><span id="syncNote"></span><button onclick="loadDetail(true)">รีเฟรช</button></div>
 
   <!-- Inventory -->
   <div id="panel-inv" class="tab-panel active">
@@ -1693,29 +1832,13 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
 
   <!-- นับ + เติม -->
   <div id="panel-dis" class="tab-panel">
-    <div class="form-group">
-      <label>ผู้บันทึก <span class="req">*</span></label>
-      <select id="dStaff" class="staff-select" onchange="rememberStaff(this.value)"></select>
-    </div>
-    <div id="patientBox" style="display:none;background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:12px 14px 2px;margin-bottom:14px">
-      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px">มียาที่ใช้กับผู้ป่วย — ใส่ข้อมูลผู้ป่วย</div>
-      <div class="form-row">
-        <div class="form-group"><label>HN <span class="req">*</span></label><input type="text" id="dHN" inputmode="numeric" placeholder="HN ผู้ป่วย" autocomplete="off"></div>
-        <div class="form-group"><label>ชื่อผู้ป่วย <span class="opt">(ไม่บังคับ)</span></label><input type="text" id="dName" placeholder="ชื่อ-นามสกุล" autocomplete="off"></div>
-      </div>
-      <div class="form-group">
-        <div class="ward-toggle">
-          <button class="ward-btn er"  onclick="selectWard('ER')">ER</button>
-          <button class="ward-btn ipd" onclick="selectWard('IPD')">IPD</button>
-        </div>
-      </div>
-    </div>
-    <div class="section-label">นับยาที่เหลือ แล้วเติมในการ์ดเดียวกัน <span class="hint">ตัวเลขตั้งต้น = ที่ระบบมี · เหลือน้อยกว่าให้กด −</span></div>
+    <div class="count-hint">แก้เฉพาะยาที่เหลือไม่ตรงกับตัวเลข ตัวที่ตรงแล้วไม่ต้องทำอะไร</div>
     <input type="search" id="dSearch" class="search-input" placeholder="ค้นหายา…" oninput="renderWork()">
     <div id="dispenseList"></div>
   </div>
 
   <div class="bottom-action">
+    <button class="btn-secondary" id="gPrev" onclick="guideMore()">← ค้นหายา</button>
     <button class="btn-primary full" id="detailActionBtn" onclick="handleDetailAction()">บันทึก</button>
   </div>
 </div>
@@ -1736,11 +1859,11 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <div class="form-group" style="margin:0;flex:1;min-width:140px">
         <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">จาก</label>
-        <input type="date" id="rDateFrom" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:10px;font-size:14px;outline:none">
+        <div class="dmy"><span id="rDateFromTxt"></span><span aria-hidden="true">📅</span><input type="date" id="rDateFrom" aria-label="จากวันที่" oninput="showDmy()"></div>
       </div>
       <div class="form-group" style="margin:0;flex:1;min-width:140px">
         <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">ถึง</label>
-        <input type="date" id="rDateTo" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:10px;font-size:14px;outline:none">
+        <div class="dmy"><span id="rDateToTxt"></span><span aria-hidden="true">📅</span><input type="date" id="rDateTo" aria-label="ถึงวันที่" oninput="showDmy()"></div>
       </div>
       <button class="btn-primary" style="margin-top:20px" onclick="loadReport()">🔍 ดูรายงาน</button>
       <button class="btn-secondary" style="margin-top:20px" onclick="exportCSV()">⬇ Export CSV</button>
@@ -1978,6 +2101,7 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
 <!-- Withdraw Modal (ถอนยาใกล้หมดอายุ) -->
 <div class="modal-overlay" id="modalWithdraw">
   <div class="modal" style="max-width:420px">
+    <div class="guide" id="gWithdraw"></div>
     <h3>🔄 ถอนยาใกล้หมดอายุ</h3>
     <input type="hidden" id="wdDrug">
     <input type="hidden" id="wdLot">
@@ -2049,17 +2173,39 @@ input.num:focus, .why-step input:focus { outline: none; border-color: var(--acce
 <!-- Dispense confirm popup -->
 <div class="popup-overlay" id="popupDispense">
   <div class="popup">
+    <div class="guide" id="gPopup"></div>
     <h3 id="popupTitle">ยืนยัน</h3>
     <p id="popupPatient"></p>
     <div class="summary-box" id="popupSummaryBox" style="max-height:55vh;overflow:auto"></div>
+    <div id="popupForm" style="display:none">
+    <div id="patientBox" style="display:none;background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:12px 14px 2px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px">มียาที่ใช้กับผู้ป่วย — ใส่ข้อมูลผู้ป่วย</div>
+      <div class="form-row">
+        <div class="form-group"><label>HN <span class="req">*</span></label><input type="text" id="dHN" inputmode="numeric" placeholder="HN ผู้ป่วย" autocomplete="off"></div>
+        <div class="form-group"><label>ชื่อผู้ป่วย <span class="opt">(ถ้าทราบ)</span></label><input type="text" id="dName" placeholder="ชื่อ-นามสกุล" autocomplete="off"></div>
+      </div>
+      <div class="form-group">
+        <div class="ward-toggle">
+          <button class="ward-btn er"  onclick="selectWard('ER')">ER</button>
+          <button class="ward-btn ipd" onclick="selectWard('IPD')">IPD</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ผู้บันทึก <span class="req">*</span></label>
+      <select id="dStaff" class="staff-select" onchange="rememberStaff(this.value)"></select>
+    </div>
+    </div>
     <div class="popup-actions">
-      <button class="btn-secondary" onclick="closePopup()">ยกเลิก</button>
+      <button class="btn-secondary" onclick="verify ? submitWork() : closePopup()">ยกเลิก</button>
       <button class="btn-primary success" id="popupConfirmBtn" onclick="runConfirm()">✓ ยืนยัน</button>
     </div>
   </div>
 </div>
 
 <!-- Toast -->
+<div id="coachHole" aria-hidden="true"></div>
+<div id="coach" role="status" aria-live="polite"></div>
 <div class="toast" id="toast"></div>
 
 <!-- Auth Modal -->
@@ -2111,6 +2257,8 @@ let currentCategory = 'hospital';
 let currentBoxId    = '';
 let boxData         = null;
 let currentTab      = 'inv';
+let guideOn = true, gIdx = null, gMore = false, nameSkip = false, staffOk = false, viewOnly = false, guideKey = '', doneBox = '';
+const whyDone = new Set(), counted = new Set(), counting = new Set(), waitOk = new Set(), expLater = new Set();
 let selectedWard    = '';
 let invCache        = {};   // box_id → inventory (มาจาก getBoxes include_inventory)
 
@@ -2142,6 +2290,9 @@ function toBE(ymd) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   if (!m) return ymd;
   return `${m[3]}/${m[2]}/${+m[1] + 543}`;
+}
+function showDmy() {
+  ['rDateFrom', 'rDateTo'].forEach(id => { const v = document.getElementById(id).value; document.getElementById(id + 'Txt').textContent = v ? toBE(v) : 'วว/ดด/ปปปป'; });
 }
 function toThaiLong(ymd) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
@@ -2210,13 +2361,13 @@ function checkIncoming(drug, lot, ymd) {
   else if (days <= ALERT_WARNING) { out.level = 'warn'; out.msgs.push(`เหลือแค่ ${days} วัน — แน่ใจว่าจะเติม lot นี้?`); }
 
   if (L) {
-    const same = known.find(k => k.lot === L);
+    const same = known.find(k => normLot(k.lot) === L && k.exp_date === ymd) || known.find(k => normLot(k.lot) === L);
     if (same && same.exp_date !== ymd) {
       if (out.level !== 'err') out.level = 'warn';
       out.msgs.push(`LOT ${L} เคยบันทึก EXP ${toThaiLong(same.exp_date)}`);
       out.fix = { lot: same.lot, exp_date: same.exp_date, label: 'ใช้ EXP นี้' };
     } else if (!same) {
-      const near = known.find(k => k.lot !== L && L.length >= 4 &&
+      const near = known.find(k => normLot(k.lot) !== L && L.length >= 4 &&
         (lotShape(k.lot) === lotShape(L) || editDist(k.lot, L) === 1));
       if (near) {
         if (out.level !== 'err') out.level = 'warn';
@@ -2300,7 +2451,6 @@ function closeAuth() { document.getElementById('authOverlay').classList.remove('
 function toggleAuthPw() { const i = document.getElementById('authInput'); i.type = i.type === 'password' ? 'text' : 'password'; }
 
 function showStaffMenu() {
-  document.getElementById('guestCards').style.display = 'none';
   document.getElementById('staffEntryBtn').style.display = 'none';
   document.getElementById('staffIconBar').classList.add('show');
   document.getElementById('page-landing').classList.add('staff-mode');
@@ -2354,6 +2504,7 @@ function goToPage(pageId) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById(pageId).classList.add('active');
   window.scrollTo(0, 0);
+  if (pageId === 'page-landing') { if (isStaff) showStaffMenu(); renderLandingBoxes(); }
   if (pageId === 'page-report') { initReportDates(); loadReport(); }
   if (pageId === 'page-admin')  loadAdmin();
   if (pageId === 'page-sticker') {
@@ -2372,13 +2523,24 @@ function goToDashboard(category) {
   loadBoxes();
 }
 
-function goToDetail(boxId) {
-  if (boxId !== currentBoxId) resetDispenseForm();
-  currentBoxId = boxId;
-  goToPage('page-detail');
-  switchTab('inv');
-  loadDetail();
+let detailFrom = 'page-dashboard';   // ปุ่มกลับพาไปหน้าที่มา
+function goToDetail(boxId, cat) {
+  const open = () => {
+    if (cat) currentCategory = cat;
+    if (boxId !== currentBoxId) { resetDispenseForm(); doneBox = ''; }
+    currentBoxId = boxId;
+    goToPage('page-detail');
+    switchTab('inv');
+    loadDetail();
+  };
+  if (boxId !== currentBoxId && workHasInput()) {
+    openConfirm('ยังไม่ได้บันทึก', `ยอดที่นับไว้ใน ${boxData?.box?.label || 'กล่องเดิม'} จะหายไป`, '', 'เปิดกล่องใหม่', async () => { closePopup(); open(); }, 'กลับ');
+    document.getElementById('popupSummaryBox').style.display = 'none';
+    return;
+  }
+  open();
 }
+function backFromDetail() { detailFrom === 'page-landing' ? goToPage('page-landing') : goToDashboard(currentCategory); }
 
 // ============================================================
 // API
@@ -2491,14 +2653,63 @@ function muteAlertRow(i) {
 function openAlertBox(i) {
   const a = landingAlerts[i]; if (!a) return;
   const go = () => {
-    if (a.category) currentCategory = a.category;
+    detailFrom = 'page-landing';
     pendingFocus = { drug: a.drug_name, lot: a.lot };
-    goToDetail(a.box_id);
+    goToDetail(a.box_id, a.category);
   };
   isStaff ? go() : requireAuth(go);
 }
 
+// ── หน้าแรก: ปุ่มกล่องพร้อมสถานะ แตะแล้วเข้ากล่องได้เลย ──
+function invSummary(inv) {
+  const s = { exp: 0, crit: 0, warn: 0, refill: 0 };
+  (inv?.drugs || []).forEach(d => {
+    s.refill += Number(d.refill_qty) || 0;
+    d.lots.forEach(l => { const k = { expired: 'exp', critical: 'crit', warning: 'warn' }[lotStatus(l)]; if (k && l.qty > 0) s[k]++; });
+  });
+  s.level = s.exp || s.crit ? 'critical' : s.warn || s.refill ? 'warning' : 'ok';
+  return s;
+}
+function boxInv(id) { return invCache[id] || lsGet('eb2_inv_' + id)?.d; }
+function boxBtnHtml(b, cur) {
+  const n = /(\d+)\s*$/.exec(b.label || ''), lv = invSummary(boxInv(b.box_id)).level;
+  const say = { ok: 'ปกติ', warning: 'ต้องดู', critical: 'ต้องจัดการ' }[lv];
+  return `<button class="lbox ${lv}${cur === b.box_id ? ' on' : ''}" data-box="${esc(b.box_id)}" data-cat="${esc(b.category)}" aria-label="${esc(b.label)} ${say}" onclick="event.stopPropagation();openBox(this.dataset.box,this.dataset.cat)"><i></i>${n ? 'กล่อง ' + n[1] : esc(b.label)}</button>`;
+}
+function openBox(id, cat) {
+  if (!document.getElementById('page-detail').classList.contains('active')) detailFrom = 'page-landing';
+  goToDetail(id, cat);
+}
+function renderLandingBoxes(failed) {
+  Object.keys(CAT_TH).forEach(cat => {
+    const boxes = lsGet('eb2_boxes_' + cat)?.d?.boxes;
+    if (!boxes) { if (failed) document.getElementById('ls-' + cat).textContent = 'โหลดสถานะไม่ได้ แตะเพื่อดูกล่อง'; return; }
+    const t = { exp: 0, crit: 0, warn: 0, refill: 0 };
+    boxes.forEach(b => { const s = invSummary(boxInv(b.box_id)); Object.keys(t).forEach(k => t[k] += s[k]); });
+    const p = [t.exp && `<span class="critical">หมดอายุ ${t.exp} lot</span>`, t.crit && `<span class="critical">วิกฤต ${t.crit} lot</span>`,
+      t.warn && `<span class="warning">ใกล้หมดอายุ ${t.warn} lot</span>`, t.refill && `<span class="warning">ต้องเติม ${t.refill} หน่วย</span>`].filter(Boolean);
+    document.getElementById('ls-' + cat).innerHTML = p.join(' · ') || '<span class="ok">✓ ครบทุกกล่อง</span>';
+    document.getElementById('lb-' + cat).innerHTML = boxes.map(b => boxBtnHtml(b)).join('');
+  });
+  guide();
+}
+async function loadAllBoxes() {
+  try {
+    const res = await apiGet({ action: 'getBoxes', include_inventory: '1' });
+    if (res.error || !res.inventories) throw new Error(res.error || 'no inventory');
+    Object.entries(res.inventories).forEach(([id, inv]) => { invCache[id] = inv; lsSet('eb2_inv_' + id, { t: Date.now(), d: inv }); });
+    Object.keys(CAT_TH).forEach(cat => {
+      const boxes = res.boxes.filter(b => b.category === cat);
+      const invs = Object.fromEntries(boxes.map(b => [b.box_id, res.inventories[b.box_id]]));
+      lsSet('eb2_boxes_' + cat, { t: Date.now(), d: { boxes, alerts: alertsFromInventories(invs) } });
+    });
+    renderLandingBoxes();
+  } catch (e) { renderLandingBoxes(true); }
+}
+
 async function initLanding() {
+  renderLandingBoxes();
+  loadAllBoxes();
   const cached = lsGet('eb2_alerts');
   if (cached?.d) renderLandingAlert(cached.d);
   try {
@@ -2593,7 +2804,7 @@ function renderBoxes(boxes, alerts = []) {
     if (refill > 0)      line += `<div class="box-refill" style="margin-top:8px">ต้องเติม <strong style="color:var(--warning);font-size:16px">${refill} หน่วย</strong></div>`;
     else if (box.status === 'ok') line = `<div class="box-refill" style="color:var(--ok);margin-top:8px">✓ ครบทุกรายการ</div>`;
     return `
-    <div class="box-card ${esc(box.status)}" style="animation-delay:${i*0.07}s" data-box="${esc(box.box_id)}" onclick="goToDetail(this.dataset.box)">
+    <div class="box-card ${esc(box.status)}" style="animation-delay:${i*0.07}s" data-box="${esc(box.box_id)}" onclick="detailFrom='page-dashboard';goToDetail(this.dataset.box)">
       <span class="box-icon">${icon}</span>
       <div class="box-id">BOX · ${esc(box.box_id)}</div>
       <div class="box-label">${esc(box.label)}</div>
@@ -2610,6 +2821,8 @@ function setDetailHeader() {
   document.getElementById('detailTitle').textContent = boxData?.box?.label || currentBoxId;
   const cat = boxData?.box?.category || currentCategory;
   document.getElementById('detailSub').textContent = `${CAT_LABEL[cat] || cat} · ${currentBoxId}`;
+  const sib = lsGet('eb2_boxes_' + cat)?.d?.boxes || [];
+  document.getElementById('boxHop').innerHTML = sib.length > 1 ? sib.map(b => boxBtnHtml(b, currentBoxId)).join('') : '';
 }
 
 function setSyncNote(text) { const el = document.getElementById('syncNote'); if (el) el.textContent = text; }
@@ -2651,48 +2864,51 @@ function renderInventory() {
   }
   // FEFO: ยาที่มี lot ใกล้หมดอายุที่สุดขึ้นก่อน
   renderedDrugs = [...boxData.drugs].sort((a, b) =>
-    (a.lots[0]?.exp_date || '9999') < (b.lots[0]?.exp_date || '9999') ? -1 : 1);
+    needsCare(b) - needsCare(a) || ((a.lots[0]?.exp_date || '9999') < (b.lots[0]?.exp_date || '9999') ? -1 : 1));
+  const needN = renderedDrugs.filter(needsCare).length, okN = renderedDrugs.length - needN;
 
   list.innerHTML = renderedDrugs.map((drug, i) => {
+    const need = needsCare(drug), open = need || openLots.has(openKey(drug));
+    const head = i === 0 && need ? `<div class="inv-h need">ต้องจัดการ ${needN} รายการ</div>`
+      : i === needN ? `<div class="inv-h"><span>ปกติ ${okN} รายการ</span><button id="lotsAllBtn" onclick="toggleAllLots()">${allLotsOpen() ? 'ย่อทั้งหมด' : 'เปิดดูทุก Lot'}</button></div>` : '';
     const st = drug.lots.map(lotStatus);
     const ws = st.includes('expired') ? 'expired' : st.includes('critical') ? 'critical' : st.includes('warning') ? 'warning' : 'ok';
     const em = { ok:'💊', warning:'⚠️', critical:'🔴', expired:'⛔' }[ws];
     const had = isHadDrug(drug);
-    return `
-      <div class="drug-card${had ? ' had-card' : ''}" style="animation-delay:${Math.min(i,12)*0.04}s">
-        <div class="drug-header" onclick="toggleLots('dl-${i}')">
+    return head + `
+      <div class="drug-card${had ? ' had-card' : ''}${need ? ' need' : ''}" style="animation-delay:${Math.min(i,12)*0.04}s">
+        <div class="drug-header" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleLots('dl-${i}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
           <div class="drug-icon-box ${ws === 'expired' ? 'critical' : ws}">${em}</div>
           <div style="flex:1">
             <div class="drug-name">${had ? '<span class="had-badge">⚠ HAD</span>' : ''}${esc(drug.drug_name)}</div>
-            <div class="drug-unit">${esc(drug.unit)}</div>
+            ${drug.lots[0] ? `<div class="drug-next"><span>EXP</span> <b>${toThaiLong(drug.lots.map(l => l.exp_date).sort()[0])}</b></div>` : ''}
           </div>
           <div class="drug-qty-wrap">
             <div class="drug-qty ${ws === 'expired' ? 'critical' : ws}">${drug.total_qty}<span style="font-size:12px;opacity:.5">/${drug.max_qty}</span></div>
             <div class="drug-qty-max">${esc(drug.unit)}</div>
             ${drug.refill_qty > 0 ? `<div class="refill-badge">เติม +${drug.refill_qty}</div>` : ''}
           </div>
+          <span class="chev" aria-hidden="true"></span>
         </div>
-        <div class="lot-list" id="dl-${i}">
+        <div class="lot-list${open ? ' open' : ''}${isStaff ? ' staff' : ''}" id="dl-${i}">
           ${!drug.lots.length
             ? '<div style="padding:14px 18px;color:var(--muted);font-size:13px">ยังไม่มี Lot</div>'
-            : drug.lots.map((lot, li) => {
+            : '<div class="lot-head"><span>Lot</span><span>EXP</span><span>จำนวน</span></div>' + drug.lots.map((lot, li) => {
               const s = lotStatus(lot);
-              const tail = s === 'expired' ? ' · หมดอายุแล้ว (ไม่นับในยอด)' : s !== 'ok' ? ` · เหลือ ${lot.days_left} วัน` : '';
+              const tail = s === 'expired' ? 'หมดอายุแล้ว ไม่นับในยอด' : s !== 'ok' ? `เหลืออีก ${lot.days_left} วัน` : '';
               return `
               <div class="lot-row">
-                <div class="lot-info">
-                  <div class="lot-id">LOT: ${esc(lot.lot || '—')}${
-                    isStaff && s !== 'ok' ? ` <button class="withdraw-btn" onclick="event.stopPropagation();openWithdrawModal(${i},${li})">ถอน</button>` : ''
-                  }</div>
-                  <div class="lot-exp ${s}">EXP: ${toBE(lot.exp_date)}${tail}</div>
-                </div>
-                <div class="lot-qty-badge">${lot.qty} ${esc(drug.unit)}</div>
-                ${isStaff ? `<button class="edit-btn" style="flex-shrink:0" onclick="openEditLotModal(${i},${li})">✏️</button>` : ''}
+                <div class="lot-id">${esc(lot.lot || '—')}</div>
+                <div class="lot-exp ${s}">${expCell(lot, s)}</div>
+                <div class="lot-qty-badge">${lot.qty}</div>
+                ${isStaff ? `<button class="edit-btn" aria-label="แก้ไข Lot ${esc(lot.lot)}" onclick="openEditLotModal(${i},${li})">✏️</button>` : ''}
+                ${tail ? `<div class="lot-note ${s}">${tail}${isStaff ? `<button class="withdraw-btn" onclick="event.stopPropagation();openWithdrawModal(${i},${li})">ถอน</button>` : ''}</div>` : ''}
               </div>`; }).join('')
           }
         </div>
       </div>`;
   }).join('');
+  guide();
   if (pendingFocus) {
     const di = renderedDrugs.findIndex(d => d.drug_name === pendingFocus.drug);
     if (di >= 0) {
@@ -2705,7 +2921,26 @@ function renderInventory() {
   }
 }
 
-function toggleLots(id) { document.getElementById(id).classList.toggle('open'); }
+function expCell(l, s) {
+  const p = toThaiLong(l.exp_date).split(' ');
+  if (p.length !== 3) return esc(toThaiLong(l.exp_date));
+  return `<span class="ymd"><i>${p[0]}</i> <i>${p[1]}</i> <i>${p[2]}</i></span>${s === 'ok' && Number.isFinite(+l.days_left) ? `<small>${humanSpan(+l.days_left)}</small>` : ''}`;
+}
+const openLots = new Set(); // ยาที่เปิดดู Lot ไว้ จำไว้ตอนวาดหน้าใหม่
+const openKey = d => currentBoxId + '|' + d.drug_name;
+const needsCare = d => d.refill_qty > 0 || d.lots.some(l => lotStatus(l) !== 'ok');
+function toggleLots(id) {
+  const el = document.getElementById(id), d = renderedDrugs[+id.slice(3)], on = el.classList.toggle('open');
+  if (d) openLots[on ? 'add' : 'delete'](openKey(d));
+  el.previousElementSibling?.setAttribute('aria-expanded', on);
+  const b = document.getElementById('lotsAllBtn'); if (b) b.textContent = allLotsOpen() ? 'ย่อทั้งหมด' : 'เปิดดูทุก Lot';
+}
+const allLotsOpen = () => renderedDrugs.filter(d => !needsCare(d)).every(d => openLots.has(openKey(d)));
+function toggleAllLots() {
+  const open = !allLotsOpen();
+  renderedDrugs.filter(d => !needsCare(d)).forEach(d => openLots[open ? 'add' : 'delete'](openKey(d)));
+  renderInventory();
+}
 
 function switchTab(tab) {
   if ((tab === 'dis' || tab === 'ref') && !isStaff) { requireAuth(() => switchTab(tab)); return; }
@@ -2721,7 +2956,7 @@ function switchTab(tab) {
 
 function updateActionBtn() {
   const btn = document.getElementById('detailActionBtn');
-  if (currentTab === 'inv') { btn.textContent = '🔄 รีเฟรช'; btn.className = 'btn-primary full'; }
+  if (currentTab === 'inv') { btn.textContent = '🧮 นับ + เติมยา'; btn.className = 'btn-primary full'; }
   if (currentTab === 'dis') {
     const used = dispenseItems().reduce((s, it) => s + it.qty, 0);
     const ref = refillCards.filter(c => cardState(c).ready).reduce((s, c) => s + c.qty, 0);
@@ -2731,10 +2966,11 @@ function updateActionBtn() {
     btn.className = 'btn-primary full success';
     updatePatientBox();
   }
+  guide();
 }
 
 function handleDetailAction() {
-  if (currentTab === 'inv') return loadDetail(true);
+  if (currentTab === 'inv') { switchTab('dis'); window.scrollTo(0, 0); return; }
   if (currentTab === 'dis') return submitWork();
 }
 
@@ -2805,6 +3041,7 @@ function renderWork() {
     if (q && !d.drug_name.toLowerCase().includes(q) && !touched) return '';
     return blockHtml(idx);
   }).join('');
+  if (guideOn) html = gIdx !== null && boxData.drugs[gIdx] ? blockHtml(gIdx) : pickListHtml(order, q);
   el.innerHTML = html;
   updateActionBtn();
 }
@@ -2821,13 +3058,13 @@ function blockHtml(idx) {
     <div class="r-head">
       <div class="d-main">
         <div class="d-name">${isHadDrug(d) ? '<span class="had-badge">HAD</span> ' : ''}${esc(d.drug_name)}</div>
-        <div class="d-sub">ต้องมี ${d.max_qty} ${esc(d.unit)}${need ? ` · <b style="color:var(--warning)">ต้องเติม ${need}</b>` : ' · <span style="color:var(--ok)">ครบ</span>'}</div>
       </div>
+      <div class="r-need">${need ? `<b style="color:var(--warning)">ต้องเติม ${need}</b> จาก ${d.max_qty}` : `ต้องมี ${d.max_qty} ${esc(d.unit)}`}</div>
+      ${!cards.length ? `<button class="r-add" onclick="addCard(${idx})">+ เติม</button>` : ''}
     </div>
     ${lots.length ? lots.map((l, li) => countLotHtml(idx, l, li)).join('') : '<div class="d-sub" style="margin-top:6px">ไม่มียาในซอง</div>'}
     ${cards.length ? `<div style="border-top:1px dashed var(--border);margin-top:10px;padding-top:8px">${cards.map(c => cardBodyHtml(c)).join('')}</div>` : ''}
-    ${!cards.length ? `<button class="r-split" onclick="addCard(${idx})">+ เติมยานี้</button>`
-      : cards.every(c => c.sel !== null) ? `<button class="r-split" onclick="addCard(${idx})">+ เติมจากอีก lot</button>` : ''}
+    ${cards.length && cards.every(c => c.sel !== null) ? `<button class="r-split" onclick="addCard(${idx})">+ เติมจากอีก lot</button>` : ''}
   </div>`;
 }
 
@@ -2836,13 +3073,12 @@ function countLotHtml(idx, l, li) {
   const w = Math.min(wasteN[cKey(idx, l)] || 0, miss), use = miss - w;
   const s = lotStatus(l), subCls = s === 'critical' ? 'crit' : s === 'warning' ? 'warn' : '';
   return `
-    <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+    <div class="c-lot">
       <div class="d-main">
-        <div class="d-sub ${subCls}">LOT ${esc(l.lot)} · EXP ${toBE(l.exp_date)}</div>
-        <div class="d-sub">ระบบมี ${l.qty}${miss ? ` · <b style="color:var(--critical)">หายไป ${miss}</b>` : ''}</div>
+        <div class="d-sub ${subCls}">LOT <b>${esc(l.lot)}</b></div>
+        <div class="d-sub ${subCls}">EXP ${toBE(l.exp_date)}${miss ? ` · ระบบมี ${l.qty}` : ''}</div>
       </div>
-      <div style="text-align:center">
-        <div style="font-size:10px;color:var(--muted);margin-bottom:2px">นับได้</div>
+      <div>
         <div class="stepper">
           <button onclick="stepCount(${idx},${li},-1)" ${left > 0 ? '' : 'disabled'}>−</button>
           <input class="num" inputmode="numeric" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" value="${left}" style="${miss ? 'color:var(--critical)' : ''}" onchange="setCount(${idx},${li},this.value)">
@@ -3058,6 +3294,7 @@ function rerenderBlock(idx) {
   updateActionBtn();
 }
 function stepCount(idx, li, delta) {
+  if (guideOn) { counting.add(idx); counted.delete(idx); whyDone.delete(idx); }
   const l = usableLots(boxData.drugs[idx])[li]; if (!l) return;
   const k = cKey(idx, l);
   countLeft[k] = Math.max(0, Math.min(l.qty, leftOf(idx, l) + delta));
@@ -3078,6 +3315,7 @@ function setCardQty(id, v) {
   rerenderBlock(c.idx);
 }
 function setWaste(idx, li, n) {
+  if (usableLots(boxData.drugs[idx]).reduce((s, x) => s + missingOf(idx, x), 0) === 1) whyDone.add(idx);
   const l = usableLots(boxData.drugs[idx])[li]; if (!l) return;
   wasteN[cKey(idx, l)] = Math.max(0, Math.min(missingOf(idx, l), n));
   rerenderBlock(idx);
@@ -3143,8 +3381,49 @@ function updatePatientBox() {
   if (box) box.style.display = hasUse ? '' : 'none';
 }
 
-let confirmAction = null;
+let confirmAction = null, verify = null;   // verify = { rows, ok:Set } ระหว่างทวนสอบ Lot
+function showVerify(rows) {
+  verify = { rows, ok: new Set() };
+  document.getElementById('popupTitle').textContent = 'ทวนสอบ Lot ที่เติม';
+  document.getElementById('popupPatient').textContent = 'หยิบแอมป์มาเทียบกับหน้าจอ แล้วกดยืนยันทุก lot';
+  document.getElementById('popupForm').style.display = 'none';
+  document.querySelector('#popupDispense .popup-actions .btn-secondary').textContent = '← กลับ';
+  const box = document.getElementById('popupSummaryBox');
+  box.style.cssText = ''; box.classList.add('vf-box');
+  document.querySelector('#popupDispense .popup').scrollTop = 0;
+  renderVerify();
+}
+function renderVerify() {
+  const { rows, ok } = verify;
+  document.getElementById('popupSummaryBox').innerHTML = (rows.length > 1 ? `<div class="vf-n">ยืนยันแล้ว ${ok.size} จาก ${rows.length} lot</div>` : '') + rows.map(({ c, st }) => {
+    const on = ok.has(c.id), [y, m, d] = st.ymd.split('-');
+    return `<div class="vf${on ? ' ok' : ''}" id="vf-${c.id}">
+      <div class="vf-h">${esc(cardDrug(c).drug_name)}<span>เติม ${c.qty} ${esc(cardDrug(c).unit || '')}</span></div>
+      <dl><div><dt>LOT</dt><dd class="l">${esc(st.lot)}</dd></div>
+      <div><dt>วันหมดอายุ</dt><dd class="e">${toThaiLong(st.ymd)}<small>ค.ศ. ${d}/${m}/${y} · ${humanSpan(st.days)}</small></dd></div></dl>
+      ${st.level === 'warn' ? `<div class="vf-w">${esc(st.msgs.join(' · '))}</div>` : ''}
+      <div class="vf-b"><button onclick="verifyFix(${c.id})">ไม่ตรง แก้ Lot</button><button class="y" aria-pressed="${on}" onclick="verifyOk(${c.id})">${on ? '✓ ยืนยันแล้ว' : 'ตรงกับแอมป์'}</button></div>
+    </div>`;
+  }).join('');
+  syncVerifyBtn();
+}
+function syncVerifyBtn() {
+  const b = document.getElementById('popupConfirmBtn'), left = verify.rows.length - verify.ok.size;
+  b.disabled = left > 0; b.style.opacity = left ? .5 : '';
+  b.textContent = left ? `ยืนยันอีก ${left} lot` : '✓ บันทึก';
+}
+function verifyOk(id) { verify.ok.has(id) ? verify.ok.delete(id) : verify.ok.add(id); renderVerify(); }
+function verifyFix(id) {
+  const c = findCard(id); closePopup();
+  Object.assign(c, { sel: null, lot: '', dd: '', mm: '', yy: '', ack: false });
+  gIdx = c.idx; gMore = false; counting.delete(c.idx); whyDone.add(c.idx); waitOk.delete(c.idx);
+  renderWork();
+  document.getElementById('rc-' + id)?.scrollIntoView({ block: 'center' });
+}
 function openConfirm(title, sub, html, okLabel, onOk, cancelLabel) {
+  verify = null;
+  document.getElementById('popupSummaryBox').classList.remove('vf-box');
+  document.getElementById('popupConfirmBtn').style.opacity = '';
   document.getElementById('popupTitle').textContent = title;
   document.querySelector('#popupDispense .popup-actions .btn-secondary').textContent = cancelLabel || 'ยกเลิก';
   document.getElementById('popupPatient').textContent = sub;
@@ -3152,21 +3431,25 @@ function openConfirm(title, sub, html, okLabel, onOk, cancelLabel) {
   const b = document.getElementById('popupConfirmBtn');
   b.textContent = okLabel; b.disabled = false;
   confirmAction = onOk;
+  document.getElementById('popupForm').style.display = 'none';
+  document.getElementById('popupSummaryBox').style.cssText = 'max-height:55vh;overflow:auto';
   document.getElementById('popupDispense').classList.add('show');
 }
 async function runConfirm() {
   if (!confirmAction) return;
   const b = document.getElementById('popupConfirmBtn');
-  const label = b.textContent;
+  const label = b.textContent, act = confirmAction, was = verify;
   b.textContent = 'กำลังบันทึก...'; b.disabled = true;
-  try { await confirmAction(); }
-  finally { b.textContent = label; b.disabled = false; }
+  try { await act(); }
+  finally {
+    // หน้าต่างอาจเปลี่ยนไปแล้ว (ทวนสอบ Lot / สติกเกอร์) อย่าเขียนทับป้ายของหน้าต่างใหม่
+    if (verify) syncVerifyBtn();
+    else if (confirmAction === act && !was) { b.textContent = label; b.disabled = false; }
+    else b.disabled = false;
+  }
 }
 
 function submitWork() {
-  const HN    = document.getElementById('dHN').value.trim();
-  const name  = document.getElementById('dName').value.trim();
-  const staff = document.getElementById('dStaff').value.trim();
   const used  = dispenseItems();
   const hasUse = used.some(it => it.reason === 'use');
   const states = refillCards.map(c => ({ c, st: cardState(c) }));
@@ -3177,8 +3460,6 @@ function submitWork() {
     if (skipped.length) return showToast('ยังไม่ได้เลือก Lot ของยาที่จะเติม', 'err');
     return showToast('ยอดตรงและยาครบทุกตัว — ไม่มีอะไรต้องบันทึก', 'ok');
   }
-  const miss = [hasUse && !HN && 'HN', hasUse && !selectedWard && 'ER/IPD', !staff && 'ผู้บันทึก'].filter(Boolean);
-  if (miss.length) { document.getElementById('panel-dis').scrollIntoView({ behavior: 'smooth' }); return showToast('ยังไม่ได้ใส่: ' + miss.join(', '), 'err'); }
   const bad = chosen.find(x => !x.st.ready);
   if (bad) {
     document.getElementById('rc-' + bad.c.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3194,23 +3475,15 @@ function submitWork() {
     html += '<div style="font-size:12px;color:var(--muted);margin-bottom:4px">ยาที่หายไป</div>' +
       Object.entries(byDrug).map(([dn, v]) => `<div class="summary-row"><span>${esc(dn)}</span><span>${v.use ? `ใช้ ${v.use}` : ''}${v.use && v.waste ? ' · ' : ''}${v.waste ? `<span style="color:#B45309">หักทิ้ง ${v.waste}</span>` : ''}</span></div>`).join('');
   }
-  if (refill.length) {
-    html += `<div style="font-size:12px;color:var(--muted);margin:${used.length ? '14px' : '0'} 0 4px">เติม — ทวน Lot / EXP กับแอมป์อีกครั้ง</div>` +
-      chosen.map(({ c, st }) => `
-      <div class="rb-row">
-        <span class="rb-qty">+${c.qty}</span>
-        <div class="rb-drug">${esc(cardDrug(c).drug_name)}</div>
-        <div class="rb-lot">${esc(st.lot)}</div>
-        <div class="rb-exp">EXP ${toThaiLong(st.ymd)} <small>(${humanSpan(st.days)})</small></div>
-        ${st.level === 'warn' ? `<div class="rb-warn">${esc(st.msgs.join(' · '))}</div>` : ''}
-      </div>`).join('');
-  }
   if (skipped.length) html += `<div style="margin-top:10px;font-size:12px;color:var(--warning)">ยังไม่ได้เติม: ${esc(skipped.join(', '))}</div>`;
 
-  const sub = (hasUse ? `HN ${HN}${name ? ' · ' + name : ''} · ${selectedWard} · ` : '') + `ผู้บันทึก: ${staff}`;
   const stkRows = chosen.map(({ c }) => ({ row: cardDrug(c), qty: c.qty }));
-  const payload = { action: 'countRefill', box_id: currentBoxId, HN, patient_name: name, ward_type: hasUse ? selectedWard : '', staff, used, refill };
-  openConfirm('ยืนยันการนับและเติม', sub, html, '✓ ถูกต้อง บันทึก', async () => {
+  openConfirm('ตรวจก่อนบันทึก', boxData?.box?.label || currentBoxId, html, refill.length ? 'ต่อไป ทวนสอบ Lot' : '✓ ถูกต้อง บันทึก', async () => {
+    const HN = document.getElementById('dHN').value.trim(), name = document.getElementById('dName').value.trim(), staff = document.getElementById('dStaff').value.trim();
+    const lack = [hasUse && !HN && 'HN', hasUse && !selectedWard && 'ER/IPD', !staff && 'ผู้บันทึก'].filter(Boolean);
+    if (lack.length) return showToast('ยังไม่ได้ใส่: ' + lack.join(', '), 'err');
+    if (chosen.length && !verify) return showVerify(chosen);
+    const payload = { action: 'countRefill', box_id: currentBoxId, HN: hasUse ? HN : '', patient_name: hasUse ? name : '', ward_type: hasUse ? selectedWard : '', staff, used, refill };
     try {
       const data = await apiPost(payload);
       if (!data.success) {
@@ -3219,12 +3492,15 @@ function submitWork() {
       }
       closePopup();
       resetDispenseForm();
+      doneBox = currentBoxId;
       if (!applyInventory(data.inventory)) await loadDetail(true);
       showToast('บันทึกแล้ว' + (skipped.length ? ` · ยังไม่ได้เติม ${skipped.length} รายการ` : ''), 'ok');
       switchTab('inv');
       if (stkRows.length && currentCategory === 'hospital') offerRefillStickers(stkRows);
     } catch(e) { showToast('เชื่อมต่อไม่ได้ — ยังไม่ได้บันทึก ลองใหม่อีกครั้ง', 'err'); }
-  });
+  }, 'กลับไปแก้');
+  document.getElementById('popupForm').style.display = '';
+  document.getElementById('popupSummaryBox').style.cssText = html ? '' : 'display:none';
 }
 function submitDispense() { return submitWork(); }
 function submitRefill() { return submitWork(); }
@@ -3235,7 +3511,7 @@ function resetDispenseForm() {
   document.getElementById('dSearch').value = '';
   selectedWard = '';
   document.querySelectorAll('.ward-btn').forEach(b => b.classList.remove('active'));
-  countLeft = {}; wasteN = {}; refillCards = [];
+  countLeft = {}; wasteN = {}; refillCards = []; gIdx = null; gMore = false; nameSkip = false; [whyDone, counted, counting, waitOk].forEach(s => s.clear());
 }
 
 // ============================================================
@@ -3363,7 +3639,7 @@ function syncWithdrawNewDate() {
 function wdParsed() { return parseExp(document.getElementById('wdNewDd').value, document.getElementById('wdNewMm').value, document.getElementById('wdNewYyyy').value); }
 function syncWdPreview() { expPreview('wdExpPreview', wdParsed(), wdRef?.drug, normLot(document.getElementById('wdNewLot').value)); }
 
-async function submitWithdraw() {
+async function submitWithdraw(sure) {
   if (!wdRef) return;
   const qty_out = Number(document.getElementById('wdQtyOut').value);
   const staff   = document.getElementById('wdStaff').value.trim();
@@ -3384,8 +3660,12 @@ async function submitWithdraw() {
     if (new_qty < 1) return showToast('กรุณาระบุจำนวนที่เติมเข้า', 'err');
     const chk = checkIncoming(wdRef.drug, new_lot, p.ymd);
     if (chk.level === 'err') return showToast(chk.msgs[0], 'err');
-    if (chk.level === 'warn' && !confirm(chk.msgs.join('\n') + '\n\nยืนยันบันทึก?')) return;
-    Object.assign(payload, { new_lot, new_exp: p.ymd, new_qty });
+    if (chk.level === 'warn' && !sure) {
+      openConfirm('ตรวจอีกครั้ง', 'เทียบกับแอมป์ก่อนบันทึก', chk.msgs.map(m => `<div class="rb-warn" style="font-size:14px">${esc(m)}</div>`).join(''), 'ถูกต้อง บันทึก', async () => { closePopup(); await submitWithdraw(true); }, 'กลับไปแก้');
+      return;
+    }
+    const exact = (wdRef.drug.known_lots || []).find(k => normLot(k.lot) === new_lot && k.exp_date === p.ymd);
+    Object.assign(payload, { new_lot: exact ? exact.lot : new_lot, new_exp: p.ymd, new_qty });
   }
   const btn = document.getElementById('wdSubmitBtn');
   btn.textContent = 'กำลังบันทึก...'; btn.disabled = true;
@@ -3407,6 +3687,7 @@ function initReportDates() {
   const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   document.getElementById('rDateFrom').value = fmt(from);
   document.getElementById('rDateTo').value   = fmt(to);
+  showDmy();
 }
 
 let reportData = null;
@@ -3671,30 +3952,173 @@ async function deleteDrug(category, i) {
 // MODAL / POPUP
 // ============================================================
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-function closePopup()   { document.getElementById('popupDispense').classList.remove('show'); confirmAction = null; }
+function closePopup()   { document.getElementById('popupDispense').classList.remove('show'); confirmAction = null; verify = null; }
 
 // ============================================================
-// DARK / LIGHT MODE
+// โหมดนำทาง — บอกทีละขั้นว่าต้องกดอะไรต่อ (เปิดเป็นค่าเริ่มต้น เครื่องนี้จำค่าไว้)
 // ============================================================
-function applyThemeButton(isLight) {
-  const icon = document.getElementById('theme-icon'), lbl = document.getElementById('theme-label'), btn = document.getElementById('theme-toggle');
-  if (icon) icon.textContent = isLight ? '🌞' : '🌙';
-  if (lbl)  lbl.textContent  = isLight ? 'Light Mode' : 'Dark Mode';
-  if (btn) {
-    btn.style.background  = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)';
-    btn.style.borderColor = isLight ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.15)';
+// รายการให้แตะเลือก: ตัวที่แก้แล้วอยู่บนสุด ตามด้วยตัวที่ค้างเติม แล้วเรียงตามชื่อ
+function pickListHtml(order, q) {
+  const rows = order.filter(({ d }) => !q || d.drug_name.toLowerCase().includes(q)).map(({ d, idx }) => {
+    const miss = usableLots(d).reduce((s, l) => s + missingOf(idx, l), 0), have = usableLots(d).reduce((s, l) => s + leftOf(idx, l), 0);
+    const add = cardsOf(idx).filter(c => cardState(c).ready).reduce((s, c) => s + c.qty, 0), need = needOf(idx);
+    return { d, idx, need, have, note: [miss && `หายไป ${miss}`, add && `เติม ${add}`].filter(Boolean).join(' · ') };
+  });
+  const rank = x => x.note ? 0 : x.need ? 1 : 2;
+  return rows.sort((a, b) => rank(a) - rank(b)).map(x => `<button class="g-pick${x.note ? ' touched' : ''}" onclick="guidePick(${x.idx})"><b>${esc(x.d.drug_name)}</b>` +
+    (x.note ? `<span>${x.note}</span>` : x.need ? `<span class="need">ต้องเติม ${x.need}</span>` : `<span>มี ${x.have} ${esc(x.d.unit || '')}</span>`) + '</button>').join('');
+}
+function guideDrug() {
+  const d = gIdx === null ? null : boxData?.drugs?.[gIdx]; if (!d) return null;
+  const st = cardsOf(gIdx).map(cardState);
+  return { d, idx: gIdx, miss: usableLots(d).reduce((s, l) => s + missingOf(gIdx, l), 0), need: needOf(gIdx), wait: st.some(s => s.skip), bad: st.some(s => !s.skip && !s.ready), changed: st.length > 0 };
+}
+function guidePick(idx) {
+  gIdx = idx; gMore = false; waitOk.delete(idx);
+  if (usableLots(boxData.drugs[idx]).length) counting.add(idx);
+  renderWork(); window.scrollTo(0, 0);
+}
+function guideMore() {
+  gIdx = null; gMore = true;
+  const s = document.getElementById('dSearch'); s.value = '';
+  renderWork(); s.focus({ preventScroll: true });
+}
+function guideLater() { waitOk.add(gIdx); guide(); }
+function guideNothing() { resetDispenseForm(); switchTab('inv'); window.scrollTo(0, 0); }
+function countDone() { const x = guideDrug().idx; counted.add(x); counting.delete(x); guide(); }
+function whyOk() { whyDone.add(guideDrug().idx); guide(); }
+function wdNoNew() { document.getElementById('wdAddNew').checked = false; toggleWithdrawNew(); guide(); }
+function setGuide(on) {
+  guideOn = on;
+  if (currentTab === 'dis' && document.getElementById('page-detail').classList.contains('active')) renderWork();
+  guide();
+}
+// ขั้นตอนตอนนี้: { step, text, sub, target, btns: [[ป้าย, คำสั่ง]] } — ปุ่มแรกเป็นปุ่มหลัก
+document.addEventListener('change', e => { if (/^(dStaff|wdStaff)$/.test(e.target.id)) staffOk = !!e.target.value; }, true);
+function guideNow() {
+  const $ = id => document.getElementById(id), shown = id => $(id).classList.contains('show'), val = id => $(id).value.trim();
+  const typing = sel => !!document.activeElement?.closest(sel);   // ยังพิมพ์อยู่ อย่าเพิ่งพาไปช่องถัดไป
+  const next = [['ถัดไป', 'document.activeElement.blur()']];
+  if (shown('authOverlay')) return { step: 1, text: 'พิมพ์รหัสผ่านเจ้าหน้าที่', sub: 'แล้วกดเข้าสู่ระบบ', target: '#authInput, #authOverlay .btn-primary' };
+  if (!shown('popupDispense') && !shown('modalWithdraw')) staffOk = false;
+  if (shown('popupDispense')) {
+    if (verify) {
+      const v = verify.rows.find(x => !verify.ok.has(x.c.id));
+      if (v) return { step: 3, text: 'เทียบ LOT และวันหมดอายุกับแอมป์', sub: 'ตรงแล้วกดปุ่มเขียว', target: '#vf-' + v.c.id };
+      return $('popupConfirmBtn').textContent.startsWith('✓') ? { step: 3, text: 'ตรงครบแล้ว กดบันทึก', target: '#popupConfirmBtn' } : null;
+    }
+    if ($('popupForm').style.display === 'none') return { step: 0, text: 'อ่านข้อความ แล้วเลือกปุ่ม', target: '#popupDispense .popup-actions' };
+    if ($('patientBox').style.display !== 'none') {
+      if (!val('dHN') || typing('#dHN')) return { step: 3, text: 'พิมพ์ HN ผู้ป่วยที่ใช้ยา', target: '#dHN', btns: val('dHN') ? next : null };
+      if ((!val('dName') && !nameSkip) || typing('#dName')) return { step: 3, text: 'พิมพ์ชื่อคนไข้', target: '#dName', btns: val('dName') ? next : [['ไม่ทราบชื่อ', 'nameSkip=true']] };
+      if (!selectedWard) return { step: 3, text: 'ใช้ยาที่ไหน แตะเลือก', target: '.ward-toggle' };
+    }
+    if (!val('dStaff')) return { step: 3, text: 'แตะตรงนี้ เลือกชื่อของคุณ', target: '#dStaff' };
+    if (!staffOk) return { step: 3, text: 'คนบันทึกคือชื่อนี้ใช่ไหม', sub: 'ถ้าไม่ใช่ แตะที่ช่องเพื่อเปลี่ยนชื่อ', target: '#dStaff', btns: [['ใช่ ชื่อนี้', 'staffOk=true']] };
+    if ($('popupConfirmBtn').disabled) return null;
+    if (refillCards.some(c => cardState(c).ready)) return { step: 3, text: 'กรอกครบแล้ว ไปทวนสอบ Lot', target: '#popupConfirmBtn' };
+    return { step: 3, text: 'เทียบกับของจริงอีกครั้ง ถูกต้องไหม', target: '#popupSummaryBox', btns: [['ถูกต้อง บันทึก', 'runConfirm()'], ['กลับไปแก้', 'closePopup()']] };
   }
+  if (shown('modalWithdraw')) {
+    if ($('wdAddNew').checked) {
+      if (!val('wdNewLot') || typing('#wdNewLot')) return { step: 2, text: 'แตะ lot ใหม่ที่จะใส่แทน', sub: 'ถ้าไม่มีให้เลือก พิมพ์เลข lot ในช่องนี้', target: '#wdKnownLots, #wdNewLot', btns: val('wdNewLot') ? next : [['ยังไม่มียาใส่แทน', 'wdNoNew()']] };
+      const p = wdParsed(), ok = !p.empty && !p.error;
+      if (!ok || typing('#wdNewDateRow')) return { step: 2, text: 'ใส่วันหมดอายุของ lot ใหม่', target: '#wdNewDateRow', btns: ok ? next : null };
+    }
+    if (!val('wdStaff')) return { step: 2, text: 'แตะตรงนี้ เลือกชื่อของคุณ', target: '#wdStaff' };
+    if (!staffOk) return { step: 2, text: 'คนบันทึกคือชื่อนี้ใช่ไหม', sub: 'ถ้าไม่ใช่ แตะที่ช่องเพื่อเปลี่ยนชื่อ', target: '#wdStaff', btns: [['ใช่ ชื่อนี้', 'staffOk=true']] };
+    if ($('wdSubmitBtn').disabled) return null;
+    if (!$('wdAddNew').checked) return { step: 2, text: 'กดปุ่มนี้เพื่อถอนยาออก', target: '#wdSubmitBtn' };
+    return { step: 2, text: 'เทียบ lot กับแอมป์ ตรงไหม', target: '#wdNewSection', btns: [['ตรง ถอนและเปลี่ยน', 'submitWithdraw()']] };
+  }
+  const page = document.querySelector('.page.active')?.id;
+  if (page === 'page-landing') {
+    if (!isStaff && !viewOnly) return { step: 1, first: true, text: 'เจ้าหน้าที่ กดเข้าสู่ระบบก่อน', sub: 'ต้องเข้าสู่ระบบจึงจะบันทึกได้', target: '#staffEntryBtn', btns: [['ดูอย่างเดียว ไม่บันทึก', 'viewOnly=true']] };
+    const lv = ['critical', 'warning'].find(l => document.querySelector('#guestCards .lbox.' + l));
+    return { step: 1, first: true, text: lv ? 'กล่องนี้มียาต้องจัดการ แตะเลย' : 'แตะกล่องที่จะเช็ก', sub: lv ? 'หรือแตะกล่องอื่นที่เพิ่งใช้ยาไป' : '', target: '#guestCards .lbox' + (lv ? '.' + lv : '') };
+  }
+  if (page === 'page-dashboard') return { step: 1, first: true, text: 'แตะกล่องที่จะเช็ก', target: '#boxesGrid .box-card' };
+  if (page !== 'page-detail' || !boxData) return null;
+  if (currentTab === 'inv') {
+    if (isStaff && !expLater.has(currentBoxId) && boxData.drugs.some(d => d.lots.some(l => lotStatus(l) === 'expired' && l.qty > 0)))
+      return { step: 2, first: true, text: 'ยานี้หมดอายุแล้ว กดถอนออกก่อน', target: '.lot-row:has(.lot-exp.expired) .withdraw-btn', btns: [['ไว้ทีหลัง', 'expLater.add(currentBoxId)']] };
+    if (doneBox === currentBoxId) {
+      const more = !!document.querySelector('#boxHop .lbox:not(.on)');
+      return { step: 3, text: 'กล่องนี้เสร็จแล้ว ✓', sub: more ? 'แตะกล่องต่อไปได้เลย' : '', target: more ? '#boxHop .lbox:not(.on)' : '#page-detail .back-btn', btns: [['กลับหน้าแรก', "goToPage('page-landing')"]] };
+    }
+    return { step: 2, text: 'มียาหายไปหรือต้องเติม กดปุ่มนี้', target: '#detailActionBtn' };
+  }
+  const save = ['ไม่มีแล้ว ไปบันทึก', 'submitWork()'];
+  const x = guideDrug();
+  if (!x) {
+    const q = val('dSearch'), n = document.querySelectorAll('#dispenseList .g-pick').length;
+    if (q && !n) return { step: 2, text: 'ไม่พบชื่อนี้ในกล่อง', sub: 'ลองพิมพ์แค่ 3 ตัวแรก', target: '#dSearch' };
+    if (q) return { step: 2, text: 'แตะชื่อยาที่ไม่ครบ', target: '#dSearch, #dispenseList .g-pick:nth-child(-n+3)' };
+    return { step: 2, text: gMore ? 'พิมพ์ชื่อยาตัวต่อไปที่ไม่ครบ' : 'ยาตัวไหนไม่ครบ พิมพ์ชื่อตรงนี้', sub: gMore ? '' : 'ตัวที่ครบแล้วไม่ต้องทำอะไร', target: '#dSearch', btns: workHasInput() ? [save] : null };
+  }
+  const u = x.d.unit || '', blk = '#blk-' + x.idx;
+  if (counting.has(x.idx)) return { step: 2, text: 'กด − ให้เหลือเท่าของจริง', sub: x.need && !x.miss ? 'ถ้าตัวเลขตรงอยู่แล้ว กดปุ่มด้านล่างได้เลย' : '', target: blk + ' .c-lot', btns: [['ตรงกับของจริงแล้ว', 'countDone()']] };
+  if (x.miss && !whyDone.has(x.idx)) return { step: 2, text: `หายไป ${x.miss} ${u} แตะเลือกว่าไปไหน`, target: blk + ' .why', btns: x.miss > 1 ? [['ถูกแล้ว', 'whyOk()']] : null };
+  if (x.bad) return { step: 2, text: cardsOf(x.idx).map(cardState).some(s => s.ymd) ? 'อ่านข้อความเตือน แล้วแก้หรือกดยืนยัน' : 'ใส่ lot และวันหมดอายุจากแอมป์', target: `${blk} .lot-search, ${blk} .r-check` };
+  if (x.wait && !waitOk.has(x.idx)) return { step: 2, text: `ต้องเติม ${x.need} ${u} แตะ lot ที่หยิบมา`, target: `${blk} .chips, ${blk} .lot-search`, btns: [['ยังไม่มียาเติม', 'guideLater()']] };
+  return { step: 2, text: 'มียาตัวอื่นไม่ครบอีกไหม', target: blk, btns: [workHasInput() ? save : ['ไม่มีแล้ว', 'guideNothing()'], ['มีอีกตัว', 'guideMore()']] };
 }
-function toggleTheme() {
-  const isLight = document.body.classList.toggle('light');
-  applyThemeButton(isLight);
-  try { localStorage.setItem('embox_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+let coachNow = null;
+function guide() {
+  const g = guideOn ? guideNow() : null, page = document.querySelector('.page.active')?.id, dis = currentTab === 'dis' && page === 'page-detail';
+  document.body.classList.toggle('guiding', guideOn);
+  document.body.classList.toggle('g-count', guideOn && dis);
+  document.getElementById('gPrev').classList.toggle('show', guideOn && dis && gIdx !== null);
+  document.body.classList.toggle('g-one', guideOn && dis && gIdx !== null);
+  ['gLanding', 'gDetail'].forEach(id => {
+    const el = document.getElementById(id), h = !guideOn && { gLanding: 'page-landing', gDetail: 'page-detail' }[id] === page ? `<button class="g-open" onclick="setGuide(true)"><img src="${[0, 11].includes(new Date().getMonth()) ? 'xmas/sticker.jpg' : 'icons/guide_avatar.png'}" alt="">สอนวิธีใช้ทีละขั้น</button>` : '';
+    el.classList.toggle('off', !guideOn);
+    if (el._h !== h) { el.innerHTML = h; el._h = h; }
+  });
+  coachNow = g;
+  const key = g ? [currentBoxId, gIdx, g.text, g.target, JSON.stringify(g.btns || 0)].join('|') : '';
+  if (key !== guideKey) {
+    guideKey = key;
+    if (g) document.getElementById('coach').innerHTML = `<span class="c-arrow"></span><div class="c-text">${esc(g.text)}</div>${g.sub ? `<div class="c-sub">${esc(g.sub)}</div>` : ''}` +
+      (g.btns ? `<div class="c-btns">${g.btns.map((b, i) => `<button class="${i ? '' : 'main'}" onclick="${b[1]}">${b[0]}</button>`).join('')}</div>` : '') +
+      `<div class="c-foot"><span>${g.step ? `ขั้นที่ ${g.step} จาก 3` : ''}</span><button onclick="setGuide(false)">ปิดการสอน</button></div>`;
+    const e = coachEls()[0], b = e?.getBoundingClientRect();
+    if (e?.id === 'dSearch') e.scrollIntoView({ block: 'start' });
+    else if (b && e.id !== 'detailActionBtn' && (b.top < 60 || b.bottom > innerHeight - 220)) e.scrollIntoView({ block: 'center' });
+  }
+  placeCoach();
 }
+function coachEls() {
+  if (!coachNow) return [];
+  const a = [...document.querySelectorAll(coachNow.target)].filter(e => e.offsetWidth && e.offsetHeight);
+  return coachNow.first ? a.slice(0, 1) : a;
+}
+function placeCoach() {
+  const hole = document.getElementById('coachHole'), c = document.getElementById('coach'), els = coachEls();
+  hole.classList.toggle('on', !!els.length); c.classList.toggle('on', !!els.length);
+  if (!els.length) return;
+  const rs = els.map(e => e.getBoundingClientRect()), P = 8, vv = window.visualViewport;
+  const W = document.documentElement.clientWidth, vt = vv ? vv.offsetTop : 0, H = vt + (vv ? vv.height : innerHeight);
+  const L = Math.max(4, Math.min(...rs.map(r => r.left)) - P), T = Math.min(...rs.map(r => r.top)) - P;
+  const X = Math.min(W - 4, Math.max(...rs.map(r => r.right)) + P), B = Math.max(...rs.map(r => r.bottom)) + P;
+  Object.assign(hole.style, { left: L + 'px', top: T + 'px', width: X - L + 'px', height: B - T + 'px' });
+  const h = c.offsetHeight, w = c.offsetWidth, mid = (L + X) / 2, G = 16;
+  const side = B + G + h <= H - 8 ? 'below' : T - G - h >= vt + 8 ? 'above' : 'over';
+  c.classList.remove('below', 'above', 'over'); c.classList.add(side);
+  const left = Math.max(12, Math.min(W - w - 12, mid - w / 2));
+  c.style.left = left + 'px';
+  c.style.top = (side === 'below' ? B + G : side === 'above' ? T - G - h : H - h - 12) + 'px';
+  const ar = c.querySelector('.c-arrow'); if (ar) ar.style.left = Math.max(22, Math.min(w - 22, mid - left)) + 'px';
+}
+setInterval(() => { if (guideOn) guide(); }, 400);   // หลังบันทึกเสร็จไม่มีการแตะ ต้องเช็กเอง
+(function follow() { if (coachNow) placeCoach(); requestAnimationFrame(follow); })();
+['click', 'input', 'change', 'focusin', 'focusout'].forEach(ev => document.addEventListener(ev, () => setTimeout(guide, 0), true));
+document.addEventListener('keydown', e => { if (guideOn && e.key === 'Enter' && ['dHN', 'dName', 'wdNewLot'].includes(e.target.id)) e.target.blur();
+  if (guideOn && e.key === 'Enter' && e.target.id === 'dSearch') { const p = document.querySelectorAll('#dispenseList .g-pick'); if (p.length === 1) p[0].click(); } });
 
 // ============================================================
 // INIT
 // ============================================================
-if (localStorage.getItem('embox_theme') === 'light') { document.body.classList.add('light'); applyThemeButton(true); }
 fillStaffSelects();
 updateStaffBadge();
 if (isStaff) showStaffMenu();
