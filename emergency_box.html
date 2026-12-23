@@ -1586,6 +1586,9 @@ body:not(.is-staff) #page-detail .tabs { display: none; }
 .dmy { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dmy:focus-within { outline: 3px solid #1d4ed8; outline-offset: 1px; }
 .dmy input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; } .dmy input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+/* แจ้งเตือน: ใกล้หมดอายุ */
+.la-soon summary { cursor: pointer; font-size: 14px; font-weight: 700; min-height: 32px; line-height: 32px; } .la-item ~ .la-soon { margin-top: 8px; }
+.la-row.soon:hover { border-color: #b45309; } .la-pill.soon { background: #fef3c7; color: #92400e; } .la-row.soon .la-go { color: #92400e; }
 /* กลุ่มยาในคลัง */
 .inv-h { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 17px; font-weight: 700; color: var(--text); }
 .inv-h:not(:first-child) { margin-top: 10px; } .inv-h.need { color: var(--critical); }
@@ -2605,7 +2608,8 @@ function renderLandingAlert(alerts) {
     .sort((x, y) => x.days_left - y.days_left);
   const soon = alerts.filter(a => !urgent.includes(a));
   if (!urgent.length && !soon.length) { b.className = 'alert-banner'; b.innerHTML = ''; return; }
-  landingAlerts = urgent;
+  soon.sort((x, y) => x.days_left - y.days_left);
+  landingAlerts = urgent.concat(soon);
   const SHOW = 5;
   const rows = urgent.slice(0, SHOW).map((a, i) => {
     const exp = isExp(a);
@@ -2627,8 +2631,15 @@ function renderLandingAlert(alerts) {
       </div>`;
   }).join('');
   const more = urgent.length > SHOW ? `<div class="la-foot">+ อีก ${urgent.length - SHOW} รายการ — ดูทั้งหมดในหน้ารายงาน</div>` : '';
+  const soonRows = soon.slice(0, SHOW).map((a, i) => `
+      <button class="la-row soon" onclick="openAlertBox(${urgent.length + i})">
+        <span class="la-pill soon">เหลือ ${a.days_left} วัน</span>
+        <span class="la-main"><b>${esc(a.drug_name)}</b><small>LOT ${esc(a.lot)} · ${a.qty} หน่วย</small>
+          <span class="la-place">${CAT_ICON[a.category] ? `<img src="icons/${CAT_ICON[a.category]}_3d.png" alt="">` : ''}${esc(boxPlace(a))}</span></span>
+        <span class="la-go">ดูกล่อง →</span>
+      </button>`).join('') + (soon.length > SHOW ? `<div class="la-foot">อีก ${soon.length - SHOW} lot ดูได้ในหน้ารายงาน</div>` : '');
   const soonLine = soon.length
-    ? `<div class="la-foot">ใกล้หมดอายุใน ${ALERT_WARNING} วัน อีก ${soon.length} lot (${new Set(soon.map(a => a.box_id)).size} กล่อง)</div>` : '';
+    ? `<details class="la-soon"${urgent.length ? '' : ' open'}><summary>ใกล้หมดอายุใน ${ALERT_WARNING} วัน ${soon.length} lot</summary>${soonRows}</details>` : '';
   b.innerHTML = (urgent.length ? `<div class="la-head">ต้องจัดการ ${urgent.length} lot</div>${rows}${more}` : '') + soonLine;
   b.className = 'alert-banner show ' + (urgent.length ? 'crit' : 'warn');
 }
@@ -2657,7 +2668,7 @@ function openAlertBox(i) {
     pendingFocus = { drug: a.drug_name, lot: a.lot };
     goToDetail(a.box_id, a.category);
   };
-  isStaff ? go() : requireAuth(go);
+  isStaff || a.days_left > ALERT_CRITICAL ? go() : requireAuth(go);   // ใกล้หมดอายุ = ดูอย่างเดียว ไม่ต้องล็อกอิน
 }
 
 // ── หน้าแรก: ปุ่มกล่องพร้อมสถานะ แตะแล้วเข้ากล่องได้เลย ──
