@@ -195,8 +195,8 @@ details summary{cursor:pointer;font-size:13px;font-weight:700}
 #pin{position:fixed;inset:0;z-index:50;background:var(--cream);display:flex;align-items:center;justify-content:center}
 .pinbox{width:320px;max-width:calc(100vw - 32px);background:#fff;border-radius:28px;box-shadow:0 5px 0 rgba(0,0,0,.07);padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .pinbox h2{margin:0;font-size:18px}
-.pslots{display:flex;gap:10px}
-.pslot{width:46px;height:54px;border-radius:16px;background:#f6f4ee;box-shadow:0 4px 0 #e6e2d8;display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:22px;font-weight:800}
+.pslots{display:flex;gap:7px}
+.pslot{width:42px;height:54px;border-radius:16px;background:#f6f4ee;box-shadow:0 4px 0 #e6e2d8;display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:22px;font-weight:800}
 .pslot.on{background:var(--limec);box-shadow:0 4px 0 var(--limed)}
 .pslots.shake{animation:shk .35s}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -252,9 +252,9 @@ details summary{cursor:pointer;font-size:13px;font-weight:700}
 <div id="pin" class="hide">
   <div class="pinbox">
     <span id="pinM"></span>
-    <h2>ใส่รหัส 4 หลัก</h2>
-    <div class="pslots" id="pslots" onclick="$('pinIn').focus()"><span class="pslot"></span><span class="pslot"></span><span class="pslot"></span><span class="pslot"></span></div>
-    <input id="pinIn" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="รหัส PIN">
+    <h2>ใส่รหัส 6 หลัก</h2>
+    <div class="pslots" id="pslots" onclick="$('pinIn').focus()"><span class="pslot"></span><span class="pslot"></span><span class="pslot"></span><span class="pslot"></span><span class="pslot"></span><span class="pslot"></span></div>
+    <input id="pinIn" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="รหัส PIN">
     <span id="pinErr" class="err" style="min-height:16px"></span>
     <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinKey('${n}')">${n}</button>`).join('')}<span></span><button onclick="pinKey('0')">0</button><button aria-label="ลบ" onclick="pinKey('del')">⌫</button></div>
   </div>
@@ -263,7 +263,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:700}
 
 <script>
 // ── Supabase Edge Function ─────────────────────────
-const API = 'https://qvtlekphxsubuklyirlz.supabase.co/functions/v1/ipd-hub';
+const API = 'https://qvtlekphxsubuklyirlz.supabase.co/functions/v1/ipd-hub-v2';
 const KEY = 'sb_publishable_dPhW0DORMGlSTc1hzvT4Cw_9ChOlZ0H';
 const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const TH_D = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
@@ -329,9 +329,9 @@ function api(action, data, ms, tries) {
 function api1(action, data, ms) {
   const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms || 30000);
   return fetch(API, { method: 'POST', signal: ctrl.signal,
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY, 'apikey': KEY },
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY, 'apikey': KEY, 'x-app-token': tok() },
     body: JSON.stringify({ action, data: data || {} }) })
-    .then(r => r.json()).catch(e => ({ ok: false, error: e.name === 'AbortError' ? 'timeout' : String(e.message || e) }))
+    .then(r => r.json()).then(r => { if (r && r.code === 401) pinShow('หมดเวลาใช้งาน กรุณาใส่รหัสใหม่'); return r; }).catch(e => ({ ok: false, error: e.name === 'AbortError' ? 'timeout' : String(e.message || e) }))
     .finally(() => clearTimeout(t));
 }
 const $ = id => document.getElementById(id);
@@ -782,17 +782,30 @@ function exportReport() {
 }
 
 
-// ── PIN (เหมือน hub เดิม: 8624 · จำใน sessionStorage) ─────
-const PIN_CORRECT = '8624';
-function pinOk() { try { return sessionStorage.getItem('ipdLitePin') === 'ok'; } catch (e) { return false; } }
+// ── PIN — ตรวจที่ server เท่านั้น ห้ามใส่รหัสในไฟล์นี้ (repo เปิดสาธารณะ) ─────
+const PIN_LEN = 6;
+function tok() { try { return sessionStorage.getItem('ipdToken') || ''; } catch (e) { return ''; } }
 function pinRender() { const v = $('pinIn').value; document.querySelectorAll('.pslot').forEach((el, i) => { el.textContent = i < v.length ? '●' : ''; el.classList.toggle('on', i < v.length); }); }
-function pinKey(k) { const el = $('pinIn'); el.value = k === 'del' ? el.value.slice(0, -1) : (el.value + k).slice(0, 4); pinInput(); }
+function pinKey(k) { const el = $('pinIn'); el.value = k === 'del' ? el.value.slice(0, -1) : (el.value + k).slice(0, PIN_LEN); pinInput(); }
+let _pinBusy = false;
 function pinInput() {
-  const el = $('pinIn'); el.value = el.value.replace(/\D/g, '').slice(0, 4); $('pinErr').textContent = ''; pinRender();
-  if (el.value.length === 4) setTimeout(() => {
-    if (el.value === PIN_CORRECT) { try { sessionStorage.setItem('ipdLitePin', 'ok'); } catch (e) {} $('pin').classList.add('hide'); start(); }
-    else { $('pinErr').textContent = 'รหัสไม่ถูกต้อง'; el.value = ''; pinRender(); const p = $('pslots'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); }
-  }, 180);
+  const el = $('pinIn'); el.value = el.value.replace(/\D/g, '').slice(0, PIN_LEN); $('pinErr').textContent = ''; pinRender();
+  if (el.value.length !== PIN_LEN || _pinBusy) return;
+  _pinBusy = true; $('pinErr').textContent = 'กำลังตรวจสอบ...';
+  api('login', { pin: el.value }).then(r => {
+    _pinBusy = false; el.value = ''; pinRender();
+    if (r && r.ok && r.token) {
+      try { sessionStorage.setItem('ipdToken', r.token); } catch (e) {}
+      $('pinErr').textContent = ''; $('pin').classList.add('hide'); start(); return;
+    }
+    $('pinErr').textContent = (r && r.error) || 'รหัสไม่ถูกต้อง'; const p = $('pslots'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
+  });
+}
+function pinShow(msg) {
+  try { sessionStorage.removeItem('ipdToken'); } catch (e) {}
+  $('pinErr').textContent = msg || ''; $('pin').classList.remove('hide'); $('pinM').innerHTML = mascot(64);
+  $('pin').querySelector('.pad').innerHTML = [1,2,3,4,5,6,7,8,9].map(n => `<button onclick="pinKey('${n}')">${n}</button>`).join('') + '<span></span><button onclick="pinKey(\'0\')">0</button><button aria-label="ลบ" onclick="pinKey(\'del\')">⌫</button>';
+  setTimeout(() => $('pinIn').focus(), 50);
 }
 
 var _started = false;
@@ -803,15 +816,14 @@ var _started = false;
   $('dcFrom').value = addDays(todayIso(), -30); $('dcTo').value = todayIso();
   ['dcFrom', 'dcTo'].forEach(i => $(i).addEventListener('change', loadList));
   let qt; $('qHN').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(loadList, 400); });
-  api('getSettings', {}).then(r => { STAFF = ((r && r.settings && r.settings['รายชื่อเภสัชกร']) || []).filter(Boolean); if (SEL) renderPanel(); });
-  if (pinOk()) start();
-  else {
-    $('pin').classList.remove('hide'); $('pinM').innerHTML = mascot(64);
-    const box = $('pin').querySelector('.pad'); box.innerHTML = [1,2,3,4,5,6,7,8,9].map(n => `<button onclick="pinKey('${n}')">${n}</button>`).join('') + '<span></span><button onclick="pinKey(\'0\')">0</button><button aria-label="ลบ" onclick="pinKey(\'del\')">⌫</button>';
-    $('pinIn').addEventListener('input', pinInput); setTimeout(() => $('pinIn').focus(), 50);
-  }
+  $('pinIn').addEventListener('input', pinInput);
+  if (tok()) start(); else pinShow('');
 })();
-function start() { if (_started) return; _started = true; renderPanel(); loadList(); }
+function start() {
+  if (_started) { loadList(); return; }   // ใส่รหัสใหม่หลังหมดเวลา — ไม่ล้างแผงที่กรอกค้างไว้
+  _started = true; renderPanel(); loadList();
+  api('getSettings', {}).then(r => { STAFF = ((r && r.settings && r.settings['รายชื่อเภสัชกร']) || []).filter(Boolean); if (SEL) renderPanel(); });
+}
 </script>
 </body>
 </html>

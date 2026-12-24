@@ -1343,7 +1343,7 @@ textarea { resize:vertical; min-height:72px; line-height:1.5; }
 
 /* ─── CONFIG ──────────────────────────────── */
 // ── Supabase Edge Function (Phase 4 cutover) — เดิมคือ Google Apps Script ──
-const APPS_SCRIPT_URL = 'https://qvtlekphxsubuklyirlz.supabase.co/functions/v1/tb-hub';
+const APPS_SCRIPT_URL = 'https://qvtlekphxsubuklyirlz.supabase.co/functions/v1/tb-hub-v2';
 const SUPABASE_ANON_KEY = 'sb_publishable_dPhW0DORMGlSTc1hzvT4Cw_9ChOlZ0H';
 // GAS เดิม (เก็บไว้เผื่อ rollback): https://script.google.com/macros/s/AKfycbwt0mqMNvrfjzkpakFcwDjZloXy6IK0iqpWV6iOCaZ5Wx-mbFMY5OXDt1otPKuBwmPp/exec
 let CLINIC_DOW = 5; // 5 = Friday (mutable — user can change)
@@ -1719,6 +1719,7 @@ async function submitPassword() {
   try {
     const result = await api('verifyPassword', { pin: val });
     if (result && result.valid) {
+      S.token = result.token || '';
       S.unlocked = true;
       document.getElementById('pw-overlay').classList.add('hidden');
       document.getElementById('pw-input').value = '';
@@ -1758,6 +1759,8 @@ async function submitPassword() {
 function toggleLock() {
   if (S.unlocked) {
     S.unlocked = false;
+    S.token = '';
+    S.patients = [];
     clearPatientContext();
     document.getElementById('dr-pharm-section').style.display = 'none';
     const dpdH = document.getElementById('dr-pharm-desktop');
@@ -7471,10 +7474,15 @@ async function api(action, data={}) {
   if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('YOUR_APPS')) return null;
   const res = await fetch(APPS_SCRIPT_URL, {
     method:'POST',
-    headers:{ 'Content-Type':'application/json', 'apikey':SUPABASE_ANON_KEY, 'Authorization':'Bearer '+SUPABASE_ANON_KEY },
+    headers:{ 'Content-Type':'application/json', 'apikey':SUPABASE_ANON_KEY, 'Authorization':'Bearer '+SUPABASE_ANON_KEY, 'x-app-token':S.token || '' },
     body:JSON.stringify({action,data})
   });
   const json = await res.json();
+  if (json.code === 401 && S.unlocked) {   // หมดเวลา → ใส่รหัสใหม่ทับหน้าเดิม ข้อมูลที่กรอกค้างไม่หาย
+    S.token = '';
+    document.getElementById('pw-error').textContent = 'หมดเวลาใช้งาน กรุณาใส่รหัสใหม่';
+    document.getElementById('pw-overlay').classList.remove('hidden');
+  }
   if (!json.ok) throw new Error(json.error);
   return json.data;
 }

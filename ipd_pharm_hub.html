@@ -726,17 +726,17 @@
         /* PIN Slots — iOS-style reveal-then-mask */
         .pin-slots {
             display: flex;
-            gap: 12px;
+            gap: 7px;
             justify-content: center;
             margin-bottom: 20px;
             cursor: text;
-            padding: 14px 20px;
+            padding: 14px 12px;
             background: #f7f6f3;
             border-radius: 14px;
         }
         .pin-slot {
-            width: 54px;
-            height: 54px;
+            width: 42px;
+            height: 50px;
             border: 2px solid #e8e5e0;
             background: #fff;
             border-radius: 12px;
@@ -4489,10 +4489,12 @@
             <div class="pin-slot" id="pinSlot1"></div>
             <div class="pin-slot" id="pinSlot2"></div>
             <div class="pin-slot" id="pinSlot3"></div>
+            <div class="pin-slot" id="pinSlot4"></div>
+            <div class="pin-slot" id="pinSlot5"></div>
         </div>
 
         <!-- input จริง ซ่อนไว้เพื่อรับคีย์บอร์ดและ mobile keypad -->
-        <input type="tel" id="pinSingle" maxlength="4" inputmode="numeric" pattern="[0-9]*"
+        <input type="tel" id="pinSingle" maxlength="6" inputmode="numeric" pattern="[0-9]*"
                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                class="pin-hidden-input"
                oninput="pinSingleInput(this)"
@@ -5375,11 +5377,13 @@
 <script>
     // CONSTANTS
     // ── Supabase Edge Function (ย้ายมาจาก GAS — Phase 3 cutover 22/5/2569) ──
-    const SCRIPT_URL = 'https://qvtlekphxsubuklyirlz.supabase.co/functions/v1/ipd-hub';
+    const SCRIPT_URL = 'https://qvtlekphxsubuklyirlz.supabase.co/functions/v1/ipd-hub-v2';
     const SUPABASE_ANON_KEY = 'sb_publishable_dPhW0DORMGlSTc1hzvT4Cw_9ChOlZ0H';
     // ── Legacy GAS URL (เก็บไว้เผื่อ rollback) ──
     // const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPezNJsaS81vw9oE3H_-NNKLXDWjt9vyASkMFZ6qhavtYYajGov3XZHO3w1rBgGfkv/exec';
-    const PIN_CORRECT = '8624';
+    // รหัสตรวจที่ server เท่านั้น — ห้ามใส่รหัสในไฟล์นี้ (repo เปิดสาธารณะ)
+    const PIN_LEN = 6;
+    function appToken() { try { return sessionStorage.getItem('ipdToken') || ''; } catch (e) { return ''; } }
 
     // Global State
     let allPatients = [];
@@ -5408,13 +5412,11 @@
         });
         checkPIN();
         updateDate();
-        loadSettings();
-        loadPatients();
         setupEventListeners();
         initDateInputs();
         switchMainTab('patient-list');
         setInterval(updateDate, 60000);
-        startAutoRefresh();   // ★ เริ่ม poll patients + todos ทุก 25s
+        if (appToken()) startData();   // ยังไม่ใส่รหัส = ยังไม่โหลดข้อมูลคนไข้
     });
 
     function loadSettings() {
@@ -5456,13 +5458,38 @@
         });
     }
 
+    function startData() {
+        loadSettings();
+        loadPatients();
+        startAutoRefresh();   // ★ เริ่ม poll patients + todos ทุก 25s
+    }
+
+    // ข้อมูลคนไข้ที่ cache ไว้ในเครื่อง ต้องไม่ค้างหลังหมดสิทธิ์
+    function dropPatientCache() {
+        try {
+            Object.keys(localStorage).forEach(function(k) {
+                if (k === 'ipd_patients' || k.indexOf('ipd_bundle_') === 0) localStorage.removeItem(k);
+            });
+        } catch (e) {}
+    }
+
+    // server ตอบ 401 = token หมดอายุหรือเปลี่ยนรหัสแล้ว → ให้ใส่รหัสใหม่
+    // ข้อมูลที่พิมพ์ค้างในฟอร์มยังอยู่ใต้หน้าใส่รหัส กดบันทึกซ้ำได้หลังใส่รหัส
+    function authExpired() {
+        try { sessionStorage.removeItem('ipdToken'); } catch (e) {}
+        if (_autoRefreshTimer) { clearInterval(_autoRefreshTimer); _autoRefreshTimer = null; }
+        document.getElementById('pinOverlay').style.display = '';
+        document.getElementById('pinError').textContent = 'หมดเวลาใช้งาน กรุณาใส่รหัสใหม่';
+        checkPIN();
+    }
+
     // PIN Lock
     function checkPIN() {
-        let pinSaved = sessionStorage.getItem('pinValid');
-        if (pinSaved === 'true') {
+        if (appToken()) {
             document.getElementById('pinOverlay').style.display = 'none';
             return;
         }
+        dropPatientCache();
         // focus ช่อง PIN เพื่อให้ใช้คีย์บอร์ดพิมพ์ได้เลย
         setTimeout(function() {
             let el = document.getElementById('pinSingle');
@@ -5475,13 +5502,13 @@
     let _pinRevealTimer = null;
     function pinSingleInput(el) {
         let prev = _pinPrevLen;
-        el.value = (el.value || '').replace(/\D/g, '').slice(0, 4);
+        el.value = (el.value || '').replace(/\D/g, '').slice(0, PIN_LEN);
         document.getElementById('pinError').textContent = '';
         let curr = el.value.length;
         // โชว์ตัวเลขล่าสุดที่พิมพ์แวบเดียว (600ms) แล้วกลับเป็นจุดดำ
         pinRenderSlots(el.value, curr > prev ? curr - 1 : -1);
         _pinPrevLen = curr;
-        if (curr === 4) {
+        if (curr === PIN_LEN) {
             // รอให้เห็นเลขสุดท้ายแวบก่อน แล้วค่อย submit
             setTimeout(pinSingleSubmit, 250);
         }
@@ -5490,7 +5517,7 @@
     // render slot: ถ้า index = revealIdx → โชว์เลข, ที่เหลือถ้ามี value → โชว์จุด
     function pinRenderSlots(value, revealIdx) {
         if (_pinRevealTimer) { clearTimeout(_pinRevealTimer); _pinRevealTimer = null; }
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < PIN_LEN; i++) {
             let slot = document.getElementById('pinSlot' + i);
             if (!slot) continue;
             if (i < value.length) {
@@ -5516,7 +5543,7 @@
         // ไฮไลต์ slot ถัดไปที่ต้องกรอก
         let el = document.getElementById('pinSingle');
         let len = el ? (el.value || '').length : 0;
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < PIN_LEN; i++) {
             let slot = document.getElementById('pinSlot' + i);
             if (!slot) continue;
             slot.classList.remove('focused');
@@ -5524,21 +5551,42 @@
         }
     }
 
+    let _pinBusy = false;
     function pinSingleSubmit() {
         let el = document.getElementById('pinSingle');
+        let errEl = document.getElementById('pinError');
         let pin = (el.value || '').trim();
-        if (pin.length !== 4) {
-            document.getElementById('pinError').textContent = 'กรุณากรอก PIN 4 หลัก';
+        if (_pinBusy) return;
+        if (pin.length !== PIN_LEN) {
+            errEl.textContent = 'กรุณากรอก PIN ' + PIN_LEN + ' หลัก';
             return;
         }
-        if (pin === PIN_CORRECT) {
-            sessionStorage.setItem('pinValid', 'true');
-            document.getElementById('pinOverlay').style.display = 'none';
-        } else {
-            document.getElementById('pinError').textContent = 'PIN ไม่ถูกต้อง';
+        _pinBusy = true;
+        errEl.textContent = 'กำลังตรวจสอบ...';
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type':  'application/json',
+                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                'apikey':        SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify({ action: 'login', data: { pin: pin } })
+        })
+        .then(function(r) { return r.json(); })
+        .catch(function() { return { ok: false, error: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' }; })
+        .then(function(res) {
+            _pinBusy = false;
             el.value = '';
             _pinPrevLen = 0;
             pinRenderSlots('', -1);
+            if (res && res.ok && res.token) {
+                sessionStorage.setItem('ipdToken', res.token);
+                errEl.textContent = '';
+                document.getElementById('pinOverlay').style.display = 'none';
+                startData();
+                return;
+            }
+            errEl.textContent = (res && res.error) || 'PIN ไม่ถูกต้อง';
             // สั่นช่อง PIN
             let slots = document.querySelector('.pin-slots');
             if (slots) {
@@ -5547,14 +5595,14 @@
                 slots.style.animation = 'pinShake 0.35s ease';
             }
             el.focus();
-        }
+        });
     }
 
     // แป้นตัวเลขบนจอ — เติมเข้าไปในช่อง PIN เดี่ยว
     function pinPadType(digit) {
         let el = document.getElementById('pinSingle');
         if (!el) return;
-        if (el.value.length < 4) {
+        if (el.value.length < PIN_LEN) {
             el.value = el.value + digit;
             pinSingleInput(el);
         }
@@ -5802,7 +5850,8 @@
             method: 'GET',
             headers: {
                 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-                'apikey': SUPABASE_ANON_KEY
+                'apikey': SUPABASE_ANON_KEY,
+                'x-app-token': appToken()
             }
         })
         .then(function(r) {
@@ -5813,7 +5862,7 @@
             if (done) return;
             done = true;
             clearTimeout(timer);
-            console.log('[gasGet] ' + action + ' →', data);
+            if (data && data.code === 401) authExpired();
             try { callback(data); } catch(e) { console.error(e); }
         })
         .catch(function(err) {
@@ -5866,7 +5915,8 @@
             headers: {
                 'Content-Type':  'application/json',
                 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-                'apikey':        SUPABASE_ANON_KEY
+                'apikey':        SUPABASE_ANON_KEY,
+                'x-app-token':   appToken()
             },
             body: body
         })
@@ -5884,7 +5934,7 @@
                 console.error('[gasPost] non-JSON response (first 300 chars):', text.substring(0, 300));
                 resp = { ok: false, error: 'parse error - backend อาจยังไม่มี doPost(e)' };
             }
-            console.log('[gasPost] ' + action + ' ->', resp);
+            if (resp && resp.code === 401) authExpired();
             // STEP 5: แสดงผลลัพธ์ save
             if (isWrite) {
                 if (resp && resp.ok !== false) {
@@ -5941,6 +5991,7 @@
     }
 
     function _doAutoRefresh() {
+        if (!appToken()) return;
         if (_shouldSkipAutoRefresh()) return;
         if (_autoRefreshBusy) return;
         _autoRefreshBusy = true;
@@ -5974,7 +6025,7 @@
         } else {
             // กลับมาที่แท็บ -> refresh ทันที + restart interval
             _doAutoRefresh();
-            startAutoRefresh();
+            if (appToken()) startAutoRefresh();
         }
     });
 
@@ -6001,7 +6052,6 @@
         } catch(e) { console.warn('load cache failed', e); }
 
         gasGet('getPatients', {}, function(data) {
-            console.log('[loadPatients] response:', data);
             if (data && data.ok === false) {
                 showToast('โหลดรายชื่อไม่สำเร็จ: ' + (data.error || 'unknown'), { type: 'error' });
                 console.error('[loadPatients] backend error:', data.error);

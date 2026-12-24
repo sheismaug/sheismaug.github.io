@@ -1209,7 +1209,7 @@ tr:last-child td { border-bottom: none; }
 //          → บันทึก 1 รายการเคยใช้ 3-10 วิ + cold start ครั้งแรกของวัน
 const SUPABASE_URL  = 'https://qvtlekphxsubuklyirlz.supabase.co';
 const SUPABASE_KEY  = 'sb_publishable_dPhW0DORMGlSTc1hzvT4Cw_9ChOlZ0H';   // publishable — ไม่ใช่ secret
-const API_URL       = SUPABASE_URL + '/functions/v1/narcotic-hub';
+const API_URL       = SUPABASE_URL + '/functions/v1/narcotic-hub-v2';
 
 // ─── ROLLBACK ───
 //  ถ้าต้องกลับไปใช้ GAS: comment 3 บรรทัดบน, uncomment บรรทัดล่าง
@@ -1271,6 +1271,7 @@ async function doLogin() {
       input.value = ''; userIn.value = '';
       enterAuthedUI_();
       lastActivityAt = Date.now();
+      refreshAll_();   // ก่อน login server ส่งมาแค่ตัวเลข → โหลดข้อมูลเต็มใหม่
     } else {
       showLoginError(data.error || 'Password ไม่ถูกต้อง');
     }
@@ -1309,6 +1310,9 @@ async function doLogout(silent) {
   if (!silent && !confirm('ออกจากระบบ?')) return;
   const tok = SESSION_TOKEN;
   SESSION_TOKEN = ''; SESSION_USER = '';
+  logs = []; invLogs = [];   // ล้างข้อมูลคนไข้ออกจากหน้าจอ แล้วโหลดแบบไม่ระบุตัวตนแทน
+  renderLog();
+  setTimeout(() => refreshAll_(), 0);
   try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(USER_KEY); } catch(e) {}
   // แจ้ง backend ให้ลบ session (best-effort)
   if (tok) {
@@ -1503,6 +1507,7 @@ function showNetError_(e) {
 //  ตอนนี้: 5 นาที + หยุดสนิทเมื่อสลับแท็บ + มีปุ่มรีเฟรชเอง
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
 let POLL_BUSY  = false;
+let POLL_AGAIN = false;   // มีคำขอโหลดเข้ามาระหว่างกำลังโหลด
 let POLL_TIMER = null;
 let lastSyncAt = 0;
 
@@ -1513,7 +1518,7 @@ function markSynced_() {
 }
 
 async function refreshAll_(manual) {
-  if (POLL_BUSY) return;
+  if (POLL_BUSY) { POLL_AGAIN = true; return; }
   POLL_BUSY = true;
   const btn = document.getElementById('refresh-btn');
   if (manual && btn) btn.style.opacity = '0.5';
@@ -1524,6 +1529,7 @@ async function refreshAll_(manual) {
     POLL_BUSY = false;
     if (btn) btn.style.opacity = '1';
   }
+  if (POLL_AGAIN) { POLL_AGAIN = false; return refreshAll_(); }
 }
 
 function startPolling_() {
@@ -1565,10 +1571,19 @@ async function apiCall(payload) {
   return data;
 }
 
+function sessionExpired_() {
+  doLogout(true);
+  showStatus('⚠ Session หมดอายุ — กรุณา login ใหม่', 'error');
+  document.getElementById('login-overlay').style.display = 'flex';
+}
+
 async function loadLogs() {
   showStatus('⏳ กำลังโหลดข้อมูล...', 'loading');
   try {
+    const tok = SESSION_TOKEN;
     const data = await callAPI({ action: 'getAll' });
+    if (tok !== SESSION_TOKEN) return;   // login/logout ระหว่างรอ → refreshAll_ จะโหลดชุดใหม่ให้
+    if (data.code === 401) { sessionExpired_(); return; }
     if (data.ok) {
       logs = (data.entries || []).map(r => ({
         ...r,
@@ -1630,8 +1645,7 @@ window.onload = () => {
   // โหลดทีละอย่าง (warmUpGAS_ เป็น no-op แล้วตั้งแต่ย้ายมา Supabase)
   (async () => {
     await warmUpGAS_();
-    await loadLogs();
-    await loadInventory();
+    await refreshAll_();
   })();
   startPolling_();
 };
@@ -2179,7 +2193,10 @@ function updateInvUnit() {
 async function loadInventory() {
   showStatus('⏳ กำลังโหลดคลังยา...', 'loading');
   try {
+    const tok = SESSION_TOKEN;
     const data = await callAPI({ action: 'invGetAll' });
+    if (tok !== SESSION_TOKEN) return;
+    if (data.code === 401) { sessionExpired_(); return; }
     if (data.ok) {
       invLogs = data.entries || [];
       renderStockDash();
