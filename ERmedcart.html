@@ -332,9 +332,10 @@ body{color:var(--ink)}
 .expp{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:12.5px;font-weight:500;color:var(--red);white-space:nowrap}
 .expp i{font-style:normal;color:var(--muted);font-weight:400}
 .expp i::before{content:'·';margin-right:5px;color:#c3c6ce}
-.lf{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:10px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
-.lf1{margin-top:10px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
-.lv{font-size:16px;font-weight:700;margin-top:1px}
+.lf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(13,21,53,.08)}
+.lf1{margin-top:10px;padding-top:10px;border-top:1px solid rgba(13,21,53,.08)}
+.lv{font-size:14px;font-weight:600;margin-top:2px}
+.gr.op>button .nm{font-size:17px;font-weight:700}
 .lv.old,.lv.old+.lbl{color:var(--red)}
 .mini{margin-top:4px;display:flex;flex-direction:column}
 .mr{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;padding:6px 0;font-size:13px;border-top:1px solid #eceef1}
@@ -349,6 +350,34 @@ body{color:var(--ink)}
 #pg-report .seg.tabs{grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;scrollbar-width:none}
 #pg-report .seg.tabs::-webkit-scrollbar{display:none}
 #pg-report .seg.tabs .sg{white-space:nowrap;padding:4px 10px}
+/* Med error ถามทีละข้อ */
+.meq{font-size:17px;font-weight:700;line-height:1.35}
+.meq i{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:8px;border-radius:8px;background:#e3e5eb;font-style:normal;font-size:15px}
+.meq .lbl{margin-left:4px;font-weight:400}
+.meq.sub{font-size:15px;color:var(--ink)}
+.meg5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mel{display:flex;flex-direction:column;gap:6px}
+.mo{min-height:56px;border:1px solid var(--line2);border-radius:12px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;font-size:14px;line-height:1.3}
+.mo small{font-size:12px;color:var(--muted)}
+.mo.row{align-items:flex-start;padding:8px 12px;text-align:left}
+.mo.line{flex-direction:row;justify-content:flex-start;gap:10px;min-height:46px;padding:8px 12px;text-align:left}
+.mo:hover{border-color:var(--ink)}
+.mo.on{background:var(--ink);border-color:var(--ink);color:#fff}.mo.on small{color:#d9dce3}
+.mo:focus-visible,.mes:focus-visible{outline:3px solid #9db4e6;outline-offset:1px}
+.mec{gap:12px;background:#fff}
+.mes{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:#fff;text-align:left}
+/* แยกแต่ละข้อด้วยเส้น และแยกยาสองตัวเป็นคนละกล่อง */
+.mec>.meq:not(.sub){border-top:1px solid var(--line2);padding-top:14px;margin-top:4px}
+.mdw{display:flex;flex-direction:column}
+.mdp{border:2px solid var(--ink);border-radius:12px;background:#f1f2f5;padding:12px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.mdl{align-self:flex-start;border-radius:8px;background:var(--ink);color:#fff;padding:4px 10px;font-size:14px;font-weight:700}
+.mda{text-align:center;font-size:14px;font-weight:700;padding:6px 0}
+.mhad{border:1px solid #8a90a2;background:#fff;min-height:52px;cursor:pointer}
+.mhad:has(input:checked){border:2px solid var(--ink);font-weight:700}
+.mhad input{accent-color:var(--ink)}
+#sec-4 [id^=me-]{scroll-margin-top:calc(var(--top-h,60px) + 72px)}
+.btn.sec2{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+#sec-4 .mec .btn{width:100%;padding:0 8px}
 </style>
 </head>
 <body>
@@ -1451,14 +1480,82 @@ function rxMismatch() { return REC.noDrug ? 0 : Math.max(0, REC.rx - REC.match);
 function errIncomplete(e) { return !(e.subtypes && e.subtypes.length && e.severity); }
 function recIssues() {
   const out = { block: [], warn: [] };
-  if (!REC.noDrug && REC.match > REC.rx) out.block.push('ใบสั่งที่ตรงครบมากกว่าใบสั่งทั้งหมด');
+  if (!REC.noDrug && REC.match > REC.rx) out.block.push('ใบสั่งที่ตรงมากกว่าใบสั่งทั้งหมด');
   const inc = REC.errs.filter(errIncomplete).length;
-  if (inc) out.block.push('Med error ' + inc + ' รายการยังเลือกลักษณะหรือความรุนแรงไม่ครบ');
+  if (inc) out.block.push('Med error ' + inc + ' รายการยังตอบไม่ครบ');
   const noDrugName = REC.risks.filter(r => r.type === MISS && !r.drug).length;
   if (noDrugName) out.block.push('ยาหาย ' + noDrugName + ' รายการยังไม่ได้เลือกชื่อยา');
   if (rxMismatch() > 0 && !REC.errs.length) out.warn.push('มีใบสั่งไม่ตรง ' + rxMismatch() + ' ใบ แต่ยังไม่ได้บันทึก Med error');
-  if (REC.matchUnknown && !REC.noDrug) out.warn.push('โหลดค่า "ตรงครบ" ของบันทึกเดิมไม่ได้ — ตรวจตัวเลขก่อนบันทึกซ้ำ');
+  if (REC.matchUnknown && !REC.noDrug) out.warn.push('โหลดจำนวน "ใบสั่งที่ตรง" ของบันทึกเดิมไม่ได้ — ตรวจตัวเลขก่อนบันทึกซ้ำ');
   return out;
+}
+
+/* ---------- Med error: ถามทีละข้อแบบ med_error.html (ขั้นตอน → ผิดอะไร → ถึงผู้ป่วยไหม) ----------
+   ค่าที่บันทึกยังเป็นชื่อเดิมใน SUBTYPES */
+const ME_STAGE = [['Prescribing', 'สั่งยา'], ['Transcribing', 'คัดลอก'], ['Pre-Dispensing', 'จัดยา'], ['Dispensing', 'จ่ายยา'], ['Administration', 'ให้ยา']];
+const ME_KINDS = [
+  ['person', 'ผิดคน', 'ยาคนหนึ่งไปให้อีกคน'], ['drug', 'ผิดตัวยา', 'ORS เด็ก ↔ ORS ผู้ใหญ่'], ['strength', 'ผิดความแรง', '10 mg ↔ 5 mg'],
+  ['form', 'ผิดรูปแบบ / route', 'tab ↔ inj · IM ↔ IV'], ['dose', 'ผิด dose', 'มาก / น้อยเกินไป'], ['how', 'ผิดวิธีใช้ / เวลา', 'ac ↔ pc · push ↔ drip'],
+  ['count', 'ไม่ครบ / ผิดจำนวน', 'สั่ง 3 ได้ 2 amp'], ['dup', 'ซ้ำ / ซ้ำซ้อน', 'ได้ยาเดิมสองครั้ง'], ['allergy', 'แพ้ / ตีกัน / ข้อห้าม', 'ให้ยาที่มีประวัติแพ้'],
+  ['renal', 'ไม่ปรับตามไต', 'ไม่ปรับตาม CrCl'], ['expired', 'หมดอายุ', 'ยาหมดอายุ / เสื่อมสภาพ'], ['label', 'ฉลากผิด', 'ฉลากไม่ตรงคำสั่ง'], ['other', 'อื่นๆ', 'ระบุในรายละเอียด'],
+];
+const ME_MAP = {
+  'Prescribing': { person: ['สั่งยาผิดคน'], drug: ['สั่งยาผิดชนิด'], strength: ['สั่งยาผิดความแรง'], form: ['สั่งยาผิดรูปแบบ'], dose: ['Dosage มาก/น้อยเกิน'], how: ['สั่งยาผิดความถี่'], count: ['ปริมาณไม่สัมพันธ์วันนัด', 'สั่งยาเดิมไม่ครบ/ผิด visit', 'ไม่ complete ค่าหัตถการ'], dup: ['สั่งยาซ้ำซ้อน', 'สั่งยาซ้ำ'], allergy: ['สั่งยาที่ผู้ป่วยแพ้', 'สั่งยา interaction', 'ไม่มีข้อบ่งชี้/มีข้อห้ามใช้'], renal: ['ไม่เหมาะสมกับ CrCl/eGFR'], other: ['สั่งยานอกรายการรถยา', 'เขียนคำสั่งไม่ครบ/ผิด', 'อื่นๆ'] },
+  'Transcribing': { person: ['คัดลอกยาผิดคน'], drug: ['คัดลอกยาผิดชนิด'], strength: ['คัดลอกผิดความแรง'], form: ['คัดลอกผิดรูปแบบ'], dose: ['คัดลอก dosage ไม่เหมาะสม'], how: ['คัดลอกผิดวิธีใช้'], count: ['คัดลอกไม่ครบรายการ', 'คัดลอกรายการที่ off แล้ว'], other: ['อื่นๆ'] },
+  'Pre-Dispensing': { person: ['จัดยาผิดคน'], drug: ['จัดยาผิดชนิด', 'จัดยาปะปนกัน'], strength: ['จัดยาผิดความแรง'], form: ['จัดยาผิดรูปแบบ'], how: ['จัดยาผิดวิธีใช้'], count: ['จัดยาผิดจำนวน', 'จัดยาไม่ครบรายการ'], expired: ['จัดยาหมดอายุ/เสื่อมสภาพ'], label: ['ติดฉลาก prepack ผิด'], other: ['อื่นๆ'] },
+  'Dispensing': { person: ['จ่ายยาผิดคน'], drug: ['จ่ายยาผิดชนิด'], strength: ['จ่ายยาผิดความแรง'], form: ['จ่ายยาผิดรูปแบบ'], dose: ['จ่ายยา dosage ผิด'], how: ['จ่ายยาผิดวิธีใช้'], count: ['จ่ายยาไม่ครบจำนวน', 'จ่ายยาไม่ครบรายการ'], dup: ['จ่ายยาซ้ำ', 'จ่ายยาซ้ำซ้อน'], allergy: ['จ่ายยาที่ผู้ป่วยแพ้'], renal: ['ไม่เหมาะสมตาม CrCl/eGFR'], expired: ['จ่ายยาหมดอายุ/เสื่อมสภาพ'], label: ['ฉลากยาผิด/คลาดเคลื่อน', 'ฉลากยาเป็นภาษาการแพทย์'], other: ['อื่นๆ'] },
+  'Administration': { person: ['ให้ยาผิดคน'], drug: ['ให้ยาผิดชนิด', 'ให้ยาที่ไม่ได้สั่ง'], form: ['ให้ยาผิด route/ตำแหน่ง'], dose: ['ให้ยา dosage ผิด', 'ขนาดยาไม่ถูกต้อง (ไม่ double check)'], how: ['ให้ยาผิดเวลา', 'ผิดเทคนิค (IV drip→IV push)', 'ให้ยาผิดอัตราเร็ว', 'เตรียม/ผสมยาผิด', 'ผิดเทคนิค (บดยา capsule)'], count: ['ให้ยาไม่ตรงเวลา/ลืมให้', 'ให้ยามากกว่า/น้อยกว่าครั้งที่สั่ง'], allergy: ['ให้ยาแก่ผู้ป่วยที่แพ้'], expired: ['ให้ยาหมดอายุ/เสื่อมสภาพ'], other: ['ไม่บันทึกเวลาให้ยา', 'อื่นๆ'] },
+};
+/* สถานะหน้าจอของการ์ดที่เปิดอยู่ (ไม่ถูกบันทึก) · kind/reach/harm อ่านกลับจากค่าที่บันทึกได้ */
+const MEU = { open: null, kind: '', reach: '', harm: '' };
+function meName(t) { return (ME_STAGE.find(x => x[0] === t) || [t, t])[1]; }
+function meOpen(id) {
+  const e = REC.errs.find(x => x.id === id); MEU.open = e ? id : null; if (!e) return renderRecord();
+  const m = ME_MAP[e.type] || {}; MEU.kind = Object.keys(m).find(k => e.subtypes.some(s => m[k].indexOf(s) >= 0)) || '';
+  MEU.reach = !e.severity ? '' : 'AB'.indexOf(e.severity) >= 0 ? 'no' : 'yes'; MEU.harm = MEU.reach !== 'yes' ? '' : 'CD'.indexOf(e.severity) >= 0 ? 'no' : 'yes';
+  renderRecord();
+}
+function meSet(fn) { const e = REC.errs.find(x => x.id === MEU.open); if (e) { fn(e); recChanged(); } }
+/* ตอบเสร็จแล้วเลื่อนไปข้อถัดไป */
+function meGo(id) { const el = $('me-' + id); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+/* ปิดการ์ด: เพิ่มอีก = เลื่อนไปที่ตัวเลือกขั้นตอน · เสร็จ = เลื่อนไปที่สรุปรายการ */
+function meDone(more) { meOpen(null); if (more) meGo('add'); else secJump(4); }
+function meStage(t) { meSet(e => { if (e.type !== t) { e.type = t; e.subtypes = []; MEU.kind = ''; } }); meGo('kind'); }
+function meKind(k) { meSet(e => { const c = ME_MAP[e.type][k]; MEU.kind = k; e.subtypes = c.length === 1 ? [c[0]] : []; }); meGo(ME_MAP[REC.errs.find(x => x.id === MEU.open).type][k].length === 1 ? 'reach' : 'code'); }
+function meSub(i) { meSet(e => { e.subtypes = [ME_MAP[e.type][MEU.kind][i]]; }); meGo('reach'); }
+function meReach(v) { meSet(e => { if (MEU.reach !== v) { MEU.reach = v; MEU.harm = ''; e.severity = ''; } }); meGo(v === 'yes' ? 'harm' : 'sev'); }
+function meHarm(v) { meSet(e => { if (MEU.harm !== v) { MEU.harm = v; e.severity = ''; } }); meGo('sev'); }
+function meSev(k) { meSet(e => { e.severity = k; }); meGo('drug'); }
+function meStages(cur, fn) {
+  return '<div class="meg5">' + ME_STAGE.map(([t, th]) => '<button class="mo' + (cur === t ? ' on' : '') + '" type="button" aria-label="' + th + ' ' + t + '" aria-pressed="' + (cur === t) + '" onclick="' + fn + '(\'' + t + '\')"><b>' + th + '</b></button>').join('') + '</div>';
+}
+function meCard(e) {
+  const inc = errIncomplete(e);
+  if (MEU.open !== e.id) {
+    const dr = e.rx_drug && e.drug && errSwap(e) ? e.rx_drug + ' → ' + e.drug : e.drug || e.rx_drug;
+    return '<button class="mes" type="button"' + (inc && REC.tried ? ' style="border-color:var(--red-b)"' : '') + ' onclick="meOpen(\'' + e.id + '\')"><span class="grow"><span class="nm">' + esc(meName(e.type) + ' · ' + (e.subtypes.join(', ') || 'ยังไม่ได้เลือกว่าผิดอะไร')) + '</span>' + (e.had ? '<span class="had">HAD</span>' : '') +
+      '<span class="lbl" style="display:block">' + esc([e.severity ? 'ระดับ ' + e.severity : 'ยังไม่ได้เลือกความรุนแรง', dr, e.note].filter(Boolean).join(' · ')) + '</span></span><span class="lbl">แก้ไข</span></button>';
+  }
+  const m = ME_MAP[e.type] || {}, codes = m[MEU.kind] || [], two = (cur, a) => '<div class="grid2">' + a.map(([v, t, fn]) => '<button class="mo row' + (cur === v ? ' on' : '') + '" type="button" aria-pressed="' + (cur === v) + '" onclick="' + fn + '(\'' + v + '\')"><b>' + t + '</b></button>').join('') + '</div>';
+  let h = '<div class="ent mec"><div class="row"><span class="grow meq"><i>1</i>เกิดขั้นตอนไหน <span class="lbl">' + e.type + '</span></span><button class="x" type="button" aria-label="ลบรายการ" onclick="recDelErr(\'' + e.id + '\')">' + svg('x', 16) + '</button></div>' + meStages(e.type, 'meStage') +
+    '<div class="meq" id="me-kind"><i>2</i>ผิดอะไร</div><div class="grid2">' + ME_KINDS.filter(k => m[k[0]]).map(([k, t, ex]) => '<button class="mo row' + (MEU.kind === k ? ' on' : '') + '" type="button" aria-pressed="' + (MEU.kind === k) + '" onclick="meKind(\'' + k + '\')"><b>' + t + '</b><small>' + esc(ex) + '</small></button>').join('') + '</div>';
+  if (codes.length > 1) h += '<div class="lbl" id="me-code">มีข้อใกล้กัน เลือกอีกครั้ง</div><div class="mel">' + codes.map((c, i) => { const on = e.subtypes.indexOf(c) >= 0; return '<button class="mo line' + (on ? ' on' : '') + '" type="button" aria-pressed="' + on + '" onclick="meSub(' + i + ')">' + esc(c) + '</button>'; }).join('') + '</div>';
+  if (e.subtypes.length) {
+    h += '<div class="meq" id="me-reach"><i>3</i>ไปถึงตัวผู้ป่วยหรือยัง</div>' + two(MEU.reach, [['no', 'ยังไม่ถึง', 'meReach'], ['yes', 'ถึงผู้ป่วยแล้ว', 'meReach']]);
+    if (MEU.reach === 'yes') h += '<div class="meq sub" id="me-harm">ผู้ป่วยได้รับอันตรายไหม</div>' + two(MEU.harm, [['no', 'ไม่อันตราย', 'meHarm'], ['yes', 'เกิดอันตราย', 'meHarm']]);
+    const lv = MEU.reach === 'no' ? 'AB' : MEU.harm === 'no' ? 'CD' : MEU.harm === 'yes' ? 'EFGHI' : '';
+    if (lv) h += '<div class="meq sub" id="me-sev">ระดับไหน</div><div class="mel">' + lv.split('').map(k => '<button class="mo line' + (e.severity === k ? ' on' : '') + '" type="button" aria-pressed="' + (e.severity === k) + '" onclick="meSev(\'' + k + '\')"><b>' + k + '</b><span>' + esc(SEV[k][1]) + '</span></button>').join('') + '</div>';
+  }
+  if (!inc) {
+    const pick = (key, id, nm, cb, lab, cls) => '<div class="mdp"' + (cls ? ' id="me-' + cls + '"' : '') + '><span class="mdl">' + lab + '</span>' + drugPick(key, id, nm && !id ? nm : '', cb, 'พิมพ์ค้นหาชื่อยา') + '</div>';
+    h += '<div class="meq" id="me-drug"><i>4</i>ยาตัวไหน <span class="lbl">ไม่บังคับ</span></div>' +
+      (errSwap(e) ? '<div class="mdw">' + pick(e.id + 'r', e.rx_drug_id, e.rx_drug, 'recErrRx', 'ยาในใบสั่ง', '') + '<div class="mda" aria-hidden="true">↓ แต่</div>' + pick(e.id, e.drug_id, e.drug, 'recErrDrug', 'ยาที่หายจากรถ', 'gone') + '</div>' : pick(e.id, e.drug_id, e.drug, 'recErrDrug', 'ชื่อยา', '')) +
+      '<div class="meq" id="me-note"><i>5</i>รายละเอียดเพิ่ม <span class="lbl">ไม่บังคับ</span></div>' +
+      '<input class="inp" placeholder="เช่น ตรวจพบตอนรับรถ" aria-label="รายละเอียด" value="' + esc(e.note) + '" oninput="recErrNote(\'' + e.id + '\',this.value)">' +
+      '<label class="check mhad"><input type="checkbox"' + (e.had ? ' checked' : '') + ' onchange="recErrHad(\'' + e.id + '\')"><span>เกี่ยวข้องกับยา HAD <span class="lbl">ติ๊กถ้าใช่</span></span></label>' +
+      '<div class="grid2"><button class="btn sec2" type="button" onclick="meDone(true)">+ เพิ่มอีกรายการ</button><button class="btn" type="button" onclick="meDone()">เสร็จ</button></div>';
+  } else if (REC.tried) h += '<div class="note err">ตอบให้ครบทุกข้อก่อนบันทึก</div>';
+  return h + '</div>';
 }
 
 /* ---------- render ---------- */
@@ -1467,22 +1564,22 @@ function renderRecord() {
   let h = '<nav class="jump" aria-label="ไปยังหัวข้อ">' + [
     [1, 'ใบสั่ง', REC.noDrug ? '–' : REC.rx, false], [2, 'ยาหาย', mt, mt > 0], [3, 'เสี่ยง', others0(), false], [4, 'ME', REC.errs.length, REC.errs.length > 0],
   ].map(([n, l, v, red]) => '<button class="jb' + (red ? ' red' : '') + '" type="button" onclick="secJump(' + n + ')">' + '①②③④'[n - 1] + ' ' + l + '<b>' + v + '</b></button>').join('') + '</nav>';
-  h += '<section class="card sec" id="sec-1">' + secHead(1, 'ใบสั่งยาในเวรนี้', 'นับเป็นใบ · ใบที่ไม่ตรงแม้ 1 รายการ ไม่นับว่าตรงครบ', REC.noDrug ? secCnt(0, '', 'ไม่มีใบสั่ง') : secCnt(REC.rx, 'ใบ', 'ยังไม่ระบุ')) +
+  h += '<section class="card sec" id="sec-1">' + secHead(1, 'ใบสั่งยาในเวรนี้', 'นับเป็นใบ · เช่น ใบมียา 5 ตัว ไม่ตรง 1 ตัว นับเป็นใบที่ไม่ตรง', REC.noDrug ? secCnt(0, '', 'ไม่มีใบสั่ง') : secCnt(REC.rx, 'ใบ', 'ยังไม่ระบุ')) +
     '<label class="check"><input type="checkbox"' + (REC.noDrug ? ' checked' : '') + ' onchange="REC.noDrug=this.checked;recChanged()"><span>เวรนี้ไม่มีใบสั่งยา <span class="lbl">(ตรวจรถแล้ว)</span></span></label>';
   if (!REC.noDrug) {
     h += '<div class="row"><span class="grow" style="font-size:14px">ใบสั่งยาทั้งหมด</span>' + qtyCtl(REC.rx, "recAdj('rx',-1)", "recAdj('rx',1)", { min: 0 }) + '</div>' +
-      '<div class="row"><span class="grow" style="font-size:14px">ใบสั่งที่ยาหายจากรถ<b>ตรงครบ</b></span>' + qtyCtl(REC.match, "recAdj('match',-1)", "recAdj('match',1)", { min: 0, max: REC.rx }) + '</div>' +
+      '<div class="row"><span class="grow" style="font-size:14px">ใบสั่งที่<b>ตรง</b><span class="lbl" style="display:block">ยาในใบตรงกับยาที่หายจากรถทุกตัว</span></span>' + qtyCtl(REC.match, "recAdj('match',-1)", "recAdj('match',1)", { min: 0, max: REC.rx }) + '</div>' +
       '';
   }
   h += '<div style="border-top:1px solid rgba(13,21,53,.08);padding-top:10px;display:flex;flex-direction:column;gap:8px"><div class="lbl" style="font-weight:700">ระบบคำนวณให้ — แก้ไม่ได้</div>' +
-    (REC.noDrug ? '' : '<div class="calc"><span class="grow"><span style="font-size:14px;font-weight:600;display:block">ใบสั่งที่ไม่ตรง</span><span class="lbl">= ทั้งหมด − ตรงครบ → บันทึกใน ④</span></span><span style="font-size:18px;font-weight:700;color:' + (mm ? 'var(--red)' : 'var(--ink)') + '">' + mm + ' <span style="font-size:12px;font-weight:500">ใบ</span></span></div>') +
+    (REC.noDrug ? '' : '<div class="calc"><span class="grow"><span style="font-size:14px;font-weight:600;display:block">ใบสั่งที่ไม่ตรง</span><span class="lbl">= ทั้งหมด − ใบที่ตรง → บันทึกใน ④</span></span><span style="font-size:18px;font-weight:700;color:' + (mm ? 'var(--red)' : 'var(--ink)') + '">' + mm + ' <span style="font-size:12px;font-weight:500">ใบ</span></span></div>') +
     '<div class="calc"><span class="grow"><span style="font-size:14px;font-weight:600;display:block">ยาหายโดยไม่มีใบสั่ง</span><span class="lbl">= ผลรวมจำนวนในรายการ ②</span></span><span style="font-size:18px;font-weight:700;color:' + (mt ? 'var(--red)' : 'var(--ink)') + '">' + mt + ' <span style="font-size:12px;font-weight:500">รายการ</span></span></div>' +
     (mm && REC.errs.length ? '<div class="note ok">' + svg('tick', 16, 'currentColor', 2.4) + 'ใบสั่งไม่ตรง ' + mm + ' ใบ · บันทึก Med error แล้ว ' + REC.errs.length + ' รายการ</div>' : '') +
     '</div></section>';
 
   /* ② ยาหาย */
   const miss = REC.risks.filter(r => r.type === MISS);
-  h += '<section class="card sec" id="sec-2">' + secHead(2, 'ยาหายโดยไม่มีใบสั่ง', 'ยาหายจากรถแต่ไม่พบใบสั่งเลย · เจอใบสั่งภายหลังให้ลบรายการ', secCnt(mt, 'รายการ', 'ไม่มี', true)) +
+  h += '<section class="card sec" id="sec-2">' + secHead(2, 'ยาหายโดยไม่มีใบสั่ง', 'ยาหายจากรถ แต่หาใบสั่งไม่เจอ', secCnt(mt, 'รายการ', 'ไม่มี', true)) +
     miss.map(r => {
       const d = drugById(r.drug_id);
       return '<div class="ent"' + (!r.drug ? ' style="border-color:var(--red-b)"' : '') + '><div class="row" style="align-items:flex-start"><div class="grow" style="min-width:0">' +
@@ -1491,6 +1588,7 @@ function renderRecord() {
         '<div class="row"><span class="lbl grow">จำนวน</span>' + qtyCtl(r.qty, "recQty('" + r.id + "',-1)", "recQty('" + r.id + "',1)", { min: 1, unit: d ? d.unit : '' }) + '</div>' +
         '<input class="inp" placeholder="รายละเอียด (ไม่บังคับ)" aria-label="รายละเอียด" value="' + esc(r.note) + '" oninput="recField(\'' + r.id + '\',\'note\',this.value)"></div>';
     }).join('') +
+    (miss.length ? '<div class="lbl">ถ้าเจอใบสั่งทีหลัง กด ✕ ลบรายการนั้น แล้วไปนับใบสั่งในข้อ ①</div>' : '') +
     '<button class="chip add" type="button" style="align-self:flex-start" onclick="recAddMiss()">+ เพิ่มยาที่หาย</button></section>';
 
   /* ③ ความเสี่ยงอื่น */
@@ -1501,27 +1599,13 @@ function renderRecord() {
       '<button class="x" type="button" aria-label="ลบรายการ" onclick="recDel(\'' + r.id + '\')">' + svg('x', 16) + '</button></div>' +
       drugPick(r.id, r.drug_id, r.drug && !r.drug_id ? r.drug : '', 'recPickDrug', 'ชื่อยา (ไม่บังคับ) — พิมพ์ค้นหา') +
       '<input class="inp" placeholder="รายละเอียด (ไม่บังคับ)" aria-label="รายละเอียด" value="' + esc(r.note) + '" oninput="recField(\'' + r.id + '\',\'note\',this.value)">' +
-      '<button class="tog' + (r.had ? ' on' : '') + '" type="button" aria-pressed="' + !!r.had + '" onclick="recHad(\'' + r.id + '\')">เกี่ยวข้องกับยา HAD</button></div>').join('') +
+      '<label class="check mhad"><input type="checkbox"' + (r.had ? ' checked' : '') + ' onchange="recHad(\'' + r.id + '\')"><span>เกี่ยวข้องกับยา HAD <span class="lbl">ติ๊กถ้าใช่</span></span></label></div>').join('') +
     '<div class="chips">' + RISK_TYPES.map(t => '<button class="chip add" type="button" onclick="recAddRisk(\'' + t + '\')">+ ' + esc(RISK_LABEL[t] || t) + '</button>').join('') + '</div></section>';
 
   /* ④ Med error */
-  h += '<section class="card sec" id="sec-4">' + secHead(4, 'Med error', 'ยาหายไม่ตรงกับใบสั่ง (1 ใบมีได้หลายรายการ)', secCnt(REC.errs.length, 'รายการ', 'ไม่มี', true)) +
-    REC.errs.map(e => {
-      const inc = errIncomplete(e) && REC.tried;
-      return '<div class="ent"' + (inc ? ' style="border-color:var(--red-b)"' : '') + '><div class="row"><span class="pill p-blu">' + esc(e.type) + '</span><span class="grow"></span>' +
-        '<button class="x" type="button" aria-label="ลบรายการ" onclick="recDelErr(\'' + e.id + '\')">' + svg('x', 16) + '</button></div>' +
-        '<div><div class="lbl" style="margin-bottom:6px">ลักษณะ (เลือกได้หลายข้อ)</div><div class="chips">' +
-        (SUBTYPES[e.type] || []).map((s, i) => '<button class="chip' + (e.subtypes.indexOf(s) >= 0 ? ' on' : '') + '" type="button" aria-pressed="' + (e.subtypes.indexOf(s) >= 0) + '" onclick="recSub(\'' + e.id + '\',' + i + ')">' + esc(s) + '</button>').join('') + '</div></div>' +
-        '<div><div class="lbl" style="margin-bottom:6px">ความรุนแรง' + (e.severity ? ' · <b style="color:var(--ink)">' + e.severity + ' — ' + esc(SEV[e.severity][1]) + '</b>' : '') + '</div><div class="sev" role="group" aria-label="ระดับความรุนแรง">' +
-        Object.keys(SEV).map(k => '<button class="sv' + (e.severity === k ? ' on' + ('EFGHI'.indexOf(k) >= 0 ? ' hi' : '') : '') + '" type="button" aria-pressed="' + (e.severity === k) + '" title="' + esc(SEV[k][1]) + '" onclick="recSev(\'' + e.id + '\',\'' + k + '\')">' + k + '</button>').join('') + '</div></div>' +
-        (errSwap(e) ? '<div class="mepair"><div><div class="lbl" style="margin-bottom:4px">ยาตามใบสั่ง <span style="font-weight:400">(ไม่บังคับ)</span></div>' + drugPick(e.id + 'r', e.rx_drug_id, e.rx_drug && !e.rx_drug_id ? e.rx_drug : '', 'recErrRx', 'พิมพ์ค้นหา เช่น hista') + '</div>' +
-        '<div><div class="lbl" style="margin-bottom:4px">ยาที่หายจากรถจริง <span style="font-weight:400">(ไม่บังคับ)</span></div>' + drugPick(e.id, e.drug_id, e.drug && !e.drug_id ? e.drug : '', 'recErrDrug', 'พิมพ์ค้นหา เช่น poly') + '</div>' +
-        '</div>' : '<div><div class="lbl" style="margin-bottom:4px">ชื่อยา <span style="font-weight:400">(ไม่บังคับ)</span></div>' + drugPick(e.id, e.drug_id, e.drug && !e.drug_id ? e.drug : '', 'recErrDrug', 'พิมพ์ค้นหาชื่อยา') + '</div>') +
-        '<input class="inp" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" aria-label="รายละเอียด" value="' + esc(e.note) + '" oninput="recErrNote(\'' + e.id + '\',this.value)">' +
-        '<button class="tog' + (e.had ? ' on' : '') + '" type="button" aria-pressed="' + !!e.had + '" onclick="recErrHad(\'' + e.id + '\')">เกี่ยวข้องกับยา HAD</button>' +
-        (inc ? '<div class="note err">เลือกลักษณะและระดับความรุนแรงก่อนบันทึก</div>' : '') + '</div>';
-    }).join('') +
-    '<div class="chips">' + ERR_TYPES.map(t => '<button class="chip add" type="button" onclick="recAddErr(\'' + t + '\')">+ ' + t + '</button>').join('') + '</div></section>';
+  h += '<section class="card sec" id="sec-4">' + secHead(4, 'Med error', 'เช่น คีย์ยา A แต่ยา B หาย ให้เลือก จ่ายยา แล้วเลือก ผิดตัวยา', secCnt(REC.errs.length, 'รายการ', 'ไม่มี', true)) +
+    REC.errs.map(meCard).join('') +
+    (REC.errs.some(e => e.id === MEU.open) ? '' : '<div class="meq" id="me-add">' + (REC.errs.length ? 'รายการที่ ' + (REC.errs.length + 1) + ' · ' : '') + 'เกิดขั้นตอนไหน' + (REC.errs.length ? ' <span class="lbl">ถ้าไม่มีแล้ว ข้ามได้</span>' : '') + '</div>' + meStages('', 'recAddErr')) + '</section>';
 
   if (issues.block.length || issues.warn.length) {
     h += '<div class="card" style="gap:6px">' + issues.block.map(m => '<div class="note err">' + esc(m) + '</div>').join('') + issues.warn.map(m => '<div class="note warn">' + esc(m) + '</div>').join('') + '</div>';
@@ -1565,8 +1649,8 @@ function recErrSet(id, field, v) {
   if (d && d.had) e.had = true;
   recChanged();
 }
-function recErrDrug(key, v) { recErrSet(key, 'drug', v); }
-function recErrRx(key, v) { recErrSet(key.slice(0, -1), 'rx_drug', v); }
+function recErrDrug(key, v) { recErrSet(key, 'drug', v); if (v) meGo('note'); }
+function recErrRx(key, v) { recErrSet(key.slice(0, -1), 'rx_drug', v); if (v) meGo('gone'); }
 /* ลักษณะที่ "ยาที่สั่ง ≠ ยาที่หยิบ" → แยก 2 ช่อง (ยาตามใบสั่ง / ยาที่หายจากรถจริง) · อื่นๆ ช่องเดียว (ชื่อยา) */
 const SWAP_RE = /ผิดชนิด|ผิดความแรง|ผิดรูปแบบ/;
 function errSwap(e) { return (e.subtypes || []).some(x => SWAP_RE.test(x)); }
@@ -1590,17 +1674,15 @@ function recQty(id, dlt) { const r = REC.risks.find(x => x.id === id); if (!r) r
 function recField(id, f, v) { const r = REC.risks.find(x => x.id === id); if (r) { r[f] = v; saveDraft(); } }
 function recHad(id) { const r = REC.risks.find(x => x.id === id); if (r) { r.had = !r.had; recChanged(); } }
 function recDel(id) { REC.risks = REC.risks.filter(x => x.id !== id); recChanged(); }
-function recAddErr(t) { REC.errs.push({ id: uid(), type: t, subtypes: [], severity: '', note: '', had: false, drug: '', drug_id: '', rx_drug: '', rx_drug_id: '' }); recChanged(); }
+function recAddErr(t) { const id = uid(); MEU.open = id; MEU.kind = MEU.reach = MEU.harm = ''; setTimeout(meGo, 0, 'kind'); REC.errs.push({ id: id, type: t, subtypes: [], severity: '', note: '', had: false, drug: '', drug_id: '', rx_drug: '', rx_drug_id: '' }); recChanged(); }
 function recDelErr(id) { REC.errs = REC.errs.filter(x => x.id !== id); recChanged(); }
-function recSub(id, i) { const e = REC.errs.find(x => x.id === id); if (!e) return; const s = (SUBTYPES[e.type] || [])[i]; const k = e.subtypes.indexOf(s); if (k >= 0) e.subtypes.splice(k, 1); else e.subtypes.push(s); recChanged(); }
-function recSev(id, k) { const e = REC.errs.find(x => x.id === id); if (e) { e.severity = e.severity === k ? '' : k; recChanged(); } }
 function recErrNote(id, v) { const e = REC.errs.find(x => x.id === id); if (e) { e.note = v; saveDraft(); } }
 function recErrHad(id) { const e = REC.errs.find(x => x.id === id); if (e) { e.had = !e.had; recChanged(); } }
 
 async function submitRecord(btn) {
   REC.tried = true;
   const issues = recIssues();
-  if (issues.block.length) { renderRecord(); toast(issues.block[0], 'err'); return; }
+  if (issues.block.length) { const bad = REC.errs.find(errIncomplete); if (bad) { meOpen(bad.id); secJump(4); } else renderRecord(); toast(issues.block[0], 'err'); return; }
   if (!APP.shift.id) APP.shift.id = 'SH-' + Date.now();
   const risks = REC.risks.map(r => ({ type: r.type, drug: r.drug || '', note: r.note || '', had: !!r.had, qty: Math.max(1, num(r.qty) || 1) }));
   const data = {
@@ -1729,7 +1811,7 @@ function stkClosed(d) {
 }
 function stkOpen(d) {
   const p = stkPill(d);
-  return '<div class="gr" style="flex-direction:column;align-items:stretch;background:var(--soft)">' +
+  return '<div class="gr op" style="flex-direction:column;align-items:stretch;background:var(--soft)">' +
     '<button type="button" style="display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:0;color:inherit" onclick="STK.open=null;renderStockList()" aria-expanded="true">' +
     '<span class="grow"><span class="nm">' + esc(d.name) + '</span>' + hadTag(d) + stkLoc(d) + (p ? '<span style="display:block;margin-top:4px">' + p + '</span>' : '') + '</span>' + stkQty(d) + '</button>' +
     '<div class="dl" style="margin-top:10px"><div><div class="lbl">EXP ใกล้สุด</div><div class="dv">' + esc(d.exp ? expFull(d.exp) : '—') + '</div></div>' +
