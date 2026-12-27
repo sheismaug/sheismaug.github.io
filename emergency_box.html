@@ -4156,6 +4156,7 @@ const STK_CFG = {
   'CPM 10 mg / mL':                    { name:'CPM',                str:'10 mg / mL',     unit:'mg',       type:'bolus', route:['IV','IM'], r3:'time' },
   'Dexamethasone 4 mg / mL':           { name:'Dexamethasone',      str:'4 mg / mL',      unit:'mg',       type:'bolus', route:['IV','IM'], r3:'time' },
   'Diazepam 10 mg / 2 mL':             { name:'Diazepam',           str:'10 mg / 2 mL',   unit:'mg',       type:'bolus', route:['IV'], r3:'time' },
+  'Dopamine 250 mg / 10 mL':           { name:'Dopamine',           str:'250 mg / 10 mL', unit:'mg',       type:'inf' },
   'Glucose 50% 50 mL':                 { name:'Glucose 50%',        str:'50 mL',          unit:'mL',       type:'bolus', route:['IV'], r3:'time' },
   'Hydrocortisone 100 mg inj':         { name:'Hydrocortisone',     str:'100 mg inj',     unit:'mg',       type:'both', push:'IV stat', every:false },
   'MgSO4 50% 2 mL':                    { name:'MgSO4 50%',          str:'2 mL',           unit:'g',        type:'inf' },
@@ -4183,6 +4184,10 @@ const STK_CSS = `
 `;
 (function(){ const st=document.createElement('style'); st.textContent=STK_CSS; document.head.appendChild(st); })();
 
+// เทียบชื่อยาแบบไม่สนช่องว่าง/ตัวพิมพ์เล็กใหญ่ เช่น '250 mg/10 mL' = '250 mg / 10 mL'
+const stkKey = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+const STK_BY_KEY = Object.fromEntries(Object.entries(STK_CFG).map(([k, v]) => [stkKey(k), v]));
+
 let stkCat = 'hospital';
 // ชดเชยกรณีเครื่องพิมพ์ย่อ/ขยาย — เก็บต่อเครื่องใน localStorage
 let stkScale = 100;
@@ -4197,7 +4202,7 @@ let stkItems = [];   // [{d, on, qty}]
 
 function stkCfgFor(row) {
   const raw = String(row.drug_name || '').trim();
-  const c = STK_CFG[raw];
+  const c = STK_BY_KEY[stkKey(raw)];
   const had = String(row.is_had).toLowerCase() === 'true';
   if (c) return { ...c, had };
   const m = raw.match(/^(.*?)\s+(?=\d)(.*)$/);
