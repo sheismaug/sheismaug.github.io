@@ -755,6 +755,26 @@ function reportRows(){
 }
 const statusOf = d => d.alerts.length ? d.alerts.map(a => a.t).join(', ') : 'ปกติ';
 const coverShort = d => d.cover === null ? '—' : d.cover.toFixed(1) + ' ด.';
+/* เวลาที่เหลือก่อนหมดอายุ: ไม่เกิน 90 วันบอกเป็นวัน นอกนั้นบอกเป็นปี/เดือนตามปฏิทิน (ปัดเศษวันทิ้ง) */
+function timeLeftTH(iso){
+  const n = daysUntil(iso);
+  if (n < 0) return `หมดอายุแล้ว ${fmt(-n)} วัน`;
+  if (n === 0) return 'หมดอายุวันนี้';
+  if (n <= EXPIRY_WARN_DAYS) return `อีก ${n} วัน`;
+  const [y,m,d] = iso.split('-').map(Number), t = new Date();
+  const mo = (y - t.getFullYear())*12 + (m-1 - t.getMonth()) - (d < t.getDate() ? 1 : 0), yy = Math.floor(mo/12), mm = mo % 12;
+  return 'อีก ' + [yy ? yy+' ปี' : '', mm ? mm+' เดือน' : ''].filter(Boolean).join(' ');
+}
+function dateTHShort(iso){ const [y,m,d] = iso.split('-').map(Number); return `${d} ${TH_M[m-1]} ${y+543}`; }
+/* 2 ช่องในรายงาน: วันหมดอายุที่ใกล้ที่สุด + Lot ไหน เหลือเท่าไร */
+function firstLotCells(d){
+  const l = d.lots[0];
+  if (!l) return '<td>—</td><td>—</td>';
+  const n = l.exp ? daysUntil(l.exp) : null, tone = n === null ? '' : n < 0 ? ' bad' : n <= EXPIRY_WARN_DAYS ? ' soon' : '';
+  return `<td class="ex${tone}"><b>${l.exp ? dateTHShort(l.exp) : 'ไม่ระบุวันหมด'}</b>${l.exp ? `<small>${timeLeftTH(l.exp)}</small>` : ''}</td>`
+    + `<td class="ex"><b>${esc(l.lot || 'ไม่ระบุ Lot')}</b><small>${d.lots.length > 1 ? `${fmt(l.qty)} จาก ${fmt(d.total)} ${esc(d.unit)}` : `ทั้งหมด ${fmt(l.qty)} ${esc(d.unit)}`}</small></td>`;
+}
+const REPORT_BY = 'ภญ.กรรณิกา สันติพาณิชย์วงศ์';
 function printReport(){
   const o = S.report, now = new Date(), rows = reportRows();
   const dateTH = `${now.getDate()} ${TH_M[now.getMonth()]} ${now.getFullYear()+543}`, time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -769,14 +789,15 @@ function printReport(){
 .vd{border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:14px}.vd.ok{background:#DDF5E7;color:#1B6B40}.vd.warn{background:#FFE4D4;color:#A13A06}
 table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9pt;padding:8px;border-bottom:2px solid #2B2340}td{padding:10px 8px;border-bottom:1px solid #ECE8F7;font-size:11pt}.n{text-align:right;font-variant-numeric:tabular-nums}.q{font-weight:700;font-size:13pt}
 tr.alert td{background:#FFF6EF}.st{font-weight:700}tr.alert .st{color:#A13A06}.no{color:#6B6585;width:28px}
+.ex{white-space:nowrap}.ex b{display:block;font-weight:600}.ex small{display:block;font-size:9pt;color:#6B6585;margin-top:1px}.ex.soon b,.ex.soon small{color:#A13A06}.ex.bad b,.ex.bad small{color:#B3261E}
 .note{font-size:8.5pt;color:#6B6585;margin-top:8px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px;text-align:center;font-size:10pt;line-height:2}
 @media print{body{background:#fff;padding:0}.bar{display:none}.a4{box-shadow:none;width:auto;min-height:auto;padding:0}tr{break-inside:avoid}@page{size:A4;margin:14mm}}</style></head><body>
 <div class="bar"><button onclick="(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>print())">พิมพ์ / บันทึก PDF</button></div>
 <div class="a4"><div class="hd"><div><h1>ยอดคงคลังยาวัณโรค</h1><div class="s">คลินิกวัณโรค · กลุ่มงานเภสัชกรรม · รพ.ห้วยผึ้ง</div></div><div class="r">ข้อมูล ณ วันที่<b>${dateTH}</b>เวลา ${time} น.</div></div>
-${verdict}<table><thead><tr><th>#</th><th>รายการยา</th><th class="n">คงเหลือ</th><th class="n">Min</th>${o.cover?'<th class="n">พอใช้</th>':''}${o.lot?'<th>Lot ที่หมดก่อน</th>':''}<th>สถานะ</th></tr></thead><tbody>
-${rows.map((d,i) => `<tr class="${d.alerts.length?'alert':''}"><td class="no">${i+1}</td><td><b>${esc(d.name)} ${esc(d.strength)} mg</b></td><td class="n q">${fmt(d.total)}</td><td class="n">${fmt(d.min)}</td>${o.cover?`<td class="n">${coverShort(d)}</td>`:''}${o.lot?`<td>${d.lots[0]?esc(d.lots[0].lot)+' · '+isoToTH(d.lots[0].exp):'—'}</td>`:''}<td class="st">${esc(statusOf(d))}</td></tr>`).join('')}
+${verdict}<table><thead><tr><th>#</th><th>รายการยา</th><th class="n">คงเหลือ</th><th class="n">Min</th>${o.cover?'<th class="n">พอใช้</th>':''}${o.lot?'<th>หมดอายุก่อน</th><th>Lot ที่หมดก่อน</th>':''}<th>สถานะ</th></tr></thead><tbody>
+${rows.map((d,i) => `<tr class="${d.alerts.length?'alert':''}"><td class="no">${i+1}</td><td><b>${esc(d.name)} ${esc(d.strength)} mg</b></td><td class="n q">${fmt(d.total)}</td><td class="n">${fmt(d.min)}</td>${o.cover?`<td class="n">${coverShort(d)}</td>`:''}${o.lot?firstLotCells(d):''}<td class="st">${esc(statusOf(d))}</td></tr>`).join('')}
 </tbody></table><div class="note">ยอดจากบัญชีรับ–จ่ายในระบบ ณ เวลาที่พิมพ์${o.cover?' · พอใช้ = คงเหลือ ÷ ยอดจ่ายเฉลี่ย 3 เดือน':''}</div>
-${o.sign?'<div class="sg"><div>ลงชื่อ ........................................<br>(........................................)<br>เภสัชกรผู้จัดทำ</div><div>ลงชื่อ ........................................<br>(........................................)<br>หัวหน้ากลุ่มงานเภสัชกรรมฯ</div></div>':''}
+${o.sign?'<div class="sg"><div>ลงชื่อ ........................................<br>('+REPORT_BY+')<br>เภสัชกรผู้จัดทำ</div><div>ลงชื่อ ........................................<br>(........................................)<br>หัวหน้ากลุ่มงานเภสัชกรรมฯ</div></div>':''}
 </div></body></html>`;
   const w = window.open('', 'tbStockReport');
   if (!w) { toast('เบราว์เซอร์บล็อก popup — อนุญาต popup ก่อน', 5000); return; }
