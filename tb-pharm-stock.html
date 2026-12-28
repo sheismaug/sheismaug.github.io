@@ -755,6 +755,7 @@ function reportRows(){
 }
 const statusOf = d => d.alerts.length ? d.alerts.map(a => a.t).join(', ') : 'ปกติ';
 const coverShort = d => d.cover === null ? '—' : d.cover.toFixed(1) + ' ด.';
+const statusPills = d => d.alerts.length ? d.alerts.map(a => `<span class="pl ${a.k==='cover'||a.k==='soon'?'warn':'bad'}">${esc(a.t)}</span>`).join('<br>') : '<span class="pl">ปกติ</span>';
 function dateTHShort(iso){ const [y,m,d] = iso.split('-').map(Number); return `${d} ${TH_M[m-1]} ${y+543}`; }
 /* 2 ช่องในรายงาน: เลข Lot ที่หมดก่อน + วันหมดอายุ */
 function firstLotCells(d){
@@ -775,17 +776,17 @@ function printReport(){
 <style>*{box-sizing:border-box;margin:0;padding:0;font-family:'Google Sans','Noto Sans Thai',sans-serif}body{background:#EEEAF7;color:#2B2340;padding:24px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .bar{max-width:794px;margin:0 auto 14px;display:flex;justify-content:flex-end}.bar button{height:44px;padding:0 22px;border:0;border-radius:99px;background:#2B2340;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .a4{width:210mm;min-height:297mm;background:#fff;margin:0 auto;padding:16mm;box-shadow:0 10px 30px rgba(43,35,64,.12);font-size:11pt}
-.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #2B2340;padding-bottom:10px;margin-bottom:14px}.hd h1{font-size:19pt}.hd .s{font-size:9.5pt;color:#6B6585;margin-top:2px}.hd .r{text-align:right;font-size:9pt;color:#6B6585}.hd .r b{display:block;font-size:14pt;color:#2B2340}
-.vd{border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:14px}.vd.ok{background:#DDF5E7;color:#1B6B40}.vd.warn{background:#FFE4D4;color:#A13A06}
-table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9pt;padding:8px;border-bottom:2px solid #2B2340}td{padding:10px 8px;border-bottom:1px solid #ECE8F7;font-size:11pt}.n{text-align:right;font-variant-numeric:tabular-nums}.q{font-weight:700;font-size:13pt}
-tr.alert td{background:#FFF6EF}.st{font-weight:700}tr.alert .st{color:#A13A06}.no{color:#6B6585;width:28px}
-.ex{white-space:nowrap}.ex b{font-weight:600}.ex.soon b{color:#A13A06}.ex.bad b{color:#B3261E}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #5B4BB5;padding-bottom:10px;margin-bottom:14px}.hd h1{font-size:19pt;color:#3B2F8F}.hd .s{font-size:9.5pt;color:#6B6585;margin-top:2px}.hd .r{text-align:right;font-size:9pt;color:#6B6585}.hd .r b{display:block;font-size:14pt;color:#3B2F8F}
+.vd{border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:14px}.vd.ok{background:#E4F5EC;color:#1B6B40}.vd.warn{background:#FFF3D9;color:#7D4C00}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9pt;padding:9px 8px;background:#EDE9FB;color:#3B2F8F}th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}td{padding:10px 8px;border-bottom:1px solid #ECE8F7;font-size:11pt}.n{text-align:right;font-variant-numeric:tabular-nums}.q{font-weight:700;font-size:13pt}
+.pl{display:inline-block;padding:2px 11px;margin:1px 0;border-radius:99px;font-size:9.5pt;font-weight:700;white-space:nowrap;background:#E4F5EC;color:#1B6B40}.pl.warn{background:#FFEBBF;color:#7D4C00}.pl.bad{background:#FCE4E9;color:#A81E3B}.no{color:#6B6585;width:28px}
+.ex{white-space:nowrap}.ex b{font-weight:600}.ex.soon b{color:#8F5700}.ex.bad b{color:#A81E3B}
 .note{font-size:8.5pt;color:#6B6585;margin-top:8px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px;text-align:center;font-size:10pt;line-height:2}
 @media print{body{background:#fff;padding:0}.bar{display:none}.a4{box-shadow:none;width:auto;min-height:auto;padding:0}tr{break-inside:avoid}@page{size:A4;margin:14mm}}</style></head><body>
 <div class="bar"><button onclick="(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>print())">พิมพ์ / บันทึก PDF</button></div>
 <div class="a4"><div class="hd"><div><h1>ยอดคงคลังยาวัณโรค</h1><div class="s">คลินิกวัณโรค · กลุ่มงานเภสัชกรรม · รพ.ห้วยผึ้ง</div></div><div class="r">ข้อมูล ณ วันที่<b>${dateTH}</b>เวลา ${time} น.</div></div>
 ${verdict}<table><thead><tr><th>#</th><th>รายการยา</th><th class="n">คงเหลือ</th><th class="n">Min</th>${o.cover?'<th class="n">พอใช้</th>':''}${o.lot?'<th>Lot ที่หมดก่อน</th><th>วันหมดอายุ</th>':''}<th>สถานะ</th></tr></thead><tbody>
-${rows.map((d,i) => `<tr class="${d.alerts.length?'alert':''}"><td class="no">${i+1}</td><td><b>${esc(d.name)} ${esc(d.strength)} mg</b></td><td class="n q">${fmt(d.total)}</td><td class="n">${fmt(d.min)}</td>${o.cover?`<td class="n">${coverShort(d)}</td>`:''}${o.lot?firstLotCells(d):''}<td class="st">${esc(statusOf(d))}</td></tr>`).join('')}
+${rows.map((d,i) => `<tr><td class="no">${i+1}</td><td><b>${esc(d.name)} ${esc(d.strength)} mg</b></td><td class="n q">${fmt(d.total)}</td><td class="n">${fmt(d.min)}</td>${o.cover?`<td class="n">${coverShort(d)}</td>`:''}${o.lot?firstLotCells(d):''}<td>${statusPills(d)}</td></tr>`).join('')}
 </tbody></table><div class="note">ยอดจากบัญชีรับ–จ่ายในระบบ ณ เวลาที่พิมพ์${o.cover?' · พอใช้ = คงเหลือ ÷ ยอดจ่ายเฉลี่ย 3 เดือน':''}</div>
 ${o.sign?'<div class="sg"><div>ลงชื่อ ........................................<br>('+REPORT_BY+')<br>เภสัชกรผู้จัดทำ</div><div>ลงชื่อ ........................................<br>(........................................)<br>หัวหน้ากลุ่มงานเภสัชกรรมฯ</div></div>':''}
 </div></body></html>`;
