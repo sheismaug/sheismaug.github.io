@@ -755,23 +755,13 @@ function reportRows(){
 }
 const statusOf = d => d.alerts.length ? d.alerts.map(a => a.t).join(', ') : 'ปกติ';
 const coverShort = d => d.cover === null ? '—' : d.cover.toFixed(1) + ' ด.';
-/* เวลาที่เหลือก่อนหมดอายุ: ไม่เกิน 90 วันบอกเป็นวัน นอกนั้นบอกเป็นปี/เดือนตามปฏิทิน (ปัดเศษวันทิ้ง) */
-function timeLeftTH(iso){
-  const n = daysUntil(iso);
-  if (n < 0) return `หมดอายุแล้ว ${fmt(-n)} วัน`;
-  if (n === 0) return 'หมดอายุวันนี้';
-  if (n <= EXPIRY_WARN_DAYS) return `อีก ${n} วัน`;
-  const [y,m,d] = iso.split('-').map(Number), t = new Date();
-  const mo = (y - t.getFullYear())*12 + (m-1 - t.getMonth()) - (d < t.getDate() ? 1 : 0), yy = Math.floor(mo/12), mm = mo % 12;
-  return 'อีก ' + [yy ? yy+' ปี' : '', mm ? mm+' เดือน' : ''].filter(Boolean).join(' ');
-}
 function dateTHShort(iso){ const [y,m,d] = iso.split('-').map(Number); return `${d} ${TH_M[m-1]} ${y+543}`; }
 /* 2 ช่องในรายงาน: วันหมดอายุที่ใกล้ที่สุด + Lot ไหน เหลือเท่าไร */
 function firstLotCells(d){
   const l = d.lots[0];
   if (!l) return '<td>—</td><td>—</td>';
   const n = l.exp ? daysUntil(l.exp) : null, tone = n === null ? '' : n < 0 ? ' bad' : n <= EXPIRY_WARN_DAYS ? ' soon' : '';
-  return `<td class="ex${tone}"><b>${l.exp ? dateTHShort(l.exp) : 'ไม่ระบุวันหมด'}</b>${l.exp ? `<small>${timeLeftTH(l.exp)}</small>` : ''}</td>`
+  return `<td class="ex${tone}"><b>${l.exp ? dateTHShort(l.exp) : 'ไม่ระบุวันหมด'}</b></td>`
     + `<td class="ex"><b>${esc(l.lot || 'ไม่ระบุ Lot')}</b><small>${d.lots.length > 1 ? `${fmt(l.qty)} จาก ${fmt(d.total)} ${esc(d.unit)}` : `ทั้งหมด ${fmt(l.qty)} ${esc(d.unit)}`}</small></td>`;
 }
 const REPORT_BY = 'ภญ.กรรณิกา สันติพาณิชย์วงศ์';
