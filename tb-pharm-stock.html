@@ -765,7 +765,7 @@ function firstLotCells(d){
   return `<td class="ex"><b>${esc(l.lot || 'ไม่ระบุ Lot')}</b></td>`
     + `<td class="ex${tone}"><b>${l.exp ? dateTHShort(l.exp) : 'ไม่ระบุวันหมด'}</b></td>`;
 }
-const REPORT_BY = 'ภญ.กรรณิกา สันติพาณิชย์วงศ์';
+const REPORT_BY = 'ภญ.กรรณิกา สันติพาณิชย์วงศ์', REPORT_HEAD = 'ภญ.นัยนา เยื้องกลาง';
 function printReport(){
   const o = S.report, now = new Date(), rows = reportRows();
   const dateTH = `${now.getDate()} ${TH_M[now.getMonth()]} ${now.getFullYear()+543}`, time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -788,7 +788,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9pt;paddi
 ${verdict}<table><thead><tr><th>#</th><th>รายการยา</th><th class="n">คงเหลือ</th><th class="n">Min</th>${o.cover?'<th class="n">พอใช้</th>':''}${o.lot?'<th>Lot ที่หมดก่อน</th><th>วันหมดอายุ</th>':''}<th>สถานะ</th></tr></thead><tbody>
 ${rows.map((d,i) => `<tr><td class="no">${i+1}</td><td><b>${esc(d.name)} ${esc(d.strength)} mg</b></td><td class="n q">${fmt(d.total)}</td><td class="n">${fmt(d.min)}</td>${o.cover?`<td class="n">${coverShort(d)}</td>`:''}${o.lot?firstLotCells(d):''}<td>${statusPills(d)}</td></tr>`).join('')}
 </tbody></table><div class="note">ยอดจากบัญชีรับ–จ่ายในระบบ ณ เวลาที่พิมพ์${o.cover?' · พอใช้ = คงเหลือ ÷ ยอดจ่ายเฉลี่ย 3 เดือน':''}</div>
-${o.sign?'<div class="sg"><div>ลงชื่อ ........................................<br>('+REPORT_BY+')<br>เภสัชกรผู้จัดทำ</div><div>ลงชื่อ ........................................<br>(........................................)<br>หัวหน้ากลุ่มงานเภสัชกรรมฯ</div></div>':''}
+${o.sign?'<div class="sg"><div>ลงชื่อ ........................................<br>('+REPORT_BY+')<br>เภสัชกรผู้จัดทำ</div><div>ลงชื่อ ........................................<br>('+REPORT_HEAD+')<br>หัวหน้ากลุ่มงานเภสัชกรรมฯ</div></div>':''}
 </div></body></html>`;
   const w = window.open('', 'tbStockReport');
   if (!w) { toast('เบราว์เซอร์บล็อก popup — อนุญาต popup ก่อน', 5000); return; }
