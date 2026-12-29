@@ -363,8 +363,8 @@ const ORAL = [
  {n:'Ferrous fumarate', g:'other', ic:'blood', unitName:'mg Fe',
   forms:[{k:'liq',label:'น้ำ 45 mg/0.6 ml (Fe 15 mg)',mgml:25},{k:'tab',label:'เม็ด 200 mg (Fe ≈ 65 mg)',mg:65}],
   rows:[{ind:'โลหิตจางจากขาดเหล็ก', t:'day', lo:3, hi:6, div:[1,2,3], altAbove:[5,'≥ 5 ปี: 5–12 ปี ferrous fumarate 180 mg/วัน (Fe 60 mg) · 12–18 ปี ชาย 360 mg/วัน (Fe 120 mg) · หญิง 180–360 mg/วัน (Fe 60–120 mg)'], note:'0–5 ปี คิดตามน้ำหนัก (เป็นธาตุเหล็ก)'}]},
- {n:'Glyceryl guaiacolate', g:'sym', ic:'lungs', forms:[{k:'liq',label:'น้ำ 100 mg/5 ml',mgml:20}],
-  rows:[{ind:'ละลายเสมหะ', t:'fixed', bands:[[2,6,50,100],[6,12,100,200]], perDay:[6], maxTxt:'600 / 1,200 mg/วัน', freqTxt:'ทุก 4 ชม.', note:'เลี่ยง < 4 ปี', minAge:4}]},
+ {n:'Glyceryl guaiacolate (Guaifenesin)', g:'sym', ic:'lungs', forms:[{k:'liq',label:'น้ำ 100 mg/5 ml',mgml:20}],
+  rows:[{ind:'ละลายเสมหะ', t:'fixed', bands:[[0,2,2,2,1],[2,6,50,100],[6,12,100,200],[12,99,200,400]], perDay:[6], maxTxtByAge:[[0,2,'12 mg/kg/วัน แบ่งวันละ 6 ครั้ง'],[2,6,'max 600 mg/วัน'],[6,12,'max 1,200 mg/วัน'],[12,99,'max 2,400 mg/วัน']], freqTxt:'ทุก 4 ชม.', note:'เลี่ยง < 4 ปี', minAge:4}]},
  {n:'Hyoscine', g:'sym', ic:'pill', forms:[{k:'liq',label:'น้ำ 5 mg/5 ml',mgml:1},{k:'tab',label:'เม็ด 10 mg',mg:10,split:true}],
   rows:[{ind:'ปวดเกร็งท้อง', t:'dose', lo:0.3, hi:0.5, perDay:[3,4], maxD:40, note:'6–11 ปี: 10 mg · ≥ 12 ปี: 10–20 mg'}]},
  {n:'Ibuprofen', g:'sym', ic:'thermo', forms:[{k:'liq',label:'น้ำ 100 mg/5 ml',mgml:20},{k:'tab',label:'เม็ด 200 mg',mg:200},{k:'tab',label:'เม็ด 400 mg',mg:400}],
@@ -1223,6 +1223,7 @@ function target(drug, row, divSel) {
     if (a != null && a < 1) { if (!w) { T.need = 'ใส่น้ำหนัก'; return T; } T.lo = T.hi = 3 * w; T.rangeTxt = '< 1 ปี: 3 mg/kg/ครั้ง'; }
     else { if (!w) { T.need = 'ใส่น้ำหนัก'; return T; } const b = bandFor(row.bands, w); T.lo = T.hi = b[2]; T.rangeTxt = 'น้ำหนัก ' + b[0] + ' – ' + (b[1] > 900 ? '' : b[1]) + ' kg: ' + b[2] + ' mg/ครั้ง'; }
   }
+  const mt = bandFor(row.maxTxtByAge, a); T.maxTxt = mt ? mt[2] : row.maxTxt;
   if (row.max1) T.max1 = Math.min(T.max1, row.max1);
   if (row.maxD) T.max1 = Math.min(T.max1, row.maxD / T.perDay);
   if (row.maxDkg && w) T.max1 = Math.min(T.max1, row.maxDkg * w / T.perDay);
@@ -1387,7 +1388,7 @@ function drugCard(tab, di) {
     h += `<div class="answer${unfit ? ' unfit' : ''}"><img src="${I(f.k === 'liq' ? 'spoon' : f.k === 'tab' || f.k === 'cap' ? 'pill' : drug.ic)}" alt=""><div>
       <div class="big">${big}</div><div class="sub1">${s1}</div>
       <div class="sub2">${row.freqTxt ? esc(qs(row.freqTxt)) : perDayTxt(T.perDay)}${row.days ? ' · <b>' + row.days + ' วัน</b>' : ''}</div>
-      <div class="minor">ช่วงขนาด: ${esc(qs(T.rangeTxt || ''))}${isFinite(T.max1) ? ' · max ' + fmt(T.max1) + ' ' + T.unit + '/ครั้ง' : ''}${row.maxTxt ? ' · ' + esc(qs(row.maxTxt)) : ''}</div>
+      <div class="minor">ช่วงขนาด: ${esc(qs(T.rangeTxt || ''))}${isFinite(T.max1) ? ' · max ' + fmt(T.max1) + ' ' + T.unit + '/ครั้ง' : ''}${T.maxTxt ? ' · ' + esc(qs(T.maxTxt)) : ''}</div>
       ${T.load ? `<div class="minor" style="color:var(--selInk);font-weight:700">วันแรก: ${fmt(T.load)} ${T.unit}/ครั้ง${f.mgml ? ' = ' + fmt(T.load / f.mgml, 1) + ' ml' : f.mg ? ' = ' + fmt(T.load / f.mg, 1) + ' ' + (f.k === 'cap' ? 'แคปซูล' : 'เม็ด') : ''}</div>` : ''}
     </div></div>`;
   }
