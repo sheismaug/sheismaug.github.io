@@ -925,7 +925,7 @@ tr:last-child td { border-bottom: none; }
                     <option value="Pseudoephedrine 60 mg tab" data-unit="เม็ด" data-cat="decongestant">Pseudoephedrine 60 mg tab</option>
                   </optgroup>
                   <optgroup label="ยาน้ำ" data-form="syr">
-                    <option value="Morphine syrup" data-unit="ขวด" data-cat="opioid">Morphine syrup</option>
+                    <option value="Morphine syrup" data-unit="ขวด" data-cat="opioid">Morphine Solution</option>
                   </optgroup>
                   <optgroup label="แผ่นแปะ" data-form="patch">
                     <option value="Fentanyl patch" data-unit="patch" data-cat="opioid">Fentanyl patch</option>
@@ -966,10 +966,10 @@ tr:last-child td { border-bottom: none; }
           <option>Morphine inj</option>
           <option>Pethidine inj</option>
           <option>Fentanyl inj</option>
-          <option>Fentanyl patch</option>
+          <option value="Fentanyl patch">Fentanyl Patch</option>
           <option>MST 10 mg</option>
           <option>MO IR 10 mg</option>
-          <option>Morphine syrup</option>
+          <option value="Morphine syrup">Morphine Solution</option>
           <option>Ketamine inj</option>
           <option>Midazolam inj</option>
           <option>Methylphenidate tab</option>
@@ -1122,7 +1122,7 @@ tr:last-child td { border-bottom: none; }
                 <option value="Fentanyl patch">Fentanyl patch</option>
                 <option value="MST 10 mg">MST 10 mg</option>
                 <option value="MO IR 10 mg">MO IR 10 mg</option>
-                <option value="Morphine syrup">Morphine syrup</option>
+                <option value="Morphine syrup">Morphine Solution</option>
               </optgroup>
               <optgroup label="Sedative/Anesthetic">
                 <option value="Ketamine inj">Ketamine inj</option>
@@ -1239,9 +1239,9 @@ tr:last-child td { border-bottom: none; }
           <select id="inv-filter-drug" style="height:36px;padding:0 10px;border:1.5px solid var(--gray-200);border-radius:var(--r);font-size:13px;background:white;outline:none;appearance:none;-webkit-appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px;">
             <option value="">ยาทุกชนิด</option>
             <option>Morphine inj</option><option>Pethidine inj</option>
-            <option>Fentanyl inj</option><option>Fentanyl patch</option>
+            <option>Fentanyl inj</option><option value="Fentanyl patch">Fentanyl Patch</option>
             <option>MST 10 mg</option><option>MO IR 10 mg</option>
-            <option>Morphine syrup</option><option>Ketamine inj</option>
+            <option value="Morphine syrup">Morphine Solution</option><option>Ketamine inj</option>
             <option>Midazolam inj</option><option>Methylphenidate tab</option>
             <option>Pseudoephedrine 60 mg tab</option>
           </select>
@@ -1946,10 +1946,11 @@ function updateSteps() {
 const DRUG_TPL_ = () => $f('drug-row-tpl').content.querySelector('.f-drug');
 // morphine เม็ด 10 mg เหมือนกันสองตัว ต้องบอกให้ต่างกันทุกที่ที่แสดงชื่อ
 const DRUG_REL_ = { 'MO IR 10 mg': ['MO', 'IR'], 'MST 10 mg': ['MST', 'SR'] };
-const DRUG_SHOW_ = { 'Morphine syrup': 'Morphine Syrup', 'Fentanyl patch': 'Fentanyl Patch' };   // ชื่อที่แสดงเท่านั้น ค่าที่บันทึกคงเดิม
+const DRUG_SHOW_ = { 'Morphine syrup': 'Morphine Solution', 'Fentanyl patch': 'Fentanyl Patch' };   // ชื่อที่แสดงเท่านั้น ค่าที่บันทึกคงเดิม
+const drugLabel_ = d => DRUG_SHOW_[d] || d || '';
 function putDrugName_(el, drug, rest) {   // MO [IR] 10 mg / MST [SR] 10 mg ตัวอื่นแสดงชื่อเต็มตามเดิม
   const r = DRUG_REL_[drug];
-  if (!r) { el.textContent = DRUG_SHOW_[drug] || drug; return; }
+  if (!r) { el.textContent = drugLabel_(drug); return; }
   const t = document.createElement('i');
   t.className = 'rel-tag ' + r[1].toLowerCase(); t.textContent = r[1];
   el.textContent = r[0] + ' ';
@@ -1998,7 +1999,7 @@ function toggleDD(btn) {
     [...g.children].forEach(o => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'dd-opt'; b.dataset.drug = o.value;
-      b.setAttribute('aria-label', o.value);
+      b.setAttribute('aria-label', drugLabel_(o.value));
       // ชื่อยาตัวหนา ส่วนที่ซ้ำกันทุกตัว (inj/tab) ตัดออก เหลือความแรงหรือหน่วยเป็นตัวเล็ก
       const m = o.value.match(/^(.*?)(?: (\d+ mg))?(?: (?:inj|tab|syrup|patch))?$/);
       const name = document.createElement('b'), sub = document.createElement('span');
@@ -2143,7 +2144,7 @@ function openConfirm_(entries) {
     add(r, '', x.qty + ' ' + x.unit, 'b');
   });
   const names = entries.map(x => x.drug), dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
-  if (dup.length) add(body, 'cf-warn', 'มียาซ้ำกัน: ' + dup.join(', '));
+  if (dup.length) add(body, 'cf-warn', 'มียาซ้ำกัน: ' + dup.map(drugLabel_).join(', '));
   row('ผู้จ่าย', e.pharmacist);
   row('วันเวลา', longDate_(e.date) + ' เวลา ' + e.time);
   if (e.note) row('หมายเหตุ', e.note);
@@ -2248,7 +2249,7 @@ function renderLog() {
 
   let filtered = logs.filter(r => {
     // search across every field — แปลงเป็น string เสมอ (HN/PID อาจเป็น number)
-    const matchSearch = !search || Object.values(r).some(v =>
+    const matchSearch = !search || [...Object.values(r), drugLabel_(r.drug)].some(v =>
       v != null && String(v).toLowerCase().includes(search)
     );
     // drug filter — ลอง field ชื่อต่างๆ
@@ -2286,7 +2287,7 @@ function renderLog() {
       <td><span class="hn-text">${escHTML(r.hn)}</span></td>
       <td><span class="hn-text">${escHTML(r.pid || '—')}</span></td>
       <td style="font-weight:500;color:var(--gray-800);">${escHTML(r.patient)}</td>
-      <td><span class="drug-pill" data-form="${(drugForm_(r.drug) || {}).key || ''}">${escHTML(r.drug)}</span></td>
+      <td><span class="drug-pill" data-form="${(drugForm_(r.drug) || {}).key || ''}">${escHTML(drugLabel_(r.drug))}</span></td>
       <td><span class="qty-text">${escHTML(r.qty)} ${escHTML(r.unit)}</span></td>
       <td><span class="pharmacist-text">${escHTML(r.pharmacist)}</span></td>
       <td style="color:var(--gray-400);font-size:12px;max-width:140px;word-break:break-word;">${escHTML(r.note || '—')}</td>
@@ -2382,7 +2383,7 @@ function exportCSV() {
   const search     = document.getElementById('log-search').value.trim().toLowerCase();
 
   let data = logs.filter(r => {
-    const matchSearch = !search || Object.values(r).some(v =>
+    const matchSearch = !search || [...Object.values(r), drugLabel_(r.drug)].some(v =>
       typeof v === 'string' && v.toLowerCase().includes(search)
     );
     const drugVal = r.drug || r.Drug || r.drug_name || r.drugName || '';
@@ -2398,7 +2399,7 @@ function exportCSV() {
     r.time,
     r.hn,
     `"${r.patient}"`,
-    `"${r.drug}"`,
+    `"${drugLabel_(r.drug)}"`,
     r.qty,
     r.unit,
     `"${r.pharmacist}"`,
@@ -2511,7 +2512,7 @@ function renderDashboard() {
 
     return `<div class="drug-summary-card">
       <div class="dscard-header">
-        <span class="drug-pill" data-form="${(drugForm_(drug) || {}).key || ''}" style="font-size:12px;">${escHTML(drug)}</span>
+        <span class="drug-pill" data-form="${(drugForm_(drug) || {}).key || ''}" style="font-size:12px;">${escHTML(drugLabel_(drug))}</span>
       </div>
       <div class="dscard-count">${Number.isInteger(data.total) ? data.total : data.total.toFixed(1)}</div>
       <div class="dscard-unit">${escHTML(data.unit)} · ${data.patients.length} รายการ</div>
@@ -2703,7 +2704,7 @@ function renderStockDash() {
     const qNum = Number(qty) || 0;
     return `<div class="stock-card ${cardClass}">
       <span class="stock-badge ${badgeClass}">${badgeText}</span>
-      <div class="stock-drug">${escHTML(drug)}</div>
+      <div class="stock-drug">${escHTML(drugLabel_(drug))}</div>
       <div class="stock-qty">${qNum < 0 ? '<span style="color:var(--red)">'+qNum+'</span>' : qNum}</div>
       <div class="stock-unit">${escHTML(unit)}</div>
     </div>`;
@@ -2758,7 +2759,7 @@ function renderInvHistory() {
     return `<tr>
       <td><span style="font-family:'Google Sans', sans-serif;font-size:12px;">${escHTML(normalizeDate(r.date).split('-').reverse().join('/'))}</span><br><span style="font-size:12px;color:var(--gray-400);">${escHTML(r.time||'')} น.</span></td>
       <td><span style="font-size:12px;padding:3px 8px;border-radius:99px;background:${isIn?'var(--teal-light)':'var(--red-light)'};color:${isIn?'var(--teal)':'var(--red)'};">${escHTML(typeLabel)}</span></td>
-      <td style="font-size:13px;font-weight:500;">${escHTML(r.drug)}</td>
+      <td style="font-size:13px;font-weight:500;">${escHTML(drugLabel_(r.drug))}</td>
       <td><span class="${cls}" style="font-family:'Google Sans', sans-serif;">${sign}${escHTML(r.qty)} ${escHTML(r.unit||'')}</span></td>
       <td style="font-size:13px;">${escHTML(r.pharmacist||'—')}</td>
       <td style="font-size:12px;color:var(--gray-400);max-width:160px;word-break:break-word;">${escHTML(r.note||'—')}</td>
@@ -2794,7 +2795,7 @@ function exportInvXLSX() {
   Object.entries(currentStock).forEach(([drug, qty]) => {
     const unit   = DRUG_UNITS[drug] || '';
     const status = qty <= 0 ? 'หมด' : qty <= 5 ? 'ใกล้หมด' : 'ปกติ';
-    dashRows.push([drug, qty, unit, status]);
+    dashRows.push([drugLabel_(drug), qty, unit, status]);
   });
 
   // ── Sheet 2: ประวัติความเคลื่อนไหว (ตาม filter) ──
@@ -2822,7 +2823,7 @@ function exportInvXLSX() {
       normalizeDate(r.date).split('-').reverse().join('/'),
       r.time || '',
       INV_TYPE_LABELS[r.type] || r.type,
-      r.drug,
+      drugLabel_(r.drug),
       (r.direction === 1 ? '+' : '-') + r.qty,
       r.unit || '',
       r.pharmacist || '',
@@ -2991,7 +2992,7 @@ function renderMonthlyReport() {
       : (o.balance > 0 && o.balance < 5 ? '<span class="mrpt-bal-badge low">ใกล้หมด</span>' : '');
     return `
       <tr>
-        <td><strong>${escHTML(d)}</strong><span class="mrpt-bd">${escHTML(DRUG_CATS[d] || '')}</span></td>
+        <td><strong>${escHTML(drugLabel_(d))}</strong><span class="mrpt-bd">${escHTML(DRUG_CATS[d] || '')}</span></td>
         <td class="num mrpt-num mrpt-carry">${o.carry}</td>
         <td class="num mrpt-num mrpt-in">+${o.in}<span class="mrpt-bd">รับ ${o.buy} / คืน ${o.return}</span></td>
         <td class="num mrpt-num mrpt-out">−${o.out}<span class="mrpt-bd">จ่าย ${o.dispense} / ทำลาย ${o.destroy}</span></td>
@@ -3026,7 +3027,7 @@ function exportMonthlyXLSX() {
 
   const aoa = [
     ['รายงานรับจ่ายยาเสพติด — ' + ymLabel(ym)],
-    ['ช่วงวันที่: ' + first + ' ถึง ' + last],
+    ['ช่วงวันที่: ' + showDate_(first) + ' ถึง ' + showDate_(last)],
     [],
     ['ยา', 'หมวด', 'หน่วย',
      'ยกยอดจากเดือนก่อน',
@@ -3039,7 +3040,7 @@ function exportMonthlyXLSX() {
   DRUGS.forEach(d => {
     const o = rep[d];
     aoa.push([
-      d,
+      drugLabel_(d),
       DRUG_CATS[d] || '',
       DRUG_UNITS[d] || '',
       o.carry,
@@ -3080,15 +3081,15 @@ function exportDashXLSX() {
   });
 
   const periodLabel = (from || to)
-    ? '(' + (from || '...') + ' — ' + (to || '...') + ')'
-    : 'วันที่ ' + today;
+    ? '(' + (from ? showDate_(from) : '...') + ' — ' + (to ? showDate_(to) : '...') + ')'
+    : 'วันที่ ' + showDate_(today);
   const summaryRows = [
     ['สรุปการจ่ายยา ' + periodLabel],
     [],
     ['ยา', 'จำนวนรวม', 'หน่วย', 'จำนวนรายการ'],
   ];
   Object.keys(sum).forEach(d => {
-    summaryRows.push([d, sum[d].qty, sum[d].unit, sum[d].count]);
+    summaryRows.push([drugLabel_(d), sum[d].qty, sum[d].unit, sum[d].count]);
   });
 
   // ── Log รายละเอียด ──
@@ -3101,7 +3102,7 @@ function exportDashXLSX() {
       r.time || '',
       r.hn || '',
       r.patient || '',
-      r.drug || '',
+      drugLabel_(r.drug),
       r.qty || '',
       r.unit || '',
       r.pharmacist || '',
