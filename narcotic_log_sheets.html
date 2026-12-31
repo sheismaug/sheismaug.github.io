@@ -925,7 +925,7 @@ tr:last-child td { border-bottom: none; }
                     <option value="Pseudoephedrine 60 mg tab" data-unit="เม็ด" data-cat="decongestant">Pseudoephedrine 60 mg tab</option>
                   </optgroup>
                   <optgroup label="ยาน้ำ" data-form="syr">
-                    <option value="Morphine syrup" data-unit="ขวด" data-cat="opioid">Morphine Solution</option>
+                    <option value="Morphine Solution" data-unit="ขวด" data-cat="opioid">Morphine Solution</option>
                   </optgroup>
                   <optgroup label="แผ่นแปะ" data-form="patch">
                     <option value="Fentanyl patch" data-unit="patch" data-cat="opioid">Fentanyl patch</option>
@@ -969,7 +969,7 @@ tr:last-child td { border-bottom: none; }
           <option value="Fentanyl patch">Fentanyl Patch</option>
           <option>MST 10 mg</option>
           <option>MO IR 10 mg</option>
-          <option value="Morphine syrup">Morphine Solution</option>
+          <option value="Morphine Solution">Morphine Solution</option>
           <option>Ketamine inj</option>
           <option>Midazolam inj</option>
           <option>Methylphenidate tab</option>
@@ -1122,7 +1122,7 @@ tr:last-child td { border-bottom: none; }
                 <option value="Fentanyl patch">Fentanyl patch</option>
                 <option value="MST 10 mg">MST 10 mg</option>
                 <option value="MO IR 10 mg">MO IR 10 mg</option>
-                <option value="Morphine syrup">Morphine Solution</option>
+                <option value="Morphine Solution">Morphine Solution</option>
               </optgroup>
               <optgroup label="Sedative/Anesthetic">
                 <option value="Ketamine inj">Ketamine inj</option>
@@ -1241,7 +1241,7 @@ tr:last-child td { border-bottom: none; }
             <option>Morphine inj</option><option>Pethidine inj</option>
             <option>Fentanyl inj</option><option value="Fentanyl patch">Fentanyl Patch</option>
             <option>MST 10 mg</option><option>MO IR 10 mg</option>
-            <option value="Morphine syrup">Morphine Solution</option><option>Ketamine inj</option>
+            <option value="Morphine Solution">Morphine Solution</option><option>Ketamine inj</option>
             <option>Midazolam inj</option><option>Methylphenidate tab</option>
             <option>Pseudoephedrine 60 mg tab</option>
           </select>
@@ -1465,17 +1465,19 @@ setInterval(() => {
 
 // ─── State ───
 let logs = [];
+// รายการที่บันทึกจากหน้าเก่าที่ยังเปิดค้างอยู่อาจใช้ชื่อเดิม ให้นับเป็นยาตัวเดียวกัน
+const drugKey_ = d => d === 'Morphine syrup' ? 'Morphine Solution' : d;
 
 const DRUG_CATS = {
   'Morphine inj':'opioid','Pethidine inj':'opioid','Fentanyl inj':'opioid',
   'Fentanyl patch':'opioid','MST 10 mg':'opioid','MO IR 10 mg':'opioid',
-  'Morphine syrup':'opioid','Ketamine inj':'sedative','Midazolam inj':'sedative',
+  'Morphine Solution':'opioid','Ketamine inj':'sedative','Midazolam inj':'sedative',
   'Methylphenidate tab':'stimulant','Pseudoephedrine 60 mg tab':'decongestant'
 };
 const DRUG_UNITS = {
   'Morphine inj':'amp','Pethidine inj':'amp','Fentanyl inj':'amp',
   'Fentanyl patch':'patch','MST 10 mg':'เม็ด','MO IR 10 mg':'เม็ด',
-  'Morphine syrup':'ขวด','Ketamine inj':'amp','Midazolam inj':'amp',
+  'Morphine Solution':'ขวด','Ketamine inj':'amp','Midazolam inj':'amp',
   'Methylphenidate tab':'เม็ด','Pseudoephedrine 60 mg tab':'เม็ด'
 };
 
@@ -1673,6 +1675,7 @@ async function loadLogs() {
     if (data.ok) {
       logs = (data.entries || []).map(r => ({
         ...r,
+        drug: drugKey_(r.drug),
         date: normalizeDate(r.date),
         time: normalizeTime(r.time),
       }));
@@ -1946,7 +1949,7 @@ function updateSteps() {
 const DRUG_TPL_ = () => $f('drug-row-tpl').content.querySelector('.f-drug');
 // morphine เม็ด 10 mg เหมือนกันสองตัว ต้องบอกให้ต่างกันทุกที่ที่แสดงชื่อ
 const DRUG_REL_ = { 'MO IR 10 mg': ['MO', 'IR'], 'MST 10 mg': ['MST', 'SR'] };
-const DRUG_SHOW_ = { 'Morphine syrup': 'Morphine Solution', 'Fentanyl patch': 'Fentanyl Patch' };   // ชื่อที่แสดงเท่านั้น ค่าที่บันทึกคงเดิม
+const DRUG_SHOW_ = { 'Fentanyl patch': 'Fentanyl Patch' };   // ชื่อที่แสดงเท่านั้น ค่าที่บันทึกคงเดิม
 const drugLabel_ = d => DRUG_SHOW_[d] || d || '';
 function putDrugName_(el, drug, rest) {   // MO [IR] 10 mg / MST [SR] 10 mg ตัวอื่นแสดงชื่อเต็มตามเดิม
   const r = DRUG_REL_[drug];
@@ -2558,7 +2561,7 @@ async function loadInventory() {
     if (tok !== SESSION_TOKEN) return;
     if (data.code === 401) { sessionExpired_(); return; }
     if (data.ok) {
-      invLogs = data.entries || [];
+      invLogs = (data.entries || []).map(r => ({ ...r, drug: drugKey_(r.drug) }));
       renderStockDash();
       renderInvHistory();
       if (document.getElementById('mrpt-month')) {
