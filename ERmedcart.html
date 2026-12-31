@@ -259,12 +259,6 @@ body{color:var(--ink)}
 .sdot{background:none;border:1.5px solid #c9ccd4;color:var(--muted)}
 .sdot.cur{border-color:var(--ink);color:var(--ink);background:none}
 .sdot.ok{background:var(--ink);border-color:var(--ink);color:#fff}
-.exb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:14px;padding:12px 14px;background:#E8283F;color:#fff}
-.exb .exi{width:44px;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.exb .exi img{width:32px;height:32px}
-.exb .ext{display:block;font-size:16px;font-weight:700}.exb .exs{display:block;font-size:12px;opacity:.9}
-.exb .exa{font-size:22px;color:#F5C800;flex:none}
-.exb:focus-visible{outline:3px solid #F5C800;outline-offset:2px}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .gchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--red-bg);color:var(--red)}
 .gchip::before{content:'';width:6px;height:6px;border-radius:3px;background:currentColor}
@@ -378,6 +372,20 @@ body{color:var(--ink)}
 #sec-4 [id^=me-]{scroll-margin-top:calc(var(--top-h,60px) + 72px)}
 .btn.sec2{background:#fff;color:var(--ink);border:1px solid var(--ink)}
 #sec-4 .mec .btn{width:100%;padding:0 8px}
+/* v2.6 แจ้งเตือนรายล็อตหน้าเวรนี้ + รอยา */
+.la{background:#fff;border:1px solid var(--red-b);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.la.calm{border-color:var(--line)}
+.la-h{font-size:15px;font-weight:700}.la-h.r{color:var(--red)}
+.la-item{display:flex;align-items:stretch;gap:6px}
+.la-row{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--ink);text-align:left}
+.la-row:hover,.la-mute:hover{border-color:var(--ink)}
+.la-pill{display:inline-block;margin-bottom:4px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;background:var(--red-bg);color:var(--red)}
+.la-pill.out{background:var(--red);color:#fff}.la-pill.g{background:var(--chipbg);color:var(--sub)}
+.la-go{flex:none;font-size:13px;font-weight:700;color:var(--ink)}
+.la-mute{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--sub);font-size:12px;font-weight:600;line-height:1.2}
+.la-soon summary{cursor:pointer;font-size:14px;font-weight:700;min-height:36px;line-height:36px}
+.la-soon .la-row{width:100%;margin-top:6px}
+.lwd{margin-top:6px;min-height:34px}
 </style>
 </head>
 <body>
@@ -589,12 +597,26 @@ const APP = {
   page: null,
 };
 function drugById(id) { return APP.drugs.find(d => d.id === id); }
-function mapDrug(d) {
+function mapDrug(d) { return lotState(mapDrug0(d)); }
+/* v2.6: สถานะคิดจากทุกล็อตที่เหลือ ≤ 30 วัน · ล็อตหมดอายุที่กด "รับทราบ" แล้ว = held (ไม่บล็อกปิดเวร ไม่เตือน LINE แต่ยังแสดง) */
+function lotState(d) {
+  d.aexp = d.exp;
+  if (!d.lots) { d.held = false; d.lots = d.exp ? [{ exp_date: d.exp, qty: d.cur, ack: null }] : []; return d; }   // edge เก่า: ใช้ exp_status เดิม
+  const left = l => daysBetween(bkkToday(), l.exp_date), open = d.lots.filter(l => !(l.ack && left(l) <= 0));
+  const n = open.length ? left(open[0]) : 999;
+  d.status = n < 0 ? 'danger' : n < 1 ? 'critical' : n < 7 ? 'warn' : 'ok';
+  if (open.length) d.aexp = open[0].exp_date;
+  d.held = open.length < d.lots.length;
+  return d;
+}
+/* รอยา: ใช้ได้เฉพาะเมื่อขาดไม่เกินจำนวนที่กดไว้ — ถ้าขาดเพิ่มจากการใช้ จะกลับมาเตือนเอง */
+function isWaiting(d) { return !!d.waiting && d.cur < d.target && d.target - d.cur <= num(d.waiting.short_qty); }
+function mapDrug0(d) {
   return {
     id: d.drug_id, name: d.name, location: d.location || 'รถยา', type: d.type || 'inject',
     cart_pos: d.cart_pos || '', unit: d.unit || 'amp', pack_size: num(d.pack_size),
     cur: num(d.current_qty), target: num(d.target_qty), lot: d.lot, exp: d.exp_date || '',
-    status: d.exp_status || 'ok',
+    status: d.exp_status || 'ok', lots: d.near_lots || null, waiting: d.waiting || null,
     had: d.had_alert === true || d.had_alert === 'TRUE' || d.had_alert === 1 || d.had_alert === 'true' || d.had_alert === 'Yes',
   };
 }
@@ -644,10 +666,11 @@ function flags(d) {
   return {
     done: !!(CC.done[d.id]),
     nurse: pendingFor(d.id).length > 0,
-    empty: d.target > 0 && d.cur <= 0,
+    empty: d.target > 0 && d.cur <= 0 && !isWaiting(d),
+    wait: isWaiting(d), held: d.held,
     expired: d.status === 'danger' || d.status === 'critical',
     near: d.status === 'warn',
-    low: d.cur < d.target,
+    low: d.cur < d.target && !isWaiting(d),
   };
 }
 function needsAction(d) { const f = flags(d); return f.nurse || f.empty || f.expired || f.near || f.low; }
@@ -660,14 +683,16 @@ function statusPill(d, opts) {
   if (f.empty) return act('ยาหมด ' + d.cur + '/' + d.target);
   if (d.status === 'danger') return act('หมดอายุแล้ว');
   if (d.status === 'critical') return act('หมดอายุวันนี้');
-  if (f.near) return act('EXP ' + esc(expShort(d.exp)));
+  if (f.near) return act('EXP ' + esc(expShort(d.aexp)));
   if (f.low) return act('ขาด ' + (d.target - d.cur));
+  if (f.wait) return '<span class="st">รอยา ' + d.cur + '/' + d.target + '</span>';
+  if (f.held) return '<span class="st">หมดอายุ · รับทราบแล้ว</span>';
   return '';
 }
 function cartStats() {
-  let expired = 0, near = 0, low = 0;
-  APP.drugs.forEach(d => { const f = flags(d); if (f.expired) expired++; else if (f.near) near++; if (f.low) low++; });
-  return { expired: expired, near: near, low: low, total: APP.drugs.length, pending: APP.pending.length };
+  let expired = 0, near = 0, low = 0, held = 0, wait = 0;
+  APP.drugs.forEach(d => { const f = flags(d); if (f.expired) expired++; else if (f.near) near++; if (f.low) low++; if (f.wait) wait++; if (f.held && !f.expired) held++; });
+  return { expired: expired, near: near, low: low, held: held, wait: wait, total: APP.drugs.length, pending: APP.pending.length };
 }
 
 /* ---------- router / nav ---------- */
@@ -833,14 +858,13 @@ function renderHub() {
   const pend = APP.pending;
 
   let h = '';
-  if (s.expired) h += '<button class="exb" type="button" onclick="go(\'stock\',{filter:\'expired\'})"><span class="exi"><img src="icons/ermedcart_cart.png" alt=""></span>' +
-    '<span class="grow"><span class="ext">ยาหมดอายุ ' + s.expired + ' รายการ</span><span class="exs">ถอดออกจากรถก่อนปิดเวร</span></span><span class="exa" aria-hidden="true">›</span></button>';
+  h += hubAlerts();
   h += '<section class="card" style="gap:6px"><label class="lbl" for="hub-tech">จพ.เภสัชประจำเวร — เลือกครั้งเดียว ใช้ทั้งเวร</label>' +
        '<select id="hub-tech" class="inp" onchange="setTech(this.value)"><option value="">— ไม่ระบุ —</option>' +
        TECHS.map(t => '<option' + (APP.tech === t ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></section>';
 
   h += '<div class="kpis">' +
-    kpiBtn('หมดอายุ', s.expired, "go('stock',{filter:'expired'})") +
+    kpiBtn('หมดอายุ', s.expired + s.held, "go('stock',{filter:'expired'})") +
     kpiBtn('ใกล้ EXP', s.near, "go('stock',{filter:'near'})") +
     kpiBtn('เติมไม่ครบ', s.low, "go('cart',{filter:'need'})") + '</div>';
 
@@ -860,7 +884,7 @@ function renderHub() {
   const step2 = APP.shift.saved ? 'ok' : '';
   h += '<section class="card" style="padding-bottom:4px"><div class="h">งานในเวร</div>' +
     stepRow(1, step1, 'ตรวจ / เติมรถยา',
-      APP.shift.cartSubmitted ? 'ยืนยันแล้ว' + (APP.shift.cartSummary && APP.shift.cartSummary.time ? ' ' + APP.shift.cartSummary.time : '') + (s.low ? ' · ยังเติมไม่ครบ ' + s.low : ' · เติมครบ')
+      APP.shift.cartSubmitted ? 'ยืนยันแล้ว' + (APP.shift.cartSummary && APP.shift.cartSummary.time ? ' ' + APP.shift.cartSummary.time : '') + (s.low ? ' · ยังเติมไม่ครบ ' + s.low : s.wait ? ' · รอยา ' + s.wait : ' · เติมครบ')
         : (doneN ? 'บันทึกแล้ว ' + doneN + ' รายการ' : 'ตรวจของในรถตามชั้น') + (s.low ? ' · เติมไม่ครบ ' + s.low : '') + ' · แล้วกดยืนยัน',
       "go('cart')") +
     stepRow(2, step2, 'บันทึกเวร',
@@ -876,6 +900,49 @@ function renderHub() {
        (HUB.feedOpen ? '<div id="hub-feed" class="feed" style="padding-bottom:12px">' + feedHtml() + '</div>' : '') + '</section>';
 
   $('pg-hub').innerHTML = '<div class="wrap">' + h + '</div>';
+}
+/* v2.6: แจ้งเตือนรายล็อต แบบเดียวกับ Emergency Box */
+const SOON_DAYS = 30;
+const BELL = off => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 9.3-5"/><path d="M18 8c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>' + (off ? '<path d="M2 2l20 20"/>' : '') + '</svg>';
+function hubLots() {
+  const out = [];
+  APP.drugs.forEach(d => d.lots.forEach(l => { const n = daysBetween(bkkToday(), l.exp_date); if (n <= SOON_DAYS) out.push({ d: d, l: l, n: n }); }));
+  return out.sort((a, b) => a.n - b.n || byPos(a.d, b.d));
+}
+function laRow(d, pill, line, act) {
+  return '<button class="la-row" type="button" onclick="go(\'cart\',{open:\'' + esc(d.id) + '\'})">' +
+    '<span class="grow">' + pill + '<br><span class="nm">' + esc(d.name) + '</span>' + hadTag(d) + '<span class="lbl" style="display:block">' + line + '</span>' + locPill(d, true) + '</span><span class="la-go">' + act + ' →</span></button>';
+}
+function hubAlerts() {
+  const all = hubLots(), urgent = all.filter(x => x.n < 7), soon = all.filter(x => x.n >= 7), waits = APP.drugs.filter(isWaiting).sort(byPos);
+  const info = x => 'EXP ' + esc(expFull(x.l.exp_date)) + ' · ' + x.l.qty + ' ' + esc(x.d.unit);
+  let h = '';
+  if (urgent.length) {
+    const todo = urgent.filter(x => !x.l.ack).length;
+    h += '<section class="la' + (todo ? '' : ' calm') + '"><div class="la-h' + (todo ? ' r' : '') + '">' + (todo ? 'ต้องจัดการ ' + todo + ' ล็อต' : 'รับทราบแล้ว รอถอนออก') + '</div>' + urgent.map(x => {
+      const ack = x.n <= 0 && x.l.ack;
+      const pill = '<span class="la-pill' + (ack ? ' g' : x.n < 0 ? ' out' : '') + '">' + (x.n < 0 ? 'หมดแล้ว ' + -x.n + ' วัน' : x.n === 0 ? 'หมดวันนี้' : 'เหลือ ' + x.n + ' วัน') + '</span>';
+      const line = info(x) + (ack ? '<br><b>ปิดเตือน LINE แล้ว</b>' + (ack.by ? ' · ' + esc(ack.by) : '') : '');
+      return '<div class="la-item">' + laRow(x.d, pill, line, 'ถอน') +
+        (x.n <= 0 ? '<button class="la-mute" type="button" onclick="ackLot(\'' + esc(x.d.id) + '\',\'' + esc(x.l.exp_date) + '\',' + !ack + ',this)">' + BELL(!ack) + '<span>' + (ack ? 'เตือนต่อ' : 'รับทราบ<br>หยุด LINE') + '</span></button>' : '') + '</div>';
+    }).join('') + '</section>';
+  }
+  if (waits.length) h += '<section class="la calm"><div class="la-h">รอยา ยังเติมไม่ได้ ' + waits.length + ' รายการ</div>' +
+    waits.map(d => laRow(d, '<span class="la-pill g">มี ' + d.cur + '/' + d.target + '</span>', 'ตั้งแต่ ' + esc(thDate(d.waiting.at)) + (d.waiting.by ? ' · ' + esc(d.waiting.by) : ''), 'เติม')).join('') + '</section>';
+  if (soon.length) h += '<section class="la calm"><details class="la-soon"' + (HUB.soonOpen == null ? (urgent.length ? '' : ' open') : HUB.soonOpen ? ' open' : '') + ' ontoggle="HUB.soonOpen=this.open"><summary>ใกล้หมดอายุใน ' + SOON_DAYS + ' วัน ' + soon.length + ' ล็อต</summary>' +
+    soon.map(x => laRow(x.d, '<span class="la-pill g">เหลือ ' + x.n + ' วัน</span>', info(x), 'ดูยา')).join('') + '</details></section>';
+  return h;
+}
+async function ackLot(id, exp, on, btn) {
+  btn.disabled = true;
+  try {
+    const r = await api('setExpiryAck', { drug_id: id, exp_date: exp, on: on, pharmacist_name: APP.user });
+    if (!(r && r.success)) throw new Error((r && r.message) || 'บันทึกไม่สำเร็จ');
+    const d = drugById(id), l = d && d.lots.find(x => x.exp_date === exp);
+    if (l) { l.ack = on ? { by: APP.user, at: bkkToday() } : null; lotState(d); }
+    toast(on ? 'หยุดเตือน LINE ล็อตนี้แล้ว · ยังแสดงที่นี่จนกว่าจะถอน' : 'กลับมาเตือน LINE แล้ว');
+    renderHub(); renderNav();
+  } catch (e) { btn.disabled = false; toast('บันทึกไม่ได้: ' + e.message, 'err'); }
 }
 function kpiBtn(label, n, onclick) {
   return '<button class="kc" type="button" onclick="' + onclick + '"><span class="lbl" style="display:block">' + label + '</span><span class="kn">' + n + (n ? '<span class="kdot"></span>' : '') + '</span></button>';
@@ -910,11 +977,11 @@ function feedHtml() {
 }
 async function closeShift() {
   if (hubGate().length) return;
-  const s = APP.shift.cartSummary || {};
-  const body = ckRow('ตรวจ / เติมรถยา', 'ยืนยันแล้ว' + (s.time ? ' ' + s.time : '') + ' · เติมครบ') +
+  const s = APP.shift.cartSummary || {}, st = cartStats();
+  const body = ckRow('ตรวจ / เติมรถยา', 'ยืนยันแล้ว' + (s.time ? ' ' + s.time : '') + (st.wait ? ' · รอยา ' + st.wait + ' รายการ' : ' · เติมครบ')) +
     ckRow('บันทึกเวร', 'บันทึกแล้ว' + (APP.shift.savedAt ? ' ' + APP.shift.savedAt : '') + ' · ใบสั่ง ' + (APP.shift.rxTotal != null ? APP.shift.rxTotal : '?')) +
     ckRow('แจ้งขาดจากพยาบาล', 'เคลียร์ครบ') +
-    ckRow('ยาหมดอายุ', 'ถอดออกครบ');
+    ckRow('ยาหมดอายุ', st.held ? 'ยังอยู่บนรถ ' + st.held + ' รายการ (รับทราบแล้ว)' : 'ถอดออกครบ');
   if (await confirmSheet({ title: 'ปิดเวรและออกจากระบบ?', sub: 'ตรวจสรุปก่อนส่งต่อเวร', body: body, ok: 'ปิดเวร' })) doLogout(true);
 }
 function ckRow(t, l) { return '<div class="ck"><span class="ic" style="background:var(--ink);color:#fff">' + svg('tick', 16, 'currentColor', 2.4) + '</span><span><span style="display:block;font-size:15px;font-weight:600">' + esc(t) + '</span><span class="lbl">' + esc(l) + '</span></span></div>'; }
@@ -947,7 +1014,7 @@ function ccVisible(d) {
   switch (CC.filter) {
     case 'need': return needsAction(d);
     case 'nurse': return f.nurse;
-    case 'exp': return f.expired || f.near;
+    case 'exp': return f.expired || f.near || f.held;
     case 'done': return f.done;
     default: return true;
   }
@@ -955,7 +1022,7 @@ function ccVisible(d) {
 function renderCart() {
   const cnt = {
     need: APP.drugs.filter(needsAction).length, nurse: APP.drugs.filter(d => flags(d).nurse).length,
-    exp: APP.drugs.filter(d => { const f = flags(d); return f.expired || f.near; }).length,
+    exp: APP.drugs.filter(d => { const f = flags(d); return f.expired || f.near || f.held; }).length,
     done: Object.keys(CC.done).length, all: APP.drugs.length,
   };
   const s = cartStats();
@@ -1017,13 +1084,15 @@ async function ccLoad(id) {
     CC.lots[id] = lots;
     lots.forEach(l => {
       if (st.counts[l.exp] == null) st.counts[l.exp] = l.avail;
-      if (st.wd[l.exp] == null && daysBetween(bkkToday(), l.exp) < 0) st.wd[l.exp] = true;   // v2.3: ล็อตหมดอายุแล้ว → ตั้งเป็นถอนออกทั้งล็อต (กดยกเลิกได้)
+      if (st.wd[l.exp] == null && daysBetween(bkkToday(), l.exp) < 0 && !isAcked(id, l.exp)) st.wd[l.exp] = true;   // v2.3: ล็อตหมดอายุแล้ว → ตั้งเป็นถอนออกทั้งล็อต (กดยกเลิกได้)
     });
+    if (st.wait == null) st.wait = isWaiting(drugById(id));
     st.loaded = true; st.err = null;
   } catch (e) { st.err = e.message; }
   st.loading = false;
   if (APP.page === 'cart' && CC.open === id) renderCartList();
 }
+function isAcked(id, exp) { const d = drugById(id); return !!d && d.lots.some(l => l.exp_date === exp && l.ack); }
 /* ล็อตที่ RESTOCK เข้ารถครั้งล่าสุด (ไม่นับล็อตที่กำลังถอน) · ไม่มีข้อมูลเวลา → EXP ไกลสุด */
 function ccLatestLot(id) {
   const today = bkkToday();
@@ -1050,12 +1119,13 @@ function ccCalc(id) {
   const out = disp + wd;
   const after = Math.max(0, d.cur - out);
   const suggested = Math.max(0, d.target - after);
-  const refill = st.refill == null ? suggested : st.refill;
+  const refill = st.refill == null ? (st.wait ? 0 : suggested) : st.refill;
+  const wait = !!st.wait && after + refill < d.target;   // ยังไม่มียามาเติม → ปิดเวรได้
   const latest = ccLatestLot(id);
   const mode = latest ? st.mode : 'other';
   const parsed = mode === 'other' ? parseExpInput(st.expRaw, bkkToday()) : null;
   const refillExp = mode === 'latest' ? (latest && latest.exp) : (parsed && parsed.ok ? parsed.iso : '');
-  return { d: d, disp: disp, wd: wd, out: out, after: after, suggested: suggested, refill: refill, latest: latest, mode: mode, parsed: parsed, refillExp: refillExp, dispItems: dispItems, wdItems: wdItems, needWhy: needWhy };
+  return { d: d, wait: wait, short: d.target - after - refill, disp: disp, wd: wd, out: out, after: after, suggested: suggested, refill: refill, latest: latest, mode: mode, parsed: parsed, refillExp: refillExp, dispItems: dispItems, wdItems: wdItems, needWhy: needWhy };
 }
 function ccCardOpen(d) {
   const st = CC.st[d.id] || {};
@@ -1076,21 +1146,21 @@ function ccCardOpen(d) {
     const miss = l.avail - cnt;
     const days = daysBetween(bkkToday(), l.exp);
     const wdOn = !!st.wd[l.exp], near = days <= EXP_WHY_DAYS, why = (st.why || {})[l.exp];
-    const expTag = days < 0 ? ' <span class="lbl" style="color:var(--red);font-weight:600">หมดอายุแล้ว</span>' : days < 7 ? ' <span class="lbl" style="color:var(--red);font-weight:600">อีก ' + days + ' วัน</span>' : '';
-    const tag = expTag + (wdOn ? '<br><span style="font-size:13px;color:var(--sub)">ถอนออก ' + cnt + '</span>'
+    const expTag = days < 0 ? ' <span class="lbl" style="color:var(--red);font-weight:600">หมดอายุแล้ว</span>' : days < 7 ? ' <span class="lbl" style="color:var(--red);font-weight:600">' + (days ? 'อีก ' + days + ' วัน' : 'หมดวันนี้') + '</span>' : '';
+    const tag = expTag + (wdOn ? '<br><span style="font-size:13px;color:var(--sub)">ถอนออก ' + cnt + (miss > 0 ? ' · <span style="color:var(--red);font-weight:600">ขาด ' + miss + '</span>' : '') + '</span>'
       : miss > 0 ? (near && why === 'wd' ? '<br><span style="font-size:13px;color:var(--sub)">ถอนออก ' + miss + ' (หมดอายุ)</span>' : '<br><span style="font-size:13px;color:var(--red);font-weight:600">ขาด ' + miss + '</span>') : '');
-    const canWd = wdOn || days < 30;
     h += '<div class="lotr' + (wdOn ? ' wd' : miss > 0 ? ' miss' : '') + '"><span class="grow"><span class="nm expd" style="font-size:15px">EXP ' + esc(expFull(l.exp)) + '</span>' + tag +
-      (canWd ? (wdOn ? ' · ' : '<br>') + '<button class="lnk muted" type="button" style="font-size:12px;min-height:28px" onclick="ccWd(\'' + id + '\',\'' + l.exp + '\')">' + (wdOn ? 'ยกเลิก' : 'ถอนล็อตนี้') + '</button>' : '') + '</span>' +
+      '<br><button class="go2 lwd" type="button" onclick="ccWd(\'' + id + '\',\'' + l.exp + '\')">' + (wdOn ? 'ยกเลิกถอน' : 'ถอนล็อตนี้') + '</button></span>' +
       qtyCtl(cnt, "ccCount('" + id + "','" + l.exp + "',-1)", "ccCount('" + id + "','" + l.exp + "',1)", { min: 0, max: l.avail, unit: '/ ' + l.avail }) + '</div>';
     if (miss > 0 && near) h += '<div class="why" id="why-' + id + '-' + l.exp + '"><span class="lbl"' + (why ? '' : ' style="color:var(--red);font-weight:600"') + '>ล็อตนี้' + (days < 0 ? 'หมดอายุแล้ว' : 'ใกล้หมดอายุ') + ' — ' + miss + ' ' + esc(d.unit) + ' ที่ไม่อยู่ในรถ เพราะ</span>' +
       '<div class="seg" role="group"><button class="sg' + (why === 'disp' ? ' on' : '') + '" type="button" aria-pressed="' + (why === 'disp') + '" onclick="ccWhy(\'' + id + '\',\'' + l.exp + '\',\'disp\')">จ่ายผู้ป่วย</button>' +
       '<button class="sg' + (why === 'wd' ? ' on' : '') + '" type="button" aria-pressed="' + (why === 'wd') + '" onclick="ccWhy(\'' + id + '\',\'' + l.exp + '\',\'wd\')">ทิ้ง/ถอน (หมดอายุ)</button></div></div>';
   });
   h += '</div>';
+  if (lots.length > 1 && lots.some(l => !st.wd[l.exp])) h += '<button class="btn2" type="button" onclick="ccWdAll(\'' + id + '\')">ถอนทุกล็อต เปลี่ยนเป็นล็อตใหม่</button>';
 
   /* เติมกลับ: แสดงทันทีเมื่อมีของออก/ต้องเติม — จำนวน + ล็อต + EXP แก้ได้เลย ไม่ต้องกด "แก้" */
-  if (c.refill > 0 || c.out > 0 || st.refill != null) {
+  if (c.refill > 0 || c.out > 0 || c.suggested > 0 || st.refill != null) {
     const afterN = c.after + c.refill;
     h += '<div style="border-top:1px solid #eef0f3;padding-top:10px;display:flex;flex-direction:column;gap:10px">' +
       '<div class="row"><span class="grow"><b style="font-size:14px">เติมกลับ</b>' +
@@ -1104,6 +1174,7 @@ function ccCardOpen(d) {
         expField('cc-exp-' + id, st.expRaw, "ccExp.bind(null,'" + id + "')") + '</div>' +
         '<div id="cc-expout-' + id + '">' + ccExpOut(c.parsed) + '</div></div>';
     }
+    if (c.short > 0 || c.suggested > 0) h += '<label class="check"><input type="checkbox"' + (c.wait ? ' checked' : '') + ' onchange="ccWait(\'' + id + '\',this.checked)"><span><b>ยังไม่มียามาเติม (รอยา)</b><br><span class="lbl">ปิดเวรได้ · ขึ้นเตือนที่หน้าเวรนี้จนกว่าจะเติมครบ</span></span></label>';
     h += '</div>';
   }
 
@@ -1131,17 +1202,21 @@ function ccBlocked(c) {
   return false;
 }
 function ccSaveLabel(c) {
+  if (!c.out && !c.refill && c.wait) return 'บันทึก · รอยา ' + c.short;
   if (!c.out && !c.refill) return pendingFor(c.d.id).length ? 'ตรวจแล้ว ของครบ' : 'ตรวจแล้ว ครบ';
   const parts = [];
   if (c.disp) parts.push('ขาด ' + c.disp);
   if (c.wd) parts.push('ถอน ' + c.wd);
   if (c.refill) parts.push('เติม ' + c.refill);
+  if (c.wait) parts.push('รอยา ' + c.short);
   return 'บันทึก · ' + parts.join(' · ');
 }
 function ccCount(id, exp, delta) { const st = CC.st[id]; const l = (CC.lots[id] || []).find(x => x.exp === exp); if (!l) return; st.counts[exp] = Math.min(l.avail, Math.max(0, num(st.counts[exp]) + delta)); st.refill = null; renderCartList(); }
 function ccWhy(id, exp, v) { const st = CC.st[id]; st.why = st.why || {}; st.why[exp] = v; st.refill = null; renderCartList(); }
 function ccWd(id, exp) { const st = CC.st[id]; st.wd[exp] = !st.wd[exp]; st.refill = null; renderCartList(); }
-function ccRefill(id, delta) { const st = CC.st[id]; const c = ccCalc(id); st.refill = Math.max(0, c.refill + delta); renderCartList(); }
+function ccRefill(id, delta) { const st = CC.st[id]; const c = ccCalc(id); st.refill = Math.max(0, c.refill + delta); if (c.after + st.refill >= c.d.target) st.wait = false; renderCartList(); }
+function ccWait(id, on) { const st = CC.st[id], c = ccCalc(id); st.wait = on; st.refill = on ? (c.after + c.refill >= c.d.target ? 0 : c.refill) : null; renderCartList(); }
+function ccWdAll(id) { const st = CC.st[id]; (CC.lots[id] || []).forEach(l => { st.wd[l.exp] = true; }); st.refill = null; renderCartList(); }
 function ccMode(id, m) { CC.st[id].mode = m; renderCartList(); if (m === 'other') setTimeout(() => { const i = $('cc-exp-' + id); if (i) i.focus(); }, 30); }
 function ccExp(id, v) {
   CC.st[id].expRaw = v;
@@ -1164,11 +1239,15 @@ async function ccSave(id, btn) {
     for (const it of c.dispItems) { const r = await api('saveDispense', { pharmacistName: who, drug_id: id, qty_dispensed: it.qty, exp_date: it.exp, purpose: it.real ? 'ใช้จริง (ล็อตใกล้หมดอายุ)' : '', rx_number: '' }); log('DISPENSE', it.qty, it.exp, r); wrote++; }
     for (const it of c.wdItems) { const r = await api('saveWithdraw', { pharmacistName: who, drug_id: id, qty_withdrawn: it.qty, exp_date: it.exp }); log('WITHDRAW', it.qty, it.exp, r); wrote++; }
     if (c.refill > 0) { const r = await api('saveRestock', { pharmacistName: who, drug_id: id, qty_added: c.refill, lot_number: '', exp_date: c.refillExp }); log('RESTOCK', c.refill, c.refillExp, r); wrote++; }
+    if (c.wait || (d.waiting && c.short > 0)) {   // จำว่ารอยา / ยกเลิกรอยา (เติมครบ = เซิร์ฟเวอร์ล้างให้เอง)
+      const r = await api('setWaiting', { drug_id: id, on: c.wait, short_qty: c.short, pharmacist_name: who });
+      if (!(r && r.success)) throw new Error((r && r.message) || 'บันทึก "รอยา" ไม่สำเร็จ');
+    }
     if (!wrote) {   // ไม่มีการเคลื่อนไหว — ถ้ามีแจ้งขาดค้าง ปิดเป็น "ตรวจแล้ว ของครบ"
       for (const p of pendingFor(id)) await api('ackNurseAlert', { drug_id: id, nurse_shift_id: p.shift_id, pharmacist_name: who, resolution: 'verified', note: 'ตรวจในหน้าตรวจ/เติม v2' });
     }
     const parts = [];
-    if (c.disp) parts.push('ขาด ' + c.disp); if (c.wd) parts.push('ถอน ' + c.wd); if (c.refill) parts.push('เติม ' + c.refill + (c.refillExp ? ' (EXP ' + expFull(c.refillExp) + ')' : ''));
+    if (c.disp) parts.push('ขาด ' + c.disp); if (c.wd) parts.push('ถอน ' + c.wd); if (c.refill) parts.push('เติม ' + c.refill + (c.refillExp ? ' (EXP ' + expFull(c.refillExp) + ')' : '')); if (c.wait) parts.push('รอยา ' + c.short);
     CC.done[id] = { line: parts.length ? parts.join(' · ') : 'ตรวจแล้ว ครบ', at: bkkTime() };
     delete CC.st[id]; delete CC.lots[id];
     CC.open = null;
@@ -1375,12 +1454,12 @@ async function confirmCartCheck(btn) {
   const done = Object.keys(CC.done).length;
   const s = cartStats();
   const body = '<div class="ck"><span class="ic" style="background:var(--grn-bg);color:var(--grn)">' + svg('tick', 16, 'currentColor', 2.4) + '</span><span><b>บันทึกแล้ว ' + done + ' รายการ</b><br><span class="lbl">ยาที่ไม่ได้แตะ = ตรวจแล้วครบ</span></span></div>' +
-    (s.low ? '<div class="note warn">ยังเติมไม่ครบ ' + s.low + ' รายการ — ยืนยันได้ แต่ยังปิดเวรไม่ได้จนกว่าจะเติมครบ</div>' : '<div class="note ok">' + svg('tick', 16, 'currentColor', 2.4) + 'เติมครบทุกรายการ</div>') +
+    (s.low ? '<div class="note warn">ยังเติมไม่ครบ ' + s.low + ' รายการ — ยืนยันได้ แต่ยังปิดเวรไม่ได้ · ถ้ายาขาดคลัง เปิดยาตัวนั้นแล้วติ๊ก "รอยา"</div>' : '<div class="note ok">' + svg('tick', 16, 'currentColor', 2.4) + (s.wait ? 'รอยา ' + s.wait + ' รายการ · ที่เหลือเติมครบ' : 'เติมครบทุกรายการ') + '</div>') +
     (s.pending ? '<div class="note warn">ยังมีแจ้งขาดจากพยาบาลค้าง ' + s.pending + ' รายการ</div>' : '');
   if (!(await confirmSheet({ title: 'ยืนยันการตรวจ / เติมรถ?', body: body, ok: 'ยืนยัน → ไปบันทึกเวร' }))) return;
   setBusy(btn, true);
   try {
-    await api('submitCartCheck', { pharmacist: APP.user, done_cnt: done, low_cnt: s.low, total_cnt: s.total });
+    await api('submitCartCheck', { pharmacist: APP.user, done_cnt: done, low_cnt: s.low + s.wait, total_cnt: s.total });
     APP.shift.cartSubmitted = true;
     APP.shift.cartSummary = { done: done, low: s.low, total: s.total, time: bkkTime() };
     toast('ยืนยันการตรวจรถแล้ว');
@@ -1744,8 +1823,8 @@ function stkHist(d) {
 function stkPill(d) {
   const f = flags(d);
   if (f.near && !f.nurse && !f.empty && d.status !== 'danger' && d.status !== 'critical') {
-    const n = daysBetween(bkkToday(), d.exp);
-    return '<span class="expp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>EXP ' + esc(expShort(d.exp)) + '<i>' + (n <= 0 ? 'หมดวันนี้' : 'อีก ' + n + ' วัน') + '</i></span>';
+    const n = daysBetween(bkkToday(), d.aexp);
+    return '<span class="expp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>EXP ' + esc(expShort(d.aexp)) + '<i>' + (n <= 0 ? 'หมดวันนี้' : 'อีก ' + n + ' วัน') + '</i></span>';
   }
   return statusPill(d, { ignoreDone: true });
 }
@@ -1767,9 +1846,9 @@ function stkMatch(d) {
   const f = flags(d);
   if (STK.q && !String(d.name).toLowerCase().includes(STK.q.toLowerCase())) return false;
   switch (STK.filter) {
-    case 'expired': return f.expired;
+    case 'expired': return f.expired || f.held;
     case 'near': return f.near;
-    case 'low': return f.low;
+    case 'low': return f.low || f.wait;
     case 'had': return d.had;
     case 'fridge': return d.location === FRIDGE;
     case 'old': return !!STK.recent && !STK.recent.has(d.id);
@@ -1778,8 +1857,8 @@ function stkMatch(d) {
 }
 function renderStock() {
   const D = APP.drugs, c = {
-    all: D.length, expired: D.filter(d => flags(d).expired).length, near: D.filter(d => flags(d).near).length,
-    low: D.filter(d => flags(d).low).length, had: D.filter(d => d.had).length, fridge: D.filter(d => d.location === FRIDGE).length,
+    all: D.length, expired: D.filter(d => flags(d).expired || flags(d).held).length, near: D.filter(d => flags(d).near).length,
+    low: D.filter(d => flags(d).low || flags(d).wait).length, had: D.filter(d => d.had).length, fridge: D.filter(d => d.location === FRIDGE).length,
     old: STK.recent ? D.filter(d => !STK.recent.has(d.id)).length : '…',
   };
   stkLoadRecent();
@@ -1933,7 +2012,7 @@ function renderNurse() {
     s.drugs.forEach(d => {
       const st = NC.status[d.id];
       h += '<div class="nrow' + (st ? ' ' + st : '') + '"><div class="row">' +
-        '<span class="grow"><span class="nm">' + esc(d.name) + '</span>' + hadTag(d) + '<br>' + locPill(d, false) + '<span class="lbl" style="display:block;margin-top:2px">ควรมี ' + d.target + ' ' + esc(d.unit) + (d.pack_size ? ' (' + d.target * d.pack_size + ' เม็ด)' : '') + '</span></span>' +
+        '<span class="grow"><span class="nm">' + esc(d.name) + '</span>' + hadTag(d) + '<br>' + locPill(d, false) + '<span class="lbl" style="display:block;margin-top:2px">' + (isWaiting(d) ? '<b style="color:var(--ink)">รอยาอีก ' + (d.target - d.cur) + ' · เภสัชทราบแล้ว</b><br>ตอนนี้ควรมี ' + d.cur : 'ควรมี ' + d.target) + ' ' + esc(d.unit) + (d.pack_size ? ' (' + d.target * d.pack_size + ' เม็ด)' : '') + '</span></span>' +
         '<button class="okb' + (st === 'ok' ? ' on' : '') + '" type="button" aria-pressed="' + (st === 'ok') + '" onclick="ncSet(\'' + d.id + '\',\'ok\')">ครบ</button>' +
         '<button class="msb' + (st === 'miss' ? ' on' : '') + '" type="button" aria-pressed="' + (st === 'miss') + '" onclick="ncSet(\'' + d.id + '\',\'miss\')">ขาด</button></div>' +
         (st === 'miss' ? '<div class="row"><span class="lbl grow">ขาดกี่ ' + esc(d.unit) + '</span>' + qtyCtl(NC.qty[d.id] || 1, "ncQty('" + d.id + "',-1)", "ncQty('" + d.id + "',1)", { min: 1, max: Math.max(1, d.target) }) + '</div>' +
