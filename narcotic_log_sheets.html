@@ -236,6 +236,79 @@ input:focus, select:focus, textarea:focus {
   .drug-row-grid { grid-template-columns: 1fr; }
 }
 
+/* ── ฟอร์มจ่ายยา 3 กล่อง ── */
+#panel-form { max-width: 860px; margin: 0 auto; }
+.when-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 16px; color: var(--gray-600); margin-bottom: 12px; padding: 0 4px; }
+.when-row b { color: var(--gray-900); }
+.link-btn { background: none; border: none; min-height: 44px; padding: 0 10px; margin: 0 -10px; font-size: 15px; font-weight: 700; color: #0F766E; cursor: pointer; border-radius: 8px; }
+.link-btn:hover { background: var(--teal-light); }
+.step-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--r-xl); padding: 20px 22px; margin-bottom: 14px; box-shadow: var(--shadow); outline: 2px solid transparent; outline-offset: -1px; transition: box-shadow .15s, outline-color .15s; }
+.step-card.on { outline-color: var(--teal); box-shadow: 0 8px 24px rgba(11,31,58,.10); }
+.step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.step-num { width: 32px; height: 32px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; background: var(--gray-200); color: var(--gray-700); }
+.step-card.on .step-num { background: var(--navy); color: white; }
+.step-card.done .step-num { background: var(--teal); color: white; }
+.step-head h2 { font-size: 20px; font-weight: 700; color: var(--navy); }
+.step-card .field + .field, .step-card .form-grid + .field { margin-top: 0; }
+#form-steps input, #form-steps select { height: 50px; font-size: 17px; border-color: var(--gray-300); }
+#form-steps .f-qty { font-size: 21px; font-weight: 700; }
+#form-steps .form-grid { grid-template-columns: 1fr 2fr; margin-bottom: 14px; }
+#form-steps .drug-row { border: none; border-radius: 0; padding: 0; background: none; }
+#form-steps .drug-row + .drug-row { border-top: 1px solid var(--gray-200); padding-top: 14px; }
+#form-steps .drug-row-num { font-size: 14px; letter-spacing: 0; }
+#form-steps .btn-remove-row { width: 36px; height: 36px; color: var(--gray-600); }
+#form-steps .single-row .drug-row-header { display: none; }
+#form-steps .btn-add-row { width: auto; padding: 0 16px; margin-bottom: 0; border-color: var(--gray-400); color: #0F766E; }
+#form-steps label { line-height: 24px; }
+/* รูปแบบยา: สีเดียวกันทั้งใน dropdown และหน้าสรุป */
+/* สีสดโทนเว็บ (Cheese เลือก): ยาฉีดเขียว ยาเม็ดฟ้าอ่อน ยาน้ำเหลือง แผ่นแปะกรมท่า */
+[data-form=inj] { --f: white; --t: #0B7F75; --s: var(--gray-600); } [data-form=tab] { --f: #0B1F3A; --t: #DCE6F2; --s: var(--gray-600); } [data-form=syr] { --f: #3D2A00; --t: #FFC94D; --s: #7A5200; } [data-form=patch] { --f: white; --t: #2563C9; --s: var(--gray-600); }
+.dd { position: relative; }
+.dd-btn { width: 100%; min-height: 50px; padding: 6px 40px 6px 14px; border: 1.5px solid var(--gray-300); border-radius: var(--r); background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; font-size: 17px; color: var(--gray-900); text-align: left; cursor: pointer; }
+.dd-btn.empty { color: var(--gray-500); }
+.dd-btn[aria-expanded=true] { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,.12); }
+.dd-list { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: calc(150% + 12px); background: white; border: 1px solid var(--gray-300); border-radius: var(--r-lg); box-shadow: 0 16px 40px rgba(11,31,58,.22); padding: 8px 20px; }
+.dd-group { display: grid; grid-template-columns: 86px 1fr; gap: 12px; align-items: center; padding: 12px 0; }
+.dd-group + .dd-group { border-top: 1px solid var(--gray-200); }
+.dd-group .form-tag { margin: 0; font-size: 15px; padding: 4px 0; text-align: center; }
+.dd-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.dd-opt { min-width: 92px; min-height: 54px; padding: 6px 13px; border: 1.5px solid var(--gray-300); border-radius: 10px; background: white; text-align: left; cursor: pointer; line-height: 1.3; }
+.dd-opt b { display: block; font-size: 17px; font-weight: 700; color: var(--gray-900); }
+.dd-opt span { font-size: 14px; font-weight: 500; color: var(--s); }
+.dd-opt:hover, .dd-opt:focus-visible { border-color: var(--navy); background: var(--gray-100); outline: none; }
+.dd-opt[aria-selected=true] { border-color: var(--navy); background: var(--gray-100); box-shadow: inset 0 0 0 1px var(--navy); }
+.rel-tag { display: inline-block; font-style: normal; font-size: 14px; line-height: 1.4; font-weight: 700; padding: 1px 7px; border-radius: 5px; margin: 0 2px; vertical-align: 1px; }
+.rel-tag.ir { background: white; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.rel-tag.sr { background: #C0392B; color: white; }
+.form-tag { display: inline-block; background: var(--t); color: var(--f); font-size: 14px; font-weight: 700; padding: 2px 12px; border-radius: 999px; margin-left: 8px; vertical-align: 2px; white-space: nowrap; }
+#form-steps .date-th { position: relative; }
+#form-steps #f-date-th { padding-right: 52px; }
+#form-steps #f-date { position: absolute; right: 0; bottom: 0; width: 46px; height: 1px; min-width: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.date-th button { position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; border: none; border-radius: 6px; background: none; color: var(--gray-600); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.date-th button:hover { background: var(--teal-light); color: #0F766E; }
+#form-steps [hidden] { display: none !important; }
+#form-steps .bad { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,.12); }
+.field-err { font-size: 14px; font-weight: 600; color: var(--red); }
+/* หน้าสรุปก่อนบันทึก */
+#confirm-dlg { margin: auto; border: none; border-radius: var(--r-xl); padding: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--gray-800); box-shadow: 0 20px 60px rgba(11,31,58,.35); outline: none; }
+#confirm-dlg::backdrop { background: rgba(11,31,58,.55); }
+#confirm-dlg h2 { background: var(--navy); color: white; font-size: 19px; padding: 16px 22px; }
+.cf-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+.cf-k { font-size: 14px; color: var(--gray-500); }
+.cf-v { font-size: 17px; font-weight: 700; color: var(--gray-900); overflow-wrap: anywhere; }
+.cf-drugs { background: var(--teal-light); border-radius: var(--r-lg); padding: 4px 16px; }
+.cf-drug { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 18px; font-weight: 700; color: var(--navy); }
+.cf-drug + .cf-drug { border-top: 1px solid #CCEBE6; }
+.cf-drug b { font-size: 27px; line-height: 1.2; color: #0F766E; white-space: nowrap; }
+.cf-warn { background: var(--amber-light); color: #92400E; border-radius: var(--r); padding: 10px 14px; font-size: 15px; font-weight: 600; }
+.cf-warn.err { background: var(--red-light); color: #B91C1C; }
+.cf-warn:empty { display: none; }
+.cf-btns { position: sticky; bottom: 0; background: white; border-top: 1px solid var(--gray-200); padding: 14px 22px; display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+.cf-btns button { min-height: 52px; border-radius: var(--r-lg); font-size: 17px; font-weight: 700; cursor: pointer; border: 1.5px solid var(--gray-300); background: white; color: var(--gray-700); }
+.cf-btns #cf-ok { background: var(--navy); border-color: var(--navy); color: white; }
+.cf-btns button:disabled { opacity: .6; cursor: default; }
+#panel-form button:focus-visible, #confirm-dlg button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
 /* Submit */
 .btn-submit {
   width: 100%;
@@ -621,6 +694,12 @@ tr:last-child td { border-bottom: none; }
 
   /* Form */
   .form-grid { grid-template-columns: 1fr; }
+  #form-steps .form-grid { grid-template-columns: 1fr; }
+  .step-card { padding: 18px 16px; }
+  .dd-list { width: 100%; padding: 6px 14px; max-height: 70vh; overflow-y: auto; overscroll-behavior: contain; }
+  .dd-group { grid-template-columns: 1fr; gap: 8px; }
+  .dd-group .form-tag { justify-self: start; padding: 3px 14px; }
+  .dd-opt { padding: 6px 11px; min-width: 84px; }
   .form-grid-3 { grid-template-columns: 1fr 1fr; }
 
   /* Log table — scroll horizontally */
@@ -755,88 +834,37 @@ tr:last-child td { border-bottom: none; }
         บันทึกการจ่ายยาเรียบร้อยแล้ว
       </div>
 
-      <div class="form-card">
-        <div class="form-section-title">ข้อมูลการจ่ายยา</div>
-        <div class="form-grid" style="margin-bottom:14px;">
-          <div class="field">
-            <label for="f-date">วันที่<span class="req">*</span></label>
-            <input type="date" id="f-date">
-          </div>
-          <div class="field">
-            <label for="f-time">เวลา<span class="req">*</span></label>
-            <input type="time" id="f-time">
+      <div id="form-steps">
+        <div class="when-row">
+          <span id="when-text"></span>
+          <button type="button" class="link-btn" id="when-btn" onclick="editWhen()">แก้วันเวลา</button>
+        </div>
+        <div class="step-card" id="when-edit" hidden>
+          <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:0;">
+            <div class="field"><label for="f-date-th">วันที่</label><div class="date-th"><input type="text" id="f-date-th" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><input type="date" id="f-date" tabindex="-1" aria-hidden="true"><button type="button" onclick="pickDate()" aria-label="เลือกจากปฏิทิน"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div>
+            <div class="field"><label for="f-time">เวลา</label><input type="time" id="f-time"></div>
           </div>
         </div>
-
-        <div class="form-grid" style="margin-bottom:14px;">
-          <div class="field">
-            <label for="f-hn">HN<span class="req">*</span></label>
-            <input type="text" id="f-hn" placeholder="เช่น 00005">
+        <section class="step-card" id="step-pt">
+          <div class="step-head"><div class="step-num" data-n="1">1</div><h2>คนไข้</h2></div>
+          <div class="form-grid">
+            <div class="field"><label for="f-hn">HN</label><input type="text" id="f-hn" autocomplete="off"></div>
+            <div class="field"><label for="f-patient">ชื่อ-นามสกุล</label><input type="text" id="f-patient" autocomplete="off"></div>
           </div>
-          <div class="field">
-            <label for="f-patient">ชื่อ-นามสกุลผู้ป่วย<span class="req">*</span></label>
-            <input type="text" id="f-patient" placeholder="เช่น นาย ก. ใจดี">
-          </div>
-        </div>
-
-        <div class="field" style="margin-bottom:14px;">
-          <label for="f-pid">เลขบัตรประชาชน 13 หลัก<span class="req">*</span></label>
+          <div class="field"><label for="f-pid">เลขบัตรประชาชน 13 หลัก</label>
           <input type="text" id="f-pid" placeholder="x-xxxx-xxxxx-xx-x" maxlength="17" inputmode="numeric"
             oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,13); validatePID()"
             onpaste="setTimeout(()=>{this.value=this.value.replace(/[^0-9]/g,'').slice(0,13);validatePID();},0)">
-          <div id="pid-hint" style="font-size:12px;margin-top:3px;"></div>
-        </div>
-
-        <div class="form-section-title" style="margin-top:2px;">รายการยา <span style="text-transform:none;font-weight:500;color:var(--gray-400);">(เพิ่มได้หลายรายการ)</span></div>
-        <div class="drug-rows-container single-row" id="drug-rows-container"></div>
-        <button class="btn-add-row" type="button" onclick="addDrugRow()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          เพิ่มรายการยา
-        </button>
-
-        <template id="drug-row-tpl">
-          <div class="drug-row">
-            <div class="drug-row-header">
-              <span class="drug-row-num">ยา #1</span>
-              <button type="button" class="btn-remove-row" onclick="removeDrugRow(this)" title="ลบรายการนี้" aria-label="ลบรายการนี้">×</button>
-            </div>
-            <div class="drug-row-grid">
-              <div class="field">
-                <label>ชื่อยา<span class="req">*</span></label>
-                <select class="f-drug" onchange="updateRowUnit(this)">
-                  <option value="">— เลือกยา —</option>
-                  <optgroup label="Opioid Analgesics">
-                    <option value="Morphine inj" data-unit="amp" data-cat="opioid">Morphine inj</option>
-                    <option value="Pethidine inj" data-unit="amp" data-cat="opioid">Pethidine inj</option>
-                    <option value="Fentanyl inj" data-unit="amp" data-cat="opioid">Fentanyl inj</option>
-                    <option value="Fentanyl patch" data-unit="patch" data-cat="opioid">Fentanyl patch</option>
-                    <option value="MST 10 mg" data-unit="เม็ด" data-cat="opioid">MST 10 mg</option>
-                    <option value="MO IR 10 mg" data-unit="เม็ด" data-cat="opioid">MO IR 10 mg</option>
-                    <option value="Morphine syrup" data-unit="ขวด" data-cat="opioid">Morphine syrup</option>
-                  </optgroup>
-                  <optgroup label="Sedative/Anesthetic">
-                    <option value="Ketamine inj" data-unit="amp" data-cat="sedative">Ketamine inj</option>
-                    <option value="Midazolam inj" data-unit="amp" data-cat="sedative">Midazolam inj</option>
-                  </optgroup>
-                  <optgroup label="Stimulant">
-                    <option value="Methylphenidate tab" data-unit="เม็ด" data-cat="stimulant">Methylphenidate tab</option>
-                  </optgroup>
-                  <optgroup label="Decongestant">
-                    <option value="Pseudoephedrine 60 mg tab" data-unit="เม็ด" data-cat="decongestant">Pseudoephedrine 60 mg tab</option>
-                  </optgroup>
-                </select>
-              </div>
-              <div class="field">
-                <label>จำนวน<span class="req">*</span></label>
-                <input type="number" class="f-qty" placeholder="0" min="0.1" step="any">
-                <div class="drug-unit f-unit-hint"></div>
-              </div>
-            </div>
-          </div>
-        </template>
-
-        <div class="field" style="margin-bottom:14px;">
-          <label for="f-pharmacist">ชื่อผู้จ่ายยา<span class="req">*</span></label>
+          <div id="pid-hint" style="font-size:12px;margin-top:3px;"></div></div>
+        </section>
+        <section class="step-card" id="step-drug">
+          <div class="step-head"><div class="step-num" data-n="2">2</div><h2>ยาที่จ่าย</h2></div>
+          <div class="drug-rows-container single-row" id="drug-rows-container"></div>
+          <button class="btn-add-row" type="button" onclick="addDrugRow(true)">+ เพิ่มยาอีกตัว</button>
+        </section>
+        <section class="step-card" id="step-ph">
+          <div class="step-head"><div class="step-num" data-n="3">3</div><h2>ผู้จ่าย</h2></div>
+          <div class="field"><label for="f-pharmacist">ชื่อผู้จ่ายยา</label>
           <select id="f-pharmacist">
             <option value="">— เลือกผู้จ่ายยา —</option>
             <optgroup label="เภสัชกร (ภญ.)">
@@ -852,19 +880,63 @@ tr:last-child td { border-bottom: none; }
               <option>จพ.ธนารักษ์</option>
               <option>จพ.สรัล</option>
             </optgroup>
-          </select>
-        </div>
-
-        <div class="field" style="margin-bottom:20px;">
-          <label for="f-note">หมายเหตุ (ถ้ามี)</label>
-          <textarea id="f-note" placeholder="บันทึกเพิ่มเติม..."></textarea>
-        </div>
-
-        <button class="btn-submit" onclick="submitForm()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v14a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          บันทึกการจ่ายยา
-        </button>
+          </select></div>
+          <button type="button" class="link-btn" id="note-btn" style="margin-top:8px;" onclick="showNote(true)">+ ใส่หมายเหตุ</button>
+          <div class="field" id="note-box" style="margin-top:14px;" hidden><label for="f-note">หมายเหตุ</label><textarea id="f-note" maxlength="500"></textarea></div>
+        </section>
+        <button type="button" class="btn-submit" onclick="submitForm()">บันทึกการจ่ายยา</button>
       </div>
+        <template id="drug-row-tpl">
+          <div class="drug-row">
+            <div class="drug-row-header">
+              <span class="drug-row-num">ยา #1</span>
+              <button type="button" class="btn-remove-row" onclick="removeDrugRow(this)" title="ลบรายการนี้" aria-label="ลบรายการนี้">×</button>
+            </div>
+            <div class="drug-row-grid">
+              <div class="field">
+                <label>ชื่อยา</label>
+                <div class="dd">
+                <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDD(this)"></button>
+                <div class="dd-list" role="listbox" hidden></div>
+                </div>
+                <select class="f-drug" hidden>
+                  <option value="">— เลือกยา —</option>
+                  <optgroup label="ยาฉีด" data-form="inj">
+                    <option value="Fentanyl inj" data-unit="amp" data-cat="opioid">Fentanyl inj</option>
+                    <option value="Ketamine inj" data-unit="amp" data-cat="sedative">Ketamine inj</option>
+                    <option value="Midazolam inj" data-unit="amp" data-cat="sedative">Midazolam inj</option>
+                    <option value="Morphine inj" data-unit="amp" data-cat="opioid">Morphine inj</option>
+                    <option value="Pethidine inj" data-unit="amp" data-cat="opioid">Pethidine inj</option>
+                  </optgroup>
+                  <optgroup label="ยาเม็ด" data-form="tab">
+                    <option value="Methylphenidate tab" data-unit="เม็ด" data-cat="stimulant">Methylphenidate tab</option>
+                    <option value="MO IR 10 mg" data-unit="เม็ด" data-cat="opioid">MO IR 10 mg</option>
+                    <option value="MST 10 mg" data-unit="เม็ด" data-cat="opioid">MST 10 mg</option>
+                    <option value="Pseudoephedrine 60 mg tab" data-unit="เม็ด" data-cat="decongestant">Pseudoephedrine 60 mg tab</option>
+                  </optgroup>
+                  <optgroup label="ยาน้ำ" data-form="syr">
+                    <option value="Morphine syrup" data-unit="ขวด" data-cat="opioid">Morphine syrup</option>
+                  </optgroup>
+                  <optgroup label="แผ่นแปะ" data-form="patch">
+                    <option value="Fentanyl patch" data-unit="patch" data-cat="opioid">Fentanyl patch</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="field">
+                <label>จำนวน<span class="f-unit-hint"></span></label>
+                <input type="number" class="f-qty" placeholder="0" min="0.1" step="any">
+              </div>
+            </div>
+          </div>
+        </template>
+      <dialog id="confirm-dlg" aria-labelledby="cf-title" tabindex="-1">
+        <h2 id="cf-title">ตรวจก่อนบันทึก</h2>
+        <div class="cf-body" id="cf-body"></div>
+        <div class="cf-btns">
+          <button type="button" id="cf-back" onclick="closeConfirm()">กลับไปแก้</button>
+          <button type="button" id="cf-ok" onclick="confirmSave()">ยืนยันบันทึก</button>
+        </div>
+      </dialog>
     </div>
 
     <!-- ═══ LOG PANEL ═══ -->
@@ -1400,7 +1472,7 @@ function showStatus(msg, type) {
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'status-bar';
-    bar.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:8px;font-size:13px;font-family:'Google Sans',sans-serif;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15);transition:opacity 0.3s;";
+    bar.style.cssText = "pointer-events:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:8px;font-size:13px;font-family:'Google Sans',sans-serif;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15);transition:opacity 0.3s;";
     document.body.appendChild(bar);
   }
   const colors = { loading:'#1E3A5F', error:'#DC2626', success:'#16A34A' };
@@ -1621,8 +1693,7 @@ function showLoadError(msg) {
 // ─── Init defaults ───
 window.onload = () => {
   const now = new Date();
-  document.getElementById('f-date').value = toDateStr(now);
-  document.getElementById('f-time').value = toTimeStr(now);
+  initFormSteps();
   // default dashboard: แสดงวันนี้
   document.getElementById('dash-date-from').value = toDateStr(now);
   document.getElementById('dash-date-to').value   = toDateStr(now);
@@ -1658,6 +1729,7 @@ function toTimeStr(d) {
 }
 function updateClock() {
   const n = new Date();
+  if (!whenEdited && document.getElementById('when-edit').hidden) setWhenNow_(n);
   document.getElementById('topbar-clock').textContent = toDateStr(n).split('-').reverse().join('/') + ' · ' + toTimeStr(n);
 }
 
@@ -1687,13 +1759,15 @@ function validatePID() {
   return true;
 }
 // ─── Multi-drug rows helpers ───
-function addDrugRow() {
+function addDrugRow(focus) {
   const tpl = document.getElementById('drug-row-tpl');
   const container = document.getElementById('drug-rows-container');
   if (!tpl || !container) return;
   const clone = tpl.content.firstElementChild.cloneNode(true);
   container.appendChild(clone);
+  paintDD_(clone);
   refreshDrugRows();
+  if (focus === true) clone.querySelector('.dd-btn').focus();
 }
 
 function removeDrugRow(btn) {
@@ -1712,9 +1786,12 @@ function refreshDrugRows() {
   const rows = container.querySelectorAll('.drug-row');
   rows.forEach((r, i) => {
     const numEl = r.querySelector('.drug-row-num');
-    if (numEl) numEl.textContent = 'ยา #' + (i + 1);
+    if (numEl) numEl.textContent = 'ยาตัวที่ ' + (i + 1);
+    r.querySelector('.dd-list').setAttribute('aria-label', 'ชื่อยาตัวที่ ' + (i + 1));
+    r.querySelector('.f-qty').setAttribute('aria-label', 'จำนวนยาตัวที่ ' + (i + 1));
   });
   container.classList.toggle('single-row', rows.length <= 1);
+  updateSteps();
 }
 
 function updateRowUnit(sel) {
@@ -1723,7 +1800,7 @@ function updateRowUnit(sel) {
   const row = sel.closest('.drug-row');
   if (!row) return;
   const hint = row.querySelector('.f-unit-hint');
-  if (hint) hint.textContent = unit ? 'หน่วย: ' + unit : '';
+  if (hint) hint.textContent = unit ? ' (' + unit + ')' : '';
 }
 
 function resetDrugRows() {
@@ -1733,86 +1810,313 @@ function resetDrugRows() {
   addDrugRow();
 }
 
-// ─── Submit (multi-drug per patient) ───
-async function submitForm() {
-  if (!requireAuth()) return;
-  const date = document.getElementById('f-date').value;
-  const time = document.getElementById('f-time').value;
-  const hn = document.getElementById('f-hn').value.trim();
-  const patient = document.getElementById('f-patient').value.trim();
-  const pid = document.getElementById('f-pid').value.trim();
-  const pharmacist = document.getElementById('f-pharmacist').value;
-  const note = document.getElementById('f-note').value.trim();
+// ─── ฟอร์ม 3 กล่อง: วันเวลา / กล่องที่กำลังทำ / ช่องที่ขาด ───
+let whenEdited = false;      // ยังไม่แก้เอง = เดินตามเวลาจริงจนกว่าจะกดบันทึก
+let pendingEntries = null;   // ชุดที่รอยืนยันในหน้าสรุป
+let savingEntries = false;
+const $f = id => document.getElementById(id);
 
-  // ── Validate ข้อมูลผู้ป่วย/ผู้จ่าย ──
-  if (!date||!time||!hn||!patient||!pid||!pharmacist) {
-    alert('กรุณากรอกข้อมูลผู้ป่วย / ผู้จ่ายยา ให้ครบถ้วน (*)');
-    return;
+function showDate_(d) { return d ? d.split('-').reverse().join('/') : '-'; }
+const TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function longDate_(d) { const p = (d || '').split('-'); return p.length === 3 ? +p[2] + ' ' + TH_MON[p[1] - 1] + ' ' + p[0] : '-'; }
+function setWhenNow_(d) {
+  $f('f-date').value = toDateStr(d);
+  $f('f-date-th').value = showDate_(toDateStr(d));
+  $f('f-time').value = toTimeStr(d);
+  paintWhen_();
+}
+// ช่องวันที่แสดง dd/mm/yyyy เสมอ (ช่องของเบราว์เซอร์แสดงตามภาษาเครื่อง) ค่าจริงเก็บใน #f-date
+function typeDate_(e) {
+  const el = $f('f-date-th');
+  if (!/^delete/.test(e.inputType || '') && el.selectionStart === el.value.length && !/^\d{1,2}\/(\d{1,2}(\/\d*)?)?$/.test(el.value)) {
+    const n = el.value.replace(/\D/g, '').slice(0, 8);
+    el.value = n.length > 4 ? n.slice(0, 2) + '/' + n.slice(2, 4) + '/' + n.slice(4) : n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n;
   }
-  if (pid.length !== 13 || !/^\d{13}$/.test(pid)) {
-    alert('เลขบัตรประชาชนต้องเป็นตัวเลข 13 หลัก');
-    return;
+  const m = el.value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  let iso = '';
+  if (m) {
+    const y = +m[3] > 2400 ? +m[3] - 543 : +m[3];   // เผื่อพิมพ์ปี พ.ศ.
+    const d = new Date(y, m[2] - 1, +m[1]);
+    if (d.getFullYear() === y && d.getMonth() === m[2] - 1 && d.getDate() === +m[1]) iso = toDateStr(d);
   }
-  // ห้ามวันที่อนาคต (อนุญาตเลื่อมได้ 1 วันสำหรับ timezone)
-  const todayStr = toDateStr(new Date(Date.now() + 24*60*60*1000));
-  if (date > todayStr) {
-    alert('วันที่ห้ามเป็นอนาคต');
-    return;
+  $f('f-date').value = iso;
+}
+function pickDate() {
+  const el = $f('f-date');
+  try { el.showPicker(); } catch (e) { $f('f-date-th').focus(); }
+}
+function paintWhen_() {
+  const d = $f('f-date').value, t = $f('f-time').value, el = $f('when-text');
+  const today = d === toDateStr(new Date());
+  el.textContent = today ? 'จ่ายวันนี้ ' : 'จ่ายวันที่ ';
+  const b = document.createElement('b');
+  b.textContent = longDate_(d) + ' เวลา ' + (t || '-');
+  el.appendChild(b);
+}
+function editWhen() {
+  const box = $f('when-edit');
+  box.hidden = !box.hidden;
+  $f('when-btn').textContent = box.hidden ? 'แก้วันเวลา' : 'เสร็จแล้ว';
+  if (!box.hidden) $f('f-date-th').focus();
+}
+function resetWhen_() {
+  whenEdited = false;
+  $f('when-edit').hidden = true;
+  $f('when-btn').textContent = 'แก้วันเวลา';
+  setWhenNow_(new Date());
+}
+function showNote(focus) {
+  $f('note-box').hidden = false;
+  $f('note-btn').hidden = true;
+  if (focus) $f('f-note').focus();
+}
+function hideNote_() {
+  $f('f-note').value = '';
+  $f('note-box').hidden = true;
+  $f('note-btn').hidden = false;
+}
+function updateSteps() {
+  const v = id => $f(id).value.trim();
+  const rows = [...document.querySelectorAll('#drug-rows-container .drug-row')];
+  const steps = [
+    ['step-pt', !!(v('f-hn') && v('f-patient') && /^\d{13}$/.test(v('f-pid')))],
+    ['step-drug', rows.length > 0 && rows.every(r => r.querySelector('.f-drug').value && parseFloat(r.querySelector('.f-qty').value) > 0)],
+    ['step-ph', !!v('f-pharmacist')],
+  ];
+  const focused = steps.find(([id]) => $f(id).contains(document.activeElement));
+  const current = focused || steps.find(([, done]) => !done);
+  steps.forEach(([id, done]) => {
+    const card = $f(id), on = !!current && current[0] === id, num = card.querySelector('.step-num');
+    card.classList.toggle('on', on);
+    card.classList.toggle('done', done);
+    num.textContent = done ? '✓' : num.dataset.n;
+  });
+}
+// ─── dropdown เลือกยา: หัวกลุ่มเป็น pill ตามรูปแบบยา (ค่าจริงเก็บใน select.f-drug ที่ซ่อนไว้) ───
+const DRUG_TPL_ = () => $f('drug-row-tpl').content.querySelector('.f-drug');
+// morphine เม็ด 10 mg เหมือนกันสองตัว ต้องบอกให้ต่างกันทุกที่ที่แสดงชื่อ
+const DRUG_REL_ = { 'MO IR 10 mg': ['MO', 'IR'], 'MST 10 mg': ['MST', 'SR'] };
+const DRUG_SHOW_ = { 'Morphine syrup': 'Morphine Syrup', 'Fentanyl patch': 'Fentanyl Patch' };   // ชื่อที่แสดงเท่านั้น ค่าที่บันทึกคงเดิม
+function putDrugName_(el, drug, rest) {   // MO [IR] 10 mg / MST [SR] 10 mg ตัวอื่นแสดงชื่อเต็มตามเดิม
+  const r = DRUG_REL_[drug];
+  if (!r) { el.textContent = DRUG_SHOW_[drug] || drug; return; }
+  const t = document.createElement('i');
+  t.className = 'rel-tag ' + r[1].toLowerCase(); t.textContent = r[1];
+  el.textContent = r[0] + ' ';
+  el.append(t, rest ? ' 10 mg' : '');
+}
+function drugForm_(drug) {
+  const o = [...DRUG_TPL_().options].find(x => x.value === drug);
+  const g = o && o.closest('optgroup');
+  return g ? { key: g.dataset.form, label: g.label } : null;
+}
+function paintDD_(row) {
+  const drug = row.querySelector('.f-drug').value, btn = row.querySelector('.dd-btn'), form = drugForm_(drug);
+  if (drug) putDrugName_(btn, drug, true); else btn.textContent = 'เลือกยา';
+  btn.classList.toggle('empty', !drug);
+  if (form) {
+    const t = document.createElement('span');
+    t.className = 'form-tag'; t.dataset.form = form.key; t.textContent = form.label;
+    btn.appendChild(t);
   }
-  if (patient.length > 200 || (note && note.length > 500) || hn.length > 20) {
-    alert('ข้อความยาวเกินกำหนด');
-    return;
-  }
-
-  // ── รวบรวมรายการยาจากทุก row ──
-  const rowEls = document.querySelectorAll('#drug-rows-container .drug-row');
-  if (rowEls.length === 0) {
-    alert('กรุณาเพิ่มอย่างน้อย 1 รายการยา');
-    return;
-  }
-
-  const entries = [];
-  const seenDrugs = new Set();
-  for (let i = 0; i < rowEls.length; i++) {
-    const row = rowEls[i];
-    const drugSel = row.querySelector('.f-drug');
-    const qtyInp  = row.querySelector('.f-qty');
-    const drug = drugSel ? drugSel.value : '';
-    const qtyStr = qtyInp ? qtyInp.value : '';
-    if (!drug || !qtyStr) {
-      alert('รายการที่ ' + (i + 1) + ': กรุณาเลือกยาและกรอกจำนวน');
-      if (drugSel) drugSel.focus();
-      return;
-    }
-    const qtyNum = parseFloat(qtyStr);
-    if (!isFinite(qtyNum) || qtyNum <= 0 || qtyNum > 9999) {
-      alert('รายการที่ ' + (i + 1) + ': จำนวนต้องมากกว่า 0 และไม่เกิน 9999');
-      if (qtyInp) qtyInp.focus();
-      return;
-    }
-    if (seenDrugs.has(drug)) {
-      if (!confirm('พบรายการยา "' + drug + '" ซ้ำกัน ต้องการบันทึกต่อหรือไม่?')) {
-        return;
+}
+function closeDD_(focusBtn) {
+  document.querySelectorAll('.dd-btn[aria-expanded=true]').forEach(b => {
+    b.setAttribute('aria-expanded', 'false');
+    b.nextElementSibling.hidden = true;
+    if (focusBtn) b.focus();
+    b.nextElementSibling.textContent = '';
+  });
+}
+function toggleDD(btn) {
+  const wasOpen = btn.getAttribute('aria-expanded') === 'true';
+  closeDD_();
+  if (wasOpen) return;
+  const row = btn.closest('.drug-row'), list = btn.nextElementSibling, now = row.querySelector('.f-drug').value;
+  list.textContent = '';
+  DRUG_TPL_().querySelectorAll('optgroup').forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'dd-group'; box.dataset.form = g.dataset.form;
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', g.label);
+    const tag = document.createElement('div');
+    tag.className = 'form-tag'; tag.textContent = g.label;
+    box.appendChild(tag);
+    const tiles = document.createElement('div');
+    tiles.className = 'dd-tiles';
+    box.appendChild(tiles);
+    [...g.children].forEach(o => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dd-opt'; b.dataset.drug = o.value;
+      b.setAttribute('aria-label', o.value);
+      // ชื่อยาตัวหนา ส่วนที่ซ้ำกันทุกตัว (inj/tab) ตัดออก เหลือความแรงหรือหน่วยเป็นตัวเล็ก
+      const m = o.value.match(/^(.*?)(?: (\d+ mg))?(?: (?:inj|tab|syrup|patch))?$/);
+      const name = document.createElement('b'), sub = document.createElement('span');
+      name.textContent = DRUG_SHOW_[o.value] || m[1];
+      sub.textContent = m[2] || (o.dataset.unit === 'patch' ? 'แผ่น' : o.dataset.unit);
+      b.append(name, sub);
+      if (DRUG_REL_[o.value]) {
+        putDrugName_(name, o.value);
+        b.setAttribute('aria-label', o.value + ' ' + DRUG_REL_[o.value][1]);
       }
-    }
-    seenDrugs.add(drug);
+      b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(o.value === now));
+      b.onclick = () => pickDrug_(row, o.value);
+      tiles.appendChild(b);
+    });
+    list.appendChild(box);
+  });
+  btn.setAttribute('aria-expanded', 'true');
+  list.hidden = false;
+  (list.querySelector('[aria-selected=true]') || list.querySelector('.dd-opt')).focus({ preventScroll: true });
+  list.scrollIntoView({ block: 'nearest' });
+}
+function pickDrug_(row, drug) {
+  const sel = row.querySelector('.f-drug');
+  sel.value = drug;
+  updateRowUnit(sel);
+  paintDD_(row);
+  clearBad_(row.querySelector('.dd-btn'));
+  closeDD_();
+  row.querySelector('.f-qty').focus();
+  updateSteps();
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.dd')) closeDD_(); });
+document.addEventListener('focusin', e => { if (!e.target.closest('.dd')) closeDD_(); });
+document.addEventListener('keydown', e => {
+  const dd = e.target.closest && e.target.closest('.dd');
+  if (!dd) return;
+  const btn = dd.querySelector('.dd-btn'), open = btn.getAttribute('aria-expanded') === 'true';
+  if (e.key === 'Escape' && open) { e.preventDefault(); closeDD_(true); return; }
+  const next = e.key === 'ArrowDown' || e.key === 'ArrowRight', prev = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
+  if (!next && !prev) return;
+  e.preventDefault();
+  if (!open) { toggleDD(btn); return; }
+  const o = [...dd.querySelectorAll('.dd-opt')], i = o.indexOf(document.activeElement);
+  o[(i + (next ? 1 : -1) + o.length) % o.length].focus();
+});
+function clearBad_(el) {
+  el.classList.remove('bad');
+  el.removeAttribute('aria-invalid');
+  const m = el.closest('.field') && el.closest('.field').querySelector('.field-err');
+  if (m) m.remove();
+}
+function markBad_(el, msg) {
+  clearBad_(el);
+  el.classList.add('bad');
+  el.setAttribute('aria-invalid', 'true');
+  const m = document.createElement('div');
+  m.className = 'field-err';
+  m.setAttribute('role', 'alert');
+  m.textContent = msg;
+  el.closest('.field').appendChild(m);
+}
+function initFormSteps() {
+  const box = $f('form-steps');
+  const onEdit = e => {
+    if (e.target.classList.contains('bad')) clearBad_(e.target);
+    if (e.target.id === 'f-date' || e.target.id === 'f-date-th' || e.target.id === 'f-time') { whenEdited = true; paintWhen_(); }
+    updateSteps();
+  };
+  $f('f-date-th').addEventListener('input', typeDate_);
+  $f('f-date-th').addEventListener('blur', () => { if ($f('f-date').value) $f('f-date-th').value = showDate_($f('f-date').value); });
+  $f('f-date').addEventListener('change', () => { clearBad_($f('f-date-th')); $f('f-date-th').value = $f('f-date').value ? showDate_($f('f-date').value) : ''; });
+  box.addEventListener('input', onEdit);
+  box.addEventListener('change', onEdit);
+  box.addEventListener('focusin', updateSteps);
+  box.addEventListener('focusout', () => setTimeout(updateSteps, 0));
+  $f('confirm-dlg').addEventListener('cancel', e => { if (savingEntries) e.preventDefault(); });
+  $f('confirm-dlg').addEventListener('close', () => { if (!savingEntries) pendingEntries = null; });
+  setWhenNow_(new Date());
+}
 
+// ─── กดบันทึก: ตรวจช่องที่ขาด แล้วเปิดหน้าสรุป (ยังไม่ส่งข้อมูล) ───
+function submitForm() {
+  if (!requireAuth()) return;
+  document.querySelectorAll('#form-steps .bad').forEach(clearBad_);
+  const now = new Date();
+  if (!whenEdited && $f('when-edit').hidden) setWhenNow_(now);
+  const val = id => $f(id).value.trim();
+  const date = val('f-date'), time = val('f-time'), hn = val('f-hn'), patient = val('f-patient');
+  const pid = val('f-pid'), pharmacist = val('f-pharmacist'), note = val('f-note');
+  const bad = [];
+  const need = (el, cond, msg) => { if (cond) { markBad_(el, msg); bad.push(el); } };
+
+  need($f('f-date-th'), !date, 'ใส่วันที่แบบ วัน/เดือน/ปี เช่น 31/12/2026');
+  // ห้ามวันที่อนาคต (อนุญาตเลื่อมได้ 1 วันสำหรับ timezone)
+  need($f('f-date-th'), date && date > toDateStr(new Date(Date.now() + 24*60*60*1000)), 'วันที่ห้ามเป็นอนาคต');
+  need($f('f-time'), !time, 'ยังไม่ได้ใส่เวลา');
+  if (bad.length) { $f('when-edit').hidden = false; $f('when-btn').textContent = 'เสร็จแล้ว'; }
+  need($f('f-hn'), !hn, 'ยังไม่ได้ใส่ HN');
+  need($f('f-hn'), hn.length > 20, 'HN ยาวเกินไป');
+  need($f('f-patient'), !patient, 'ยังไม่ได้ใส่ชื่อคนไข้');
+  need($f('f-patient'), patient.length > 200, 'ชื่อยาวเกินไป');
+  need($f('f-pid'), !/^\d{13}$/.test(pid), 'ต้องเป็นตัวเลขครบ 13 หลัก');
+
+  const entries = [], base = now.getTime();
+  document.querySelectorAll('#drug-rows-container .drug-row').forEach((row, i) => {
+    const drugSel = row.querySelector('.f-drug'), qtyInp = row.querySelector('.f-qty');
+    const drug = drugSel.value, qty = parseFloat(qtyInp.value);
+    need(row.querySelector('.dd-btn'), !drug, 'ยังไม่ได้เลือกยา');
+    need(qtyInp, !(isFinite(qty) && qty > 0 && qty <= 9999), 'ใส่จำนวนที่มากกว่า 0 และไม่เกิน 9999');
     entries.push({
       // ใส่ index ลง id เพื่อกัน collision เมื่อบันทึกหลายรายการพร้อมกัน
-      id: Date.now() + i,
-      date, time, hn, patient, pid, drug,
-      qty: qtyNum,
+      id: base + i,
+      date, time, hn, patient, pid, drug, qty,
       unit: DRUG_UNITS[drug] || '',
       cat: DRUG_CATS[drug] || '',
       pharmacist, note
     });
-  }
+  });
+  need($f('f-pharmacist'), !pharmacist, 'ยังไม่ได้เลือกผู้จ่าย');
+  need($f('f-note'), note.length > 500, 'หมายเหตุยาวเกินไป');
+  if (bad.length) { bad[0].focus(); return; }
+  openConfirm_(entries);
+}
 
-  // ── Disable button while saving ──
-  const btn = document.querySelector('#panel-form .btn-submit');
-  const originalHTML = btn.innerHTML;
-  btn.disabled = true;
-  btn.textContent = 'กำลังบันทึก...';
+function openConfirm_(entries) {
+  pendingEntries = entries;
+  const e = entries[0], body = $f('cf-body');
+  body.textContent = '';
+  const add = (parent, cls, text, tag) => {
+    const d = document.createElement(tag || 'div');
+    d.className = cls; if (text != null) d.textContent = text;
+    parent.appendChild(d); return d;
+  };
+  const row = (k, v) => { const w = add(body, ''); add(w, 'cf-k', k); add(w, 'cf-v', v); };
+  row('คนไข้', e.patient + ' · HN ' + e.hn);
+  row('เลขบัตรประชาชน', e.pid.replace(/^(\d)(\d{4})(\d{5})(\d{2})(\d)$/, '$1-$2-$3-$4-$5'));
+  const list = add(body, 'cf-drugs');
+  entries.forEach(x => {
+    const r = add(list, 'cf-drug'), name = add(r, '', '', 'span'), form = drugForm_(x.drug);
+    putDrugName_(name, x.drug, true);
+    if (form) add(name, 'form-tag', form.label, 'span').dataset.form = form.key;
+    add(r, '', x.qty + ' ' + x.unit, 'b');
+  });
+  const names = entries.map(x => x.drug), dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
+  if (dup.length) add(body, 'cf-warn', 'มียาซ้ำกัน: ' + dup.join(', '));
+  row('ผู้จ่าย', e.pharmacist);
+  row('วันเวลา', longDate_(e.date) + ' เวลา ' + e.time);
+  if (e.note) row('หมายเหตุ', e.note);
+  add(body, 'cf-warn err').id = 'cf-err';
+  setSaving_(false);
+  const dlg = $f('confirm-dlg');
+  dlg.showModal();
+  dlg.scrollTop = 0;
+  dlg.focus();   // ไม่โฟกัสปุ่มยืนยัน กันกด Enter ซ้ำแล้วบันทึกโดยไม่ได้อ่าน
+}
+function closeConfirm() { if (!savingEntries) $f('confirm-dlg').close(); }
+function setSaving_(on) {
+  savingEntries = on;
+  $f('cf-ok').disabled = $f('cf-back').disabled = on;
+  $f('cf-ok').textContent = on ? 'กำลังบันทึก...' : 'ยืนยันบันทึก';
+}
+
+// ─── ยืนยันแล้วจึงส่งจริง (multi-drug per patient) ───
+async function confirmSave() {
+  if (savingEntries || !pendingEntries) return;
+  if (!requireAuth()) { closeConfirm(); return; }
+  const entries = pendingEntries;   // กดซ้ำหลังล้มเหลวใช้ id เดิม จึงไม่บันทึกซ้ำสองชุด
+  $f('cf-err').textContent = '';
+  setSaving_(true);
   showStatus('⏳ กำลังบันทึก ' + entries.length + ' รายการ...', 'loading');
 
   let okCount = 0;
@@ -1838,6 +2142,9 @@ async function submitForm() {
     lastError = (e && e.message) || 'network';
   }
 
+  setSaving_(false);
+  if (failCount === 0 || lastError === 'unauthorized') closeConfirm();
+
   // ── สรุปผล ──
   if (failCount === 0) {
     // Reset form ทั้งหมด
@@ -1846,11 +2153,10 @@ async function submitForm() {
     document.getElementById('f-pid').value = '';
     document.getElementById('pid-hint').textContent = '';
     document.getElementById('f-pharmacist').value = '';
-    document.getElementById('f-note').value = '';
-    const now = new Date();
-    document.getElementById('f-date').value = toDateStr(now);
-    document.getElementById('f-time').value = toTimeStr(now);
+    hideNote_();
+    resetWhen_();
     resetDrugRows();
+    window.scrollTo({ top: 0 });
 
     showStatus('✓ บันทึก ' + okCount + ' รายการเรียบร้อยแล้ว', 'success');
 
@@ -1867,11 +2173,11 @@ async function submitForm() {
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
-  } else if (okCount > 0) {
-    alert('บันทึกสำเร็จ ' + okCount + ' รายการ\nล้มเหลว ' + failCount + ' รายการ (รายการที่: ' + failedIdx.join(', ') + ')' + (lastError ? '\nสาเหตุ: ' + lastError : '') + '\n\nกรุณาตรวจสอบรายการที่บันทึกไม่สำเร็จและลองใหม่');
-    showStatus('⚠ บันทึก ' + okCount + ' / ' + entries.length + ' รายการ', 'error');
-  } else {
-    showStatus('❌ บันทึกไม่สำเร็จ' + (lastError ? ': ' + lastError : ''), 'error');
+  } else if (lastError !== 'unauthorized') {
+    $f('cf-err').textContent = /duplicate key/i.test(lastError)
+      ? 'รายการนี้อาจบันทึกไปแล้ว ดูในแท็บ Log ทั้งหมดก่อนกดอีกครั้ง'
+      : 'บันทึกไม่สำเร็จ กดยืนยันอีกครั้งได้' + (lastError ? ' (' + lastError + ')' : '');
+    showStatus('❌ บันทึกไม่สำเร็จ', 'error');
   }
 
   renderLog();
@@ -1879,8 +2185,6 @@ async function submitForm() {
   updateBadge();
   if (document.getElementById('mrpt-month')) renderMonthlyReport();
 
-  btn.disabled = false;
-  btn.innerHTML = originalHTML;
 }
 
 // ─── Render log ───
