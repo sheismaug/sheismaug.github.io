@@ -4156,7 +4156,7 @@ const STK_CFG = {
   'CPM 10 mg / mL':                    { name:'CPM',                str:'10 mg / mL',     unit:'mg',       type:'bolus', route:['IV','IM'], r3:'time' },
   'Dexamethasone 4 mg / mL':           { name:'Dexamethasone',      str:'4 mg / mL',      unit:'mg',       type:'bolus', route:['IV','IM'], r3:'time' },
   'Diazepam 10 mg / 2 mL':             { name:'Diazepam',           str:'10 mg / 2 mL',   unit:'mg',       type:'bolus', route:['IV'], r3:'time' },
-  'Dopamine 250 mg / 10 mL':           { name:'Dopamine',           str:'250 mg / 10 mL', unit:'mg',       type:'inf' },
+  'Dopamine 250 mg / 10 mL':           { name:'Dopamine',           str:'250 mg / 10 mL', unit:'mg',       type:'inf', had:true },
   'Glucose 50% 50 mL':                 { name:'Glucose 50%',        str:'50 mL',          unit:'mL',       type:'bolus', route:['IV'], r3:'time' },
   'Hydrocortisone 100 mg inj':         { name:'Hydrocortisone',     str:'100 mg inj',     unit:'mg',       type:'both', push:'IV stat', every:false },
   'MgSO4 50% 2 mL':                    { name:'MgSO4 50%',          str:'2 mL',           unit:'g',        type:'inf' },
@@ -4203,7 +4203,7 @@ let stkItems = [];   // [{d, on, qty}]
 function stkCfgFor(row) {
   const raw = String(row.drug_name || '').trim();
   const c = STK_BY_KEY[stkKey(raw)];
-  const had = String(row.is_had).toLowerCase() === 'true';
+  const had = isHadDrug(row) || !!(c && c.had);   // had:true ใน STK_CFG = ขึ้นแถบ HIGH ALERT เสมอ
   if (c) return { ...c, had };
   const m = raw.match(/^(.*?)\s+(?=\d)(.*)$/);
   const name = m ? m[1] : raw, str = m ? m[2] : '';
