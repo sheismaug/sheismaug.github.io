@@ -320,6 +320,8 @@ const ICONS = {"baby": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD
 //   day   : lo–hi per kg per DAY, divided by div[]          (max1 per dose, maxD per day)
 //   dose  : lo–hi per kg per DOSE, given perDay[] times/day  (max1, maxD)
 //   fixed : age bands [aMin, aMax, lo, hi, perKg?]  -> mg per dose by age
+//           freqByAge: [aMin, aMax, {perDay:[lo,hi]}] -> dose depends on times/day at that age (first = lowest perDay)
+//           maxDByAge: [aMin, aMax, mg] -> max per day by age
 //   wtband: weight bands [wMin, wMax, mg]            -> mg per dose by weight
 //   text  : no calculation, show text only
 const ORAL = [
@@ -338,7 +340,7 @@ const ORAL = [
   rows:[{ind:'ทั่วไป', t:'dose', lo:5, hi:5, perDay:[1], max1:250, days:5, load:{mgkg:10, max:500}, freqTxt:'วันละครั้ง × 5 วัน (วันแรก 10 mg/kg)'},
         {ind:'Pharyngitis', t:'dose', lo:12, hi:12, perDay:[1], max1:500, days:5}]},
  {n:'Bromhexine', g:'sym', ic:'lungs', forms:[{k:'tab',label:'เม็ด 8 mg',mg:8,split:true}],
-  rows:[{ind:'ละลายเสมหะ', t:'fixed', bands:[[6,12,4,8],[12,99,8,8]], perDay:[3], max1:8}]},
+  rows:[{ind:'ละลายเสมหะ', t:'fixed', bands:[[2,6,4,4],[6,12,4,8],[12,99,8,8]], perDay:[3], freqByAge:[[2,6,{2:[4,4],3:[2,2]}]], maxDByAge:[[2,6,8],[6,12,24]], maxByAge:[[6,99,8]]}]},
  {n:'Cetirizine', g:'sym', ic:'blossom', forms:[{k:'tab',label:'เม็ด 10 mg',mg:10,split:true}],
   rows:[{ind:'แพ้/ผื่น', t:'fixed', bands:[[2,6,2.5,5],[6,99,5,10]], perDay:[1], maxD:10}]},
  {n:'Clindamycin', g:'abx', ic:'petri', forms:[{k:'cap',label:'แคปซูล 300 mg',mg:300}],
@@ -1205,7 +1207,8 @@ function target(drug, row, divSel) {
   if (row.minAge != null && a != null && a < row.minAge) T.danger.push('ไม่แนะนำในอายุนี้ (' + (row.note || '') + ')');
   if (row.t === 'text') { T.text = row.txt; return T; }
   if (row.altAbove && a != null && a >= row.altAbove[0]) { T.text = row.altAbove[1]; return T; }
-  const opts = row.div || row.perDay || [1];
+  const fq = bandFor(row.freqByAge, a);
+  const opts = fq ? Object.keys(fq[2]).map(Number) : row.div || row.perDay || [1];
   T.perDay = divSel && opts.includes(divSel) ? divSel : opts[0]; T.perDayOpts = opts;
   if (row.t === 'day' || row.t === 'dose') {
     if (!w) { T.need = 'ใส่น้ำหนัก'; return T; }
@@ -1217,13 +1220,14 @@ function target(drug, row, divSel) {
     const b = bandFor(row.bands, a);
     if (!b) { T.need = 'ไม่มีขนาดสำหรับอายุนี้'; T.danger.push('ไม่มีขนาดยาสำหรับอายุนี้ในข้อมูล'); return T; }
     if (b[4]) { if (!w) { T.need = 'ใส่น้ำหนัก'; return T; } T.lo = b[2] * w; T.hi = b[3] * w; T.rangeTxt = fmt(b[2]) + (b[3] !== b[2] ? ' – ' + fmt(b[3]) : '') + ' ' + T.unit + '/kg/ครั้ง (อายุ ' + b[0] + ' – ' + b[1] + ' ปี)'; }
-    else { T.lo = b[2]; T.hi = b[3]; T.rangeTxt = 'อายุ ' + b[0] + (b[1] >= 99 ? '+ ปี' : ' – ' + b[1] + ' ปี') + ': ' + fmt(b[2]) + (b[3] !== b[2] ? ' – ' + fmt(b[3]) : '') + ' ' + T.unit + '/ครั้ง'; }
+    else { const d = fq ? fq[2][T.perDay] : [b[2], b[3]]; T.lo = d[0]; T.hi = d[1]; T.rangeTxt = 'อายุ ' + b[0] + (b[1] >= 99 ? '+ ปี' : ' – ' + b[1] + ' ปี') + ': ' + fmt(T.lo) + (T.hi !== T.lo ? ' – ' + fmt(T.hi) : '') + ' ' + T.unit + '/ครั้ง'; }
     const bm = bandFor(row.bandMax, a); if (bm) T.max1 = Math.min(T.max1, bm[2]);
   } else if (row.t === 'wtband') {
     if (a != null && a < 1) { if (!w) { T.need = 'ใส่น้ำหนัก'; return T; } T.lo = T.hi = 3 * w; T.rangeTxt = '< 1 ปี: 3 mg/kg/ครั้ง'; }
     else { if (!w) { T.need = 'ใส่น้ำหนัก'; return T; } const b = bandFor(row.bands, w); T.lo = T.hi = b[2]; T.rangeTxt = 'น้ำหนัก ' + b[0] + ' – ' + (b[1] > 900 ? '' : b[1]) + ' kg: ' + b[2] + ' mg/ครั้ง'; }
   }
   const mt = bandFor(row.maxTxtByAge, a); T.maxTxt = mt ? mt[2] : row.maxTxt;
+  const md = bandFor(row.maxDByAge, a); if (md) { T.maxDay = md[2]; T.maxTxt = 'max ' + fmt(md[2]) + ' ' + T.unit + '/วัน'; }
   if (row.max1) T.max1 = Math.min(T.max1, row.max1);
   if (row.maxD) T.max1 = Math.min(T.max1, row.maxD / T.perDay);
   if (row.maxDkg && w) T.max1 = Math.min(T.max1, row.maxDkg * w / T.perDay);
@@ -1435,15 +1439,18 @@ function orderHTML(tab, di, drug, f, T) {
     else if (T.perDayOpts && !T.perDayOpts.includes(perDay) && row0.t === 'day' && T.lo != null) { const k = T.perDay / perDay; T = Object.assign({}, T, { lo: T.lo * k, hi: T.hi * k, perDay }); }
     const dw = doseWeight(drug.rows[st.r] || {}); const w = dw ? dw.w : null;
     let ic = 'check', cls = 'ok', word = 'order ถูกต้อง';
-    if (mg > T.max1 * 1.001) { ic = 'cross'; cls = 'bad'; word = 'เกินขนาดสูงสุด'; }
+    const overDay = T.maxDay && mg * perDay > T.maxDay * 1.001;
+    if (overDay) { ic = 'cross'; cls = 'bad'; word = 'เกินขนาดสูงสุดต่อวัน'; }
+    else if (mg > T.max1 * 1.001) { ic = 'cross'; cls = 'bad'; word = 'เกินขนาดสูงสุด'; }
     else if (mg > T.hi * 1.05) { ic = 'warning'; cls = 'warn'; word = 'สูงกว่าช่วงขนาด'; }
     else if (mg < T.lo * 0.95) { ic = 'warning'; cls = 'warn'; word = 'ต่ำกว่าช่วงขนาด'; }
     if (T.perDayOpts && !T.perDayOpts.includes(perDay)) { if (cls === 'ok') { ic = 'warning'; cls = 'warn'; word = 'ความถี่ต่างจากแนวทาง'; } else word += ' · ความถี่ต่างจากแนวทาง'; }
     const u = T.unit === 'U' ? 'U' : T.unit;
     const N = x => `<b>${x}</b>`;
-    const opts = T.perDayOpts && T.perDayOpts.length ? T.perDayOpts : [T.perDay], fr = Math.min(...opts) === Math.max(...opts) ? N(opts[0]) : N(Math.min(...opts) + ' – ' + Math.max(...opts));
+    const opts = T.perDayOpts && T.perDayOpts.length && !row0.freqByAge ? T.perDayOpts : [T.perDay], fr = Math.min(...opts) === Math.max(...opts) ? N(opts[0]) : N(Math.min(...opts) + ' – ' + Math.max(...opts));
     const rows2 = [['สั่ง', `${N(fmt(mg))} ${u}/ครั้ง`, `วันละ ${N(perDay)} ครั้ง`], ['ควรเป็น', `${N(rng(T.lo, T.hi))} ${u}/ครั้ง`, `วันละ ${fr} ครั้ง`]];
-    if (cls === 'bad') rows2.push(['สูงสุด', `${N(fmt(T.max1))} ${u}/ครั้ง`, '']);
+    if (overDay) rows2.push(['สูงสุด', `${N(fmt(T.maxDay))} ${u}/วัน`, `สั่งรวม ${N(fmt(mg * perDay))} ${u}/วัน`]);
+    else if (cls === 'bad') rows2.push(['สูงสุด', `${N(fmt(T.max1))} ${u}/ครั้ง`, '']);
     const kg = w ? `<span class="kg">ที่สั่งคิดเป็น <b>${fmt(mg / w, 1)}</b> ${u}/kg/ครั้ง · <b>${fmt(mg * perDay / w, 1)}</b> ${u}/kg/วัน</span>` : '';
     h += `<div class="verdict ${cls}" role="status"><img src="${I(ic)}" alt=""><div><div class="vw">${word}</div><div class="vstats">${rows2.map(x => `<span class="k">${x[0]}</span><span class="v">${x[1]}</span><span class="v">${x[2]}</span>`).join('')}${kg}</div></div></div>`;
   }
