@@ -1174,14 +1174,11 @@ function ccCardOpen(d) {
         expField('cc-exp-' + id, st.expRaw, "ccExp.bind(null,'" + id + "')") + '</div>' +
         '<div id="cc-expout-' + id + '">' + ccExpOut(c.parsed) + '</div></div>';
     }
-    if (c.short > 0 || c.suggested > 0) h += '<label class="check"><input type="checkbox"' + (c.wait ? ' checked' : '') + ' onchange="ccWait(\'' + id + '\',this.checked)"><span><b>ยังไม่มียามาเติม (รอยา)</b><br><span class="lbl">ปิดเวรได้ · ขึ้นเตือนที่หน้าเวรนี้จนกว่าจะเติมครบ</span></span></label>';
+    if (isWaiting(d)) h += '<div class="lbl">ยานี้รอยาอยู่ · ได้ยามาแล้วกด + แล้วบันทึก</div>';
     h += '</div>';
   }
 
   const blocked = ccBlocked(c);
-  /* v2.7: ถอน/ขาดแล้วแต่ยังไม่มียาเติม ปุ่มบันทึกเคยเป็นสีเทาเฉยๆ → บอกเหตุผล + บันทึกโดยยังไม่เติมได้เลย */
-  h += '<div id="cc-noexp-' + id + '" style="display:' + (ccNoExp(c) ? 'flex' : 'none') + ';flex-direction:column;gap:8px"' + (ccNoExp(c) ? '' : ' hidden') + '><div class="note warn"><span><b>ยังไม่ได้บันทึก</b> · ใส่ EXP ของยาที่จะเติมก่อน หรือถ้ายังไม่มียา กดปุ่มนี้</span></div>' +
-    '<button class="btn" type="button" onclick="ccSaveNoRefill(\'' + id + '\')">' + esc(ccNoRefillLabel(c)) + '</button></div>';
   h += '<button id="cc-save-' + id + '" class="btn" type="button" style="margin-top:4px" onclick="ccSave(\'' + id + '\',this)"' + (blocked ? ' disabled' : '') + '>' + esc(ccSaveLabel(c)) + '</button>';
   h += '</div></section>';
   return h;
@@ -1200,13 +1197,27 @@ function ccExpOut(p) {
 }
 function ccBlocked(c) {
   if (c.needWhy && c.needWhy.length) return true;   // ต้องเลือกเหตุผลของล็อตใกล้/หมดอายุก่อน
+  if (ccNoExp(c)) return false;                     // ถามตอนกดบันทึก (ccAskRefill)
   if (c.refill > 0 && c.mode === 'other') return !(c.parsed && c.parsed.ok && c.parsed.level !== 'block');
   if (c.refill > 0 && c.mode === 'latest' && !c.refillExp) return true;
   return false;
 }
 function ccNoExp(c) { return !(c.needWhy && c.needWhy.length) && c.refill > 0 && c.mode === 'other' && (!c.parsed || !!c.parsed.empty); }   // ติดแค่ยังไม่ใส่ EXP ของยาที่เติม
-function ccNoRefillLabel(c) { return 'บันทึก' + (c.wd ? 'ถอน ' + c.wd : '') + (c.disp ? (c.wd ? ' · ' : '') + 'ขาด ' + c.disp : '') + ' ยังไม่เติม (รอยา)'; }
-function ccSaveNoRefill(id) { CC.st[id].wait = true; CC.st[id].refill = 0; renderCartList(); return ccSave(id, $('cc-save-' + id)); }
+/* v2.8: รอยาเกิดน้อยมาก → ไม่แสดงบนการ์ด ถามเฉพาะตอนกดบันทึกแล้วยังเติมไม่ครบ/ยังไม่ใส่ EXP (ปุ่มบันทึกจึงกดได้เสมอ ไม่เทาเงียบๆ) */
+function ccAskRefill(c, noExp) {
+  return new Promise((resolve) => {
+    let v = null;
+    const sc = openSheet({
+      title: noExp ? 'ยังไม่ได้ใส่ EXP ของยาที่เติม' : 'เติมไม่ครบ ขาดอีก ' + c.short + ' ' + c.d.unit,
+      sub: c.d.name,
+      actions: '<button class="btn2" type="button" data-wait style="flex:1">ยังไม่มียาเติม</button><button class="btn" type="button" data-back style="flex:1">' + (noExp ? 'ใส่ EXP' : 'กลับไปแก้') + '</button>',
+      body: '<div class="lbl">ถ้ายังไม่มียา ระบบจะบันทึกให้เลยและขึ้นว่า "รอยา" · ปิดเวรได้</div>',
+      onClose: () => resolve(v),
+    });
+    sc.querySelector('[data-wait]').onclick = () => { v = 'wait'; closeSheet(); };
+    sc.querySelector('[data-back]').onclick = () => { v = 'back'; closeSheet(); };
+  });
+}
 /* ยาที่ถอน/นับขาดค้างไว้บนจอแต่ยังไม่ได้กดบันทึก */
 function ccUnsaved() { return Object.keys(CC.st).filter(id => CC.st[id] && CC.st[id].loaded && CC.lots[id] && drugById(id)).map(ccCalc).filter(c => c.out > 0); }
 function ccSaveLabel(c) {
@@ -1223,7 +1234,6 @@ function ccCount(id, exp, delta) { const st = CC.st[id]; const l = (CC.lots[id] 
 function ccWhy(id, exp, v) { const st = CC.st[id]; st.why = st.why || {}; st.why[exp] = v; st.refill = null; renderCartList(); }
 function ccWd(id, exp) { const st = CC.st[id]; st.wd[exp] = !st.wd[exp]; st.refill = null; renderCartList(); }
 function ccRefill(id, delta) { const st = CC.st[id]; const c = ccCalc(id); st.refill = Math.max(0, c.refill + delta); if (c.after + st.refill >= c.d.target) st.wait = false; renderCartList(); }
-function ccWait(id, on) { const st = CC.st[id], c = ccCalc(id); st.wait = on; st.refill = on ? (c.after + c.refill >= c.d.target ? 0 : c.refill) : null; renderCartList(); }
 function ccWdAll(id) { const st = CC.st[id]; (CC.lots[id] || []).forEach(l => { st.wd[l.exp] = true; }); st.refill = null; renderCartList(); }
 function ccMode(id, m) { CC.st[id].mode = m; renderCartList(); if (m === 'other') setTimeout(() => { const i = $('cc-exp-' + id); if (i) i.focus(); }, 30); }
 function ccExp(id, v) {
@@ -1231,12 +1241,20 @@ function ccExp(id, v) {
   const c = ccCalc(id);
   $('cc-expout-' + id).innerHTML = ccExpOut(c.parsed);
   const b = $('cc-save-' + id); if (b) { b.disabled = ccBlocked(c); b.textContent = ccSaveLabel(c); }
-  const n = $('cc-noexp-' + id); if (n) { n.hidden = !ccNoExp(c); n.style.display = n.hidden ? 'none' : 'flex'; }
 }
 async function ccSave(id, btn) {
   if (CC.inflight[id]) return;
-  const c = ccCalc(id), d = c.d;
+  let c = ccCalc(id);
+  const d = c.d;
   if (ccBlocked(c)) return;
+  const noExp = ccNoExp(c);
+  if (noExp || (c.short > 0 && !c.wait)) {
+    const a = await ccAskRefill(c, noExp);
+    if (a === 'back' && noExp) setTimeout(() => { const i = $('cc-exp-' + id); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 60);
+    if (a !== 'wait' || !CC.st[id]) return;
+    CC.st[id].wait = true; if (noExp) CC.st[id].refill = 0;
+    renderCartList(); btn = $('cc-save-' + id); c = ccCalc(id);
+  }
   if (c.mode === 'other' && c.refill > 0 && c.parsed.level === 'warn') {
     if (!(await confirmSheet({ title: 'ยืนยัน EXP นี้?', body: '<div class="note warn"><span>' + expReadout(c.parsed) + '<br>' + esc(c.parsed.msg) + '</span></div>', ok: 'ถูกต้อง บันทึก' }))) return;
   }
@@ -1468,7 +1486,7 @@ async function confirmCartCheck(btn) {
     return;
   }
   const body = '<div class="ck"><span class="ic" style="background:var(--grn-bg);color:var(--grn)">' + svg('tick', 16, 'currentColor', 2.4) + '</span><span><b>บันทึกแล้ว ' + done + ' รายการ</b><br><span class="lbl">ยาที่ไม่ได้แตะ = ตรวจแล้วครบ</span></span></div>' +
-    (s.low ? '<div class="note warn">ยังเติมไม่ครบ ' + s.low + ' รายการ — ยืนยันได้ แต่ยังปิดเวรไม่ได้ · ถ้ายาขาดคลัง เปิดยาตัวนั้นแล้วติ๊ก "รอยา"</div>' : '<div class="note ok">' + svg('tick', 16, 'currentColor', 2.4) + (s.wait ? 'รอยา ' + s.wait + ' รายการ · ที่เหลือเติมครบ' : 'เติมครบทุกรายการ') + '</div>') +
+    (s.low ? '<div class="note warn">ยังเติมไม่ครบ ' + s.low + ' รายการ — ยืนยันได้ แต่ยังปิดเวรไม่ได้ · ถ้ายังไม่มียา เปิดยาตัวนั้น กดบันทึก แล้วเลือก "ยังไม่มียาเติม"</div>' : '<div class="note ok">' + svg('tick', 16, 'currentColor', 2.4) + (s.wait ? 'รอยา ' + s.wait + ' รายการ · ที่เหลือเติมครบ' : 'เติมครบทุกรายการ') + '</div>') +
     (s.pending ? '<div class="note warn">ยังมีแจ้งขาดจากพยาบาลค้าง ' + s.pending + ' รายการ</div>' : '');
   if (!(await confirmSheet({ title: 'ยืนยันการตรวจ / เติมรถ?', body: body, ok: 'ยืนยัน → ไปบันทึกเวร' }))) return;
   setBusy(btn, true);
