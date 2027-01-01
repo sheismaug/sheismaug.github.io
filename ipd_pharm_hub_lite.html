@@ -144,8 +144,8 @@ h1{margin:6px 0 8px;font-size:42px;font-weight:700;line-height:1.25;letter-spaci
 .inp input.big{border:2px solid var(--ink);font-family:Montserrat,sans-serif;font-size:20px;font-weight:700}
 .warn{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#faf8f3;color:var(--mute);font-size:12px}
 .editb{align-self:flex-start;margin-top:10px;height:34px;padding:0 14px 0 11px;border-radius:12px;border:none;background:#E6F0FB;color:#2A4A73;font-size:13px;font-weight:700;box-shadow:0 3px 0 #CBDDF0;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
-.dc.big{height:44px;padding:0 18px 0 14px;border-radius:14px;background:#FCE3D4;color:#7A3A1B;font-family:inherit;font-size:14.5px;box-shadow:0 4px 0 #EFC9B3;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
-.dc.big:hover{background:#FAD8C5}
+.dc.big{height:44px;padding:0 18px 0 14px;border-radius:14px;background:#FDE4EC;color:#8C2F52;font-family:inherit;font-size:14.5px;box-shadow:0 4px 0 #F3C6D5;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+.dc.big:hover{background:#FBD7E3}
 .editb:hover{background:#DAE8F8}
 .editb.on{background:#CFE2F7;box-shadow:0 3px 0 #AFCBE8}
 #veil{position:fixed;inset:0;z-index:30;background:rgba(251,248,241,.78);opacity:0;pointer-events:none;transition:opacity .22s}
@@ -554,8 +554,8 @@ function renderPanel() {
     <div class="tabs">${tab('mr', 'clip', 'MR', mrSt, '#fff')}${tab('md', 'steth', 'หมอสั่งยาเดิม', mdSt, '#F1ECFF')}${tab('co', 'mdi', 'สอนยา', coSt, '#FCE9DE')}</div>
     ${ADMIT_EDIT ? admitHTML(e) : body}
     <div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mute)">
+      <button class="primary" id="epDone" style="padding:0 28px" onclick="closeEp()">เสร็จแล้ว</button><span style="flex:1"></span>
       ${e.dc_date ? `<span>D/C ${thd(e.dc_date, true)}</span><button class="dc" onclick="undoDC('${esc(e.mr_id)}')">ยกเลิก D/C</button>` : stayIn(e) ? `<button class="dc big" onclick="askDC('${esc(e.mr_id)}')">${li('exit', 18)}D/C คนไข้</button>` : '<span>D/C แล้ว · ไม่มีวันที่ในระบบ</span>'}
-      <span style="flex:1"></span><button class="primary" id="epDone" style="padding:0 28px" onclick="closeEp()">เสร็จแล้ว</button>
     </div>${CLOSE_ID === e.mr_id ? closureHTML(e) : ''}`;
 }
 function dchip(id, value, onchange, label) {
