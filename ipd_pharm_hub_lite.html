@@ -31,7 +31,7 @@ button{cursor:pointer}
 .brand small{display:block;font-size:11px;color:var(--mute)}
 .navit{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 5px;border-radius:999px;border:none;background:transparent;color:var(--mute);font-size:14px}
 .navit .c{width:32px;height:32px;border-radius:50%;background:#f4f2ec;display:flex;align-items:center;justify-content:center}
-.navit.on{background:var(--lime);color:var(--ink);font-weight:700;box-shadow:0 4px 0 var(--limed)}
+.navit.on{background:#f1eee6;color:var(--ink);font-weight:700}
 .navit.on .c{background:#fff}
 /* hero */
 .hello{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
@@ -49,15 +49,17 @@ h1{margin:6px 0 8px;font-size:42px;font-weight:700;line-height:1.25;letter-spaci
 .search{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.05);color:var(--mute);flex:1;max-width:260px}
 .search input{border:none;outline:none;background:transparent;width:100%;font-size:13px}
 .ghost{height:40px;padding:0 14px;border-radius:999px;border:none;background:transparent;color:var(--mute);font-size:13px}
-.ghost.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.ghost:not(.on):hover{background:#f1eee6;color:var(--ink)}
+.ghost.on{background:#DFEFAF;color:#34450F;font-weight:700;box-shadow:0 3px 0 #CBDF90}
 .black{height:40px;padding:0 18px;border-radius:999px;border:none;background:var(--ink);color:#fff;font-size:13px;font-weight:700;box-shadow:0 4px 0 #000;display:inline-flex;align-items:center;gap:6px}
 /* groups */
 .grp{border-radius:28px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:10px}
 .grp.todo{background:var(--limec);box-shadow:0 5px 0 var(--limee)}
 .grp.wait{background:var(--lav);box-shadow:0 5px 0 var(--lavd)}
-.grph{display:flex;align-items:flex-start;gap:12px;padding:0 4px}
+.grph{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 .grph .t{font-size:20px;font-weight:700}
-.grph .t span{font-family:Montserrat,sans-serif;font-weight:800;color:var(--mute);font-size:17px}
+.grph .t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cnt{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
 .grph .s{font-size:13px;color:var(--mute)}
 .badge{width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.08);flex:none;margin-left:auto}
 .rows{display:flex;flex-direction:column;gap:8px}
@@ -66,13 +68,15 @@ h1{margin:6px 0 8px;font-size:42px;font-weight:700;line-height:1.25;letter-spaci
 .lead{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
 .hn{font-family:Montserrat,sans-serif;font-size:17px;font-weight:800;min-width:64px}
 .nm{color:var(--mute);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.g{padding-left:18px;min-height:54px}
 .devs{display:flex;gap:4px}
 .dev{width:28px;height:28px;border-radius:10px;background:#f6f4ee;display:flex;align-items:center;justify-content:center}
 .go{height:36px;padding:0 16px;border-radius:14px;border:none;background:var(--lime);font-size:13px;font-weight:700;box-shadow:0 4px 0 var(--limed);display:inline-flex;align-items:center;gap:6px}
 .waittag{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;background:var(--lav);color:var(--lavt);font-size:12px;font-weight:600}
 .vdate{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:#f6f4ee;font-size:12px;white-space:nowrap}
 .vdate.latest{background:var(--limec);font-weight:700}
-.row.old{opacity:.6}
+.stay{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:#f1eee6;color:#5d5a52}
+@media (max-width:900px){.row.v{flex-wrap:wrap}}
 .stt{font-size:12px;color:var(--mute);white-space:nowrap}
 .dc{height:32px;padding:0 11px;border-radius:12px;border:none;background:#f4f2ec;color:var(--mute);font-family:Montserrat,sans-serif;font-size:11px;font-weight:700;box-shadow:0 3px 0 #e2ded4}
 .closure{margin:-2px 6px 6px 56px;padding:14px 16px;border-radius:16px;background:#fff;outline:2px solid var(--ink);outline-offset:-2px;display:flex;flex-direction:column;gap:10px}
@@ -139,6 +143,20 @@ h1{margin:6px 0 8px;font-size:42px;font-weight:700;line-height:1.25;letter-spaci
 .inp input::placeholder{color:#c9c6bd;font-weight:400}
 .inp input.big{border:2px solid var(--ink);font-family:Montserrat,sans-serif;font-size:20px;font-weight:700}
 .warn{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#faf8f3;color:var(--mute);font-size:12px}
+.editb{align-self:flex-start;margin-top:10px;height:34px;padding:0 14px 0 11px;border-radius:12px;border:none;background:#E6F0FB;color:#2A4A73;font-size:13px;font-weight:700;box-shadow:0 3px 0 #CBDDF0;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.editb:hover{background:#DAE8F8}
+.editb.on{background:#CFE2F7;box-shadow:0 3px 0 #AFCBE8}
+#veil{position:fixed;inset:0;z-index:30;background:rgba(251,248,241,.78);opacity:0;pointer-events:none;transition:opacity .22s}
+body.focus #veil{opacity:1;pointer-events:auto}
+.right{z-index:31}
+body #toast{z-index:45}
+body.focus .panel{box-shadow:0 5px 0 rgba(0,0,0,.07),0 18px 60px rgba(60,50,20,.16)}
+.panel .closure{margin:0}
+.nudge{animation:shk .35s}
+@media (prefers-reduced-motion:reduce){#veil{transition:none}.nudge{animation:none}}
+.xbtn{width:32px;height:32px;flex:none;border-radius:50%;border:none;background:#f4f2ec;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.xbtn:hover{background:#e9e5db}
+.primary:disabled{opacity:.6}
 .primary{height:48px;border-radius:999px;border:none;background:var(--ink);color:#fff;font-size:15px;font-weight:700;box-shadow:0 4px 0 #000}
 .err{color:var(--bad);font-size:12px}
 /* report */
@@ -249,6 +267,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:700}
     <div id="rpBody" style="display:flex;flex-direction:column;gap:16px;padding-top:18px"><div class="empty">กำลังคำนวณ…</div></div>
   </section>
 </div>
+<div id="veil" onclick="veilTap()"></div>
 <div id="pin" class="hide">
   <div class="pinbox">
     <span id="pinM"></span>
@@ -276,6 +295,7 @@ const K = '#2b2b2b';
 const LINE = {
   clip:'<rect x="5" y="4" width="14" height="17" rx="2.5"></rect><path d="M9 4h6v3H9z"></path><path d="M9 12h6M9 16h4"></path>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>',
+  pencil:'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"></path><path d="M14.5 6l3.5 3.5"></path>',
   search:'<circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>',
   plus:'<path d="M12 5v14M5 12h14"></path>', check:'<path d="M5 12.5l4.5 4.5L19 7"></path>',
   clock:'<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
@@ -367,6 +387,7 @@ function onTimeOf(e) {
   return (e.data_source === 'รพ.อื่น' ? d <= 3 : d === 0) ? 'ผ่าน' : 'ไม่ผ่าน';
 }
 function mrDone(e) { return !!e.mr_status && (e.mr_status !== 'มีรายการ MR' || (!!e.mr_done_shift && onTimeOf(e) !== 'ก่อน admit')); }
+function stayIn(e) { return e.stay ? e.stay === 'in' : !e.dc_date; }   // ยังนอนอยู่ไหม — ตอนค้น HN ใช้สถานะจากข้อมูลคนไข้
 function needMR(e) { return !mrDone(e); }
 function needMD(e) { return e.mr_status === 'มีรายการ MR' && mrDone(e) && !e.md_review_shift && e.md_status !== 'none'; }
 function complete(e) { return mrDone(e) && !needMD(e); }
@@ -379,6 +400,7 @@ function adoptId(e, nid) { const old = e.mr_id; e.mr_id = nid; e._new = false; i
 async function loadList() {
   const q = $('qHN').value.trim();
   const params = q ? { q } : (LISTMODE === 'dc' ? { mode: 'dc', from: $('dcFrom').value, to: $('dcTo').value } : { mode: 'active' });
+  $('dcRange').classList.toggle('hide', !!q || LISTMODE !== 'dc');
   $('list').innerHTML = '<div class="empty">กำลังโหลด…</div>';
   const r = await api('listEpisodes', params, 40000);
   if (!r.ok) {
@@ -387,12 +409,13 @@ async function loadList() {
     return;
   }
   EPS = (r.episodes || []).map(e => Object.assign(e, { data_source: srcOf(e), md_status: e.md_status || '', _new: !e.mr_id, mr_id: e.mr_id || ('NEW:' + e.hn + ':' + (e.admit_date || '')) }));
+  if (q) EPS = EPS.filter(e => stayIn(e) === (LISTMODE === 'active'));   // ค้นเฉพาะในแท็บที่เปิดอยู่
   if (SEL && !find(SEL)) SEL = null;
   renderAll();
 }
 function setList(m) {
   LISTMODE = m; $('tActive').classList.toggle('on', m === 'active'); $('tDC').classList.toggle('on', m === 'dc');
-  $('dcRange').classList.toggle('hide', m !== 'dc'); $('qHN').value = ''; SEL = null; PMODE = 'ep'; loadList();
+  $('dcRange').classList.toggle('hide', m !== 'dc'); SEL = null; CLOSED = null; PMODE = 'ep'; loadList();
 }
 
 // ── render list ─────────────────────────────────────
@@ -401,11 +424,15 @@ function renderHero() {
   const act = LISTMODE === 'active' && !$('qHN').value.trim();
   const nMR = EPS.filter(needMR).length, nMD = EPS.filter(needMD).length, nDone = EPS.filter(complete).length, tot = EPS.length;
   const sh = curShift();
-  if (!act) { $('hero').innerHTML = `<span class="hello"><i></i>${LISTMODE === 'dc' ? 'ผู้ป่วยที่ D/C แล้ว · แก้ไขหรือลงย้อนหลังได้' : 'ผลการค้นหา'}</span><h1 style="font-size:32px">${LISTMODE === 'dc' ? 'D/C แล้ว ' + tot + ' ราย' : 'HN ' + esc($('qHN').value)}</h1>`; return; }
+  const q = $('qHN').value.trim();
+  if (q) {
+    $('hero').innerHTML = `<span class="hello"><i></i>ค้นใน${LISTMODE === 'dc' ? ' D/C แล้ว' : 'รายชื่อกำลังนอน'}</span><h1 style="font-size:32px">HN ${esc(q)}</h1>`; return;
+  }
+  if (!act) { $('hero').innerHTML = `<span class="hello"><i></i>ผู้ป่วยที่ D/C แล้ว · แก้ไขหรือลงย้อนหลังได้</span><h1 style="font-size:32px">D/C แล้ว ${tot} ราย</h1>`; return; }
   const pct = tot ? Math.round(nDone / tot * 100) : 0;
   $('hero').innerHTML = `<span class="hello"><i></i>สวัสดีเวร${sh}</span>
     <h1>${nMR ? `วันนี้เหลือ <span class="mark">${nMR} MR</span> ต้องทำ` : `MR <span class="mark">ครบแล้ว</span>`}</h1>
-    <div class="prog">${du(SH_IC[sh], 20)}<span>ครบแล้ว <b style="color:var(--ink)">${nDone}</b> / ${tot} ราย</span><span class="bar"><span style="width:${pct}%"></span></span>${nMD ? `<span>· รอหมอสั่งยาเดิม ${nMD} ราย</span>` : ''}</div>`;
+    <div class="prog">${du(SH_IC[sh], 20)}<span>ครบแล้ว <b style="color:var(--ink)">${nDone}</b> / ${tot} ราย</span><span class="bar"><span style="width:${pct}%"></span></span></div>`;
 }
 function devIcons(e) {
   const seen = {}; return (e.counseling || []).filter(c => !seen[c.type] && (seen[c.type] = 1))
@@ -413,26 +440,25 @@ function devIcons(e) {
 }
 function rowHTML(e, kind) {
   const id = esc(e.mr_id), sel = SEL === e.mr_id ? ' sel' : '';
-  let lead = '', right = '';
-  if (kind === 'todo') { lead = `<span class="lead" style="background:#FFF6CC">${du('clip', 24)}</span>`; right = `<button class="go" onclick="event.stopPropagation();openEp('${id}','mr')">ทำ MR <span aria-hidden="true">→</span></button>`; }
-  else if (kind === 'wait') { const w = waitShifts(e); lead = `<span class="lead" style="background:#F1ECFF">${du('steth', 24)}</span>`; right = `<span class="waittag">${li('clock', 14)}${w === null ? 'รอหมอ' : (w === 0 ? 'เวรนี้' : (w > 9 ? 'รอ ' + Math.round(w / 3) + ' วัน' : 'รอ ' + w + ' เวร'))}</span>`; }
-  else { lead = `<span class="lead" style="background:#EEF3EA">${li('check', 18)}</span>`; right = `<span style="font-size:12px;color:var(--mute)">${e.dc_date ? 'D/C ' + thd(e.dc_date) : 'ครบ'}</span>`; }
+  let right = '';
+  if (kind === 'todo') { right = `<button class="go" onclick="event.stopPropagation();openEp('${id}','mr')">ทำ MR <span aria-hidden="true">→</span></button>`; }
+  else if (kind === 'wait') { const w = waitShifts(e); right = `<span class="waittag">${li('clock', 14)}${w === null ? 'รอหมอ' : (w === 0 ? 'เวรนี้' : (w > 9 ? 'รอ ' + Math.round(w / 3) + ' วัน' : 'รอ ' + w + ' เวร'))}</span>`; }
+  else { right = `<span style="font-size:12px;color:var(--mute)">${e.dc_date ? 'D/C ' + thd(e.dc_date) : 'ครบ'}</span>`; }
   const dcBtn = e.dc_date ? `<button class="dc" onclick="event.stopPropagation();undoDC('${id}')">ยกเลิก D/C</button>` : `<button class="dc" onclick="event.stopPropagation();askDC('${id}')">D/C</button>`;
-  let h = `<div class="row${sel}" onclick="openEp('${id}')"><span>${lead}</span><span class="hn">${esc(e.hn)}</span><span class="nm">${esc(e.patient_name || '')}</span><span class="devs">${devIcons(e)}</span>${right}${dcBtn}</div>`;
-  if (CLOSE_ID === e.mr_id) h += closureHTML(e);
+  let h = `<div class="row g${sel}" onclick="openEp('${id}')"><span class="hn">${esc(e.hn)}</span><span class="nm">${esc(e.patient_name || '')}</span><span class="devs">${devIcons(e)}</span>${right}${dcBtn}</div>`;
+  if (CLOSE_ID === e.mr_id && SEL !== e.mr_id) h += closureHTML(e);
   return h;
 }
-function visitRow(e, isLatest, multi) {
-  const id = esc(e.mr_id), sel = SEL === e.mr_id ? ' sel' : '';
-  const old = multi && !isLatest && !e.dc_date ? ' old' : '';
-  const st = needMR(e) ? 'ต้องทำ MR' : (needMD(e) ? 'รอหมอ' : (e.mr_status === 'ไม่ได้ทำ MR' ? 'ไม่ได้ทำ MR' : 'ครบ'));
-  const date = `<span class="vdate${isLatest && multi ? ' latest' : ''}">${li('clock', 12)}admit ${thd(e.admit_date, true)}${e.dc_date ? ' → D/C ' + thd(e.dc_date) : ''}${isLatest && multi ? ' · ล่าสุด' : ''}</span>`;
-  let btn = '';
-  if (e.dc_date) btn = `<button class="dc" onclick="event.stopPropagation();undoDC('${id}')">ยกเลิก D/C</button>`;
-  else if (isLatest || !multi) btn = `<button class="dc" onclick="event.stopPropagation();askDC('${id}')">D/C</button>`;
-  const lead = needMR(e) ? `<span class="lead" style="background:#FFF6CC">${du('clip', 24)}</span>` : (needMD(e) ? `<span class="lead" style="background:#F1ECFF">${du('steth', 24)}</span>` : `<span class="lead" style="background:#EEF3EA">${li('check', 18)}</span>`);
-  let h = `<div class="row${sel}${old}" onclick="openEp('${id}')"><span>${lead}</span><span class="hn">${esc(e.hn)}</span><span class="nm">${esc(e.patient_name || '')}</span>${date}<span class="devs">${devIcons(e)}</span><span class="stt">${st}</span>${btn}</div>`;
-  if (CLOSE_ID === e.mr_id) h += closureHTML(e);
+function visitRow(e) {   // แถวในผลค้น HN และแท็บ D/C แล้ว
+  const id = esc(e.mr_id), sel = SEL === e.mr_id ? ' sel' : '', inn = stayIn(e), search = !!$('qHN').value.trim();
+  const full = complete(e), st = full ? (e.mr_status === 'ไม่ได้ทำ MR' ? 'ไม่ได้ทำ MR' : 'ครบ') : (inn ? (needMR(e) ? 'ต้องทำ MR' : 'รอหมอ') : 'ข้อมูล MR ไม่ครบ');
+  const date = `<span class="vdate">${li('clock', 12)}admit ${thd(e.admit_date, true)}</span>`;
+  const stay = inn ? '' : `<span class="stay">D/C แล้ว${e.dc_date ? ' ' + thd(e.dc_date, true) : ''}</span>`;
+  const btn = inn ? `<button class="dc" onclick="event.stopPropagation();askDC('${id}')">D/C</button>`
+    : (!search && e.dc_date ? `<button class="dc" onclick="event.stopPropagation();undoDC('${id}')">ยกเลิก D/C</button>` : '');
+  const lead = !inn ? `<span class="lead" style="background:#f6f4ee">${du('house', 24)}</span>` : needMR(e) ? `<span class="lead" style="background:#FFF6CC">${du('clip', 24)}</span>` : (needMD(e) ? `<span class="lead" style="background:#F1ECFF">${du('steth', 24)}</span>` : `<span class="lead" style="background:#EEF3EA">${li('check', 18)}</span>`);
+  let h = `<div class="row v${sel}" onclick="openEp('${id}')"><span>${lead}</span><span class="hn">${esc(e.hn)}</span><span class="nm">${esc(e.patient_name || '')}</span>${date}${stay}<span class="devs">${devIcons(e)}</span><span class="stt">${st}</span>${btn}</div>`;
+  if (CLOSE_ID === e.mr_id && SEL !== e.mr_id) h += closureHTML(e);
   return h;
 }
 function closureHTML(e) {
@@ -443,25 +469,22 @@ function closureHTML(e) {
   return `<div class="closure"><b style="font-size:15px">D/C ${esc(e.hn)} ตอนนี้?</b>${items.join('')}
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="pill on" onclick="CLOSE_ID=null;openEp('${id}')">ลงข้อมูลก่อน</button><button class="black" style="height:36px" onclick="doDC('${id}')">ยืนยัน D/C</button></div></div>`;
 }
-function grp(kind, title, sub, icon, rows) {
-  return `<section class="grp ${kind}"><div class="grph"><div style="display:flex;flex-direction:column;gap:2px"><span class="t">${title} <span>${rows.length}</span></span><span class="s">${sub}</span></div><span class="badge">${du(icon, 28)}</span></div><div class="rows">${rows.join('')}</div></section>`;
+function grp(kind, title, icon, rows) {
+  return `<section class="grp ${kind}"><div class="grph"><div style="display:flex;flex-direction:column;gap:2px"><span class="t">${title}<span class="cnt">${rows.length} ราย</span></span></div><span class="badge">${du(icon, 28)}</span></div><div class="rows">${rows.join('')}</div></section>`;
 }
 function renderList() {
   const L = $('list');
-  if (!EPS.length) { L.innerHTML = `<div class="empty">${LISTMODE === 'dc' ? 'ไม่มีผู้ป่วย D/C ในช่วงนี้' : 'ยังไม่มีผู้ป่วยในระบบ — กด “ลงทะเบียน” ด้านบน'}</div>`; return; }
+  if (!EPS.length) { L.innerHTML = `<div class="empty">${$('qHN').value.trim() ? 'ไม่พบผู้ป่วยรายนี้' : LISTMODE === 'dc' ? 'ไม่มีผู้ป่วย D/C ในช่วงนี้' : 'ยังไม่มีผู้ป่วยในระบบ — กด “ลงทะเบียน” ด้านบน'}</div>`; return; }
   if (LISTMODE === 'dc' || $('qHN').value.trim()) {
-    const latest = {};
-    EPS.forEach(e => { const k = String(e.hn); if (!latest[k] || String(e.admit_date) > String(latest[k].admit_date)) latest[k] = e; });
-    const multi = {}; EPS.forEach(e => { multi[e.hn] = (multi[e.hn] || 0) + 1; });
     const sorted = EPS.slice().sort((a, b) => String(b.admit_date || '').localeCompare(String(a.admit_date || '')));
-    L.innerHTML = `<div class="rows">${sorted.map(e => visitRow(e, latest[String(e.hn)] === e, multi[e.hn] > 1)).join('')}</div>`; return;
+    L.innerHTML = `<div class="rows">${sorted.map(e => visitRow(e)).join('')}</div>`; return;
   }
   const todo = EPS.filter(needMR), wait = EPS.filter(needMD), done = EPS.filter(complete);
   let h = '';
-  if (todo.length) h += grp('todo', 'ต้องทำ MR', 'งานของเรา · admit ใหม่', 'clip', todo.map(e => rowHTML(e, 'todo')));
-  if (wait.length) h += grp('wait', 'รอหมอสั่งยาเดิม', 'MR เสร็จแล้ว รอแพทย์', 'steth', wait.map(e => rowHTML(e, 'wait')));
+  if (todo.length) h += grp('todo', 'ต้องทำ MR', 'clip', todo.map(e => rowHTML(e, 'todo')));
+  if (wait.length) h += grp('wait', 'รอหมอสั่งยาเดิม', 'steth', wait.map(e => rowHTML(e, 'wait')));
   if (done.length) {
-    h += `<button class="done" onclick="SHOW_DONE=!SHOW_DONE;renderList()">${mascot(46, 'star')}<span style="display:flex;flex-direction:column"><b style="font-size:15px">ครบแล้ว ${done.length} ราย</b><span style="font-size:12px;color:var(--mute)">MR และหมอสั่งยาเดิมเรียบร้อย · รอ D/C</span></span><span style="margin-left:auto;font-size:13px;color:var(--mute)">${SHOW_DONE ? 'ซ่อน ▴' : 'แสดง ▾'}</span></button>`;
+    h += `<button class="done" onclick="SHOW_DONE=!SHOW_DONE;renderList()">${mascot(46, 'star')}<span style="display:flex;flex-direction:column"><b style="font-size:17px;display:flex;align-items:center;gap:10px">ครบแล้ว<span class="cnt">${done.length} ราย</span></b></span><span style="margin-left:auto;font-size:13px;color:var(--mute)">${SHOW_DONE ? 'ซ่อน ▴' : 'แสดง ▾'}</span></button>`;
     if (SHOW_DONE) h += `<div class="rows">${done.map(e => rowHTML(e, 'done')).join('')}</div>`;
   }
   if (!todo.length && !wait.length && !done.length) h = '<div class="empty">ไม่มีผู้ป่วย</div>';
@@ -471,30 +494,66 @@ function renderList() {
 // ── panel ───────────────────────────────────────────
 function openEp(id, tab) {
   const e = find(id); if (!e) return;
+  CLOSED = null; CLOSE_ID = null;
   SEL = id; PMODE = 'ep'; STAFF_OPEN = false; ADMIT_EDIT = false;
   PTAB = tab || (needMR(e) ? 'mr' : (needMD(e) ? 'md' : 'mr'));
   renderList(); renderPanel();
   if (window.innerWidth < 900) $('panel').scrollIntoView({ behavior: 'smooth' });
 }
-function openRegister() { REG_DATE = todayIso(); REG_SHIFT = curShift(); PMODE = 'reg'; SEL = null; renderList(); renderPanel(); setTimeout(() => { const i = $('regHN'); if (i) i.focus(); }, 30); }
+function openRegister() { REG_DATE = todayIso(); REG_SHIFT = curShift(); PMODE = 'reg'; SEL = null; renderList(); renderPanel(); if (window.innerWidth < 900) $('panel').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => { const i = $('regHN'); if (i) i.focus({ preventScroll: true }); }, 30); }
+// การ์ดว่าง / หลังกดปิด — บอกว่ารายเมื่อกี้ไปอยู่ไหน (ปุ่มลงทะเบียนมีที่เดียวคือเหนือรายชื่อ)
+function restHTML() {
+  const e = CLOSED && EPS.find(x => x.mr_id === CLOSED);
+  const wait = e && stayIn(e) && needMD(e), todo = e && stayIn(e) && needMR(e);
+  const head = e ? `บันทึก ${esc(e.hn)} แล้ว` : 'เลือกผู้ป่วยจากรายชื่อ';
+  const sub = !e ? 'หรือกด “ลงทะเบียน” เพื่อเพิ่มผู้ป่วยใหม่' : wait ? 'อยู่ในกลุ่ม “รอหมอสั่งยาเดิม”<br>หมอตอบแล้วค่อยกดชื่อในรายการเพื่อลงต่อ' : todo ? 'อยู่ในกลุ่ม “ต้องทำ MR”<br>กดชื่อในรายการเพื่อกลับมาลงต่อ' : stayIn(e) ? 'MR ครบแล้ว' : 'D/C แล้ว';
+  return `<div id="rest" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 10px;text-align:center;color:var(--mute)">${mascot(72, e ? 'star' : '')}<b style="color:var(--ink);font-size:17px">${head}</b><span style="font-size:13px;line-height:1.6">${sub}</span></div>`;
+}
+async function closeEp() {
+  const id = SEL, e = id && find(id); if (!e) { SEL = null; renderPanel(); return; }
+  const b = $('epDone'); if (b) { b.disabled = true; b.textContent = 'กำลังบันทึก…'; }
+  let r = { ok: true };
+  if (timers[id]) { clearTimeout(timers[id]); delete timers[id]; r = await doSave(id); }
+  else if (SAVING[id]) r = await SAVING[id];
+  else if (e._unsaved) r = await doSave(id);
+  if (SEL !== e.mr_id) return;                       // ระหว่างรอ ไปเปิดรายอื่นแล้ว
+  if (!r.ok) { const k = $('epDone'); if (k) { k.disabled = false; k.textContent = 'ลองบันทึกอีกครั้ง'; } return; }   // บันทึกไม่ผ่าน = ไม่ปิด
+  CLOSED = e.mr_id; SEL = null; CLOSE_ID = null; ADMIT_EDIT = false; STAFF_OPEN = false;
+  renderList(); renderPanel();
+  if (window.innerWidth < 900) { $('hero').scrollIntoView({ behavior: 'smooth' }); toast(`บันทึก ${e.hn} แล้ว`, null); }
+}
+// การ์ดเปิดอยู่ = โหมดโฟกัส · แตะพื้นที่จาง = บันทึกแล้วปิดการ์ด (ฟอร์มลงทะเบียนที่พิมพ์ค้าง จะไม่ปิดให้ กันข้อมูลหาย)
+function setFocus() {
+  const on = PMODE === 'reg' || !!(SEL && find(SEL));
+  document.body.classList.toggle('focus', on);
+  document.querySelectorAll('.nav, #vEntry .left').forEach(el => { el.inert = on; });
+}
+function closeReg() { PMODE = 'ep'; renderPanel(); }
+function veilTap() {
+  if (PMODE !== 'reg') { closeEp(); return; }
+  if (!$('regHN').value.trim() && !$('regName').value.trim()) { closeReg(); return; }
+  const p = $('panel'); p.classList.remove('nudge'); void p.offsetWidth; p.classList.add('nudge');
+}
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.body.classList.contains('focus') && $('pin').classList.contains('hide')) veilTap(); });
 function renderPanel() {
+  setFocus();
   const P = $('panel');
   if (PMODE === 'reg') { P.innerHTML = regHTML(); bindReg(); return; }
   const e = SEL && find(SEL);
-  if (!e) { P.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 10px;text-align:center;color:var(--mute)">${mascot(72)}<b style="color:var(--ink);font-size:16px">เลือกผู้ป่วยจากรายชื่อ</b><span style="font-size:13px">หรือกด “ลงทะเบียน” เพื่อเพิ่มผู้ป่วยใหม่</span></div>`; return; }
+  if (!e) { P.innerHTML = restHTML(); return; }
   const ot = onTimeOf(e);
   const mrSt = needMR(e) ? 'ยังไม่ลง' : (e.mr_status === 'มีรายการ MR' ? (ot === 'ผ่าน' ? 'ทันเวลา ✓' : (ot === 'ก่อน admit' ? '⚠ ตรวจเวลา' : 'เกินเวลา')) : e.mr_status);
   const mdSt = e.md_status === 'none' ? 'หมอไม่ได้สั่ง' : (e.md_review_shift ? (mdGap(e) === null ? 'สั่งแล้ว ✓' : (mdGap(e) <= 0 ? 'เวรเดียวกัน ✓' : '+' + mdGap(e) + ' เวร ✓')) : (e.mr_status === 'มีรายการ MR' && e.mr_done_shift ? 'รอ' : (e.mr_status && e.mr_status !== 'มีรายการ MR' ? 'ไม่ต้อง' : 'หลังทำ MR')));
   const coSt = (e.counseling || []).length ? 'สอนแล้ว ' + e.counseling.length : '+ เพิ่มได้';
   const tab = (k, ic, lab, st, bg) => `<button class="tab${PTAB === k ? ' on' : ''}" onclick="PTAB='${k}';STAFF_OPEN=false;ADMIT_EDIT=false;renderPanel()"><span class="ic" style="background:${bg}">${du(ic, 22)}</span><b>${lab}</b><span>${st}</span></button>`;
   let body = PTAB === 'mr' ? mrHTML(e) : (PTAB === 'md' ? mdHTML(e) : coHTML(e));
-  P.innerHTML = `<div class="ph"><div style="display:flex;flex-direction:column;flex:1;min-width:0"><span class="h">${esc(e.hn)}</span><span class="s">${esc(e.patient_name || '')}${e.patient_name ? ' · ' : ''}<button class="lnk" style="text-decoration:none;color:inherit" onclick="editAdmit()">admit ${thd(e.admit_date)} · เวร${esc(e.admit_shift || '?')} ✎</button></span></div><span class="saved" id="sv">${li('check', 12)}บันทึกอัตโนมัติ</span></div>
+  P.innerHTML = `<div class="ph"><div style="display:flex;flex-direction:column;flex:1;min-width:0"><span class="h">${esc(e.hn)}</span><span class="s">${esc(e.patient_name || '')}${e.patient_name ? ' · ' : ''}admit ${thd(e.admit_date)} · เวร${esc(e.admit_shift || '?')}</span><button class="editb${ADMIT_EDIT ? ' on' : ''}" onclick="editAdmit()" aria-expanded="${ADMIT_EDIT}">${li('pencil', 14)}แก้ชื่อ / วัน / เวร</button></div><span class="saved" id="sv">${li('check', 12)}บันทึกอัตโนมัติ</span><button class="xbtn" onclick="closeEp()" aria-label="ปิดการ์ด">${li('x', 16)}</button></div>
     <div class="tabs">${tab('mr', 'clip', 'MR', mrSt, '#fff')}${tab('md', 'steth', 'หมอสั่งยาเดิม', mdSt, '#F1ECFF')}${tab('co', 'mdi', 'สอนยา', coSt, '#FCE9DE')}</div>
     ${ADMIT_EDIT ? admitHTML(e) : body}
     <div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mute)">
-      <button class="lnk" onclick="editAdmit()">${ADMIT_EDIT ? 'ปิดการแก้ไข admit' : 'แก้ชื่อ / วัน / เวร admit'}</button><span style="flex:1"></span>
-      ${e.dc_date ? `<span>D/C ${thd(e.dc_date)}</span><button class="dc" onclick="undoDC('${esc(e.mr_id)}')">ยกเลิก D/C</button>` : `<button class="dc" onclick="askDC('${esc(e.mr_id)}')">D/C</button>`}
-    </div>`;
+      ${e.dc_date ? `<span>D/C ${thd(e.dc_date, true)}</span><button class="dc" onclick="undoDC('${esc(e.mr_id)}')">ยกเลิก D/C</button>` : stayIn(e) ? `<button class="dc" onclick="askDC('${esc(e.mr_id)}')">D/C</button>` : '<span>D/C แล้ว · ไม่มีวันที่ในระบบ</span>'}
+      <span style="flex:1"></span><button class="primary" id="epDone" style="padding:0 28px" onclick="closeEp()">เสร็จแล้ว</button>
+    </div>${CLOSE_ID === e.mr_id ? closureHTML(e) : ''}`;
 }
 function dchip(id, value, onchange, label) {
   return `<label class="datechip">${li('clock', 13)}<b>${thd(value, 'full')}</b> ▾<input type="date" ${id ? 'id="' + id + '"' : ''} value="${esc(value)}" onchange="${onchange}" onclick="try{this.showPicker()}catch(e){}" aria-label="${label}"></label>`;
@@ -561,7 +620,7 @@ function coHTML(e) {
 // ── register ────────────────────────────────────────
 let REG_SHIFT = curShift(), REG_DATE = todayIso();
 function regHTML() {
-  return `<div style="display:flex;align-items:center;gap:12px">${mascot(52)}<div style="display:flex;flex-direction:column;flex:1"><b style="font-size:18px">ผู้ป่วยใหม่</b><span style="font-size:12px;color:var(--mute)">ลงย้อนหลังได้</span></div><button class="lnk" onclick="PMODE='ep';renderPanel()">ปิด</button></div>
+  return `<div style="display:flex;align-items:center;gap:12px">${mascot(52)}<div style="display:flex;flex-direction:column;flex:1"><b style="font-size:18px">ผู้ป่วยใหม่</b><span style="font-size:12px;color:var(--mute)">ลงย้อนหลังได้</span></div><button class="xbtn" onclick="closeReg()" aria-label="ปิดการลงทะเบียน">${li('x', 16)}</button></div>
     <label class="inp">HN<input id="regHN" class="big" inputmode="numeric" placeholder="6810"></label>
     <label class="inp">ชื่อ (ไม่บังคับ)<input id="regName" placeholder="นาง ก."></label>
     <div class="q"><b>Admit เวรไหน</b>${dchip('regDate', REG_DATE, `REG_DATE=this.value;this.previousElementSibling.textContent=thd(this.value,'full')`, 'วันที่ admit')}
@@ -576,13 +635,16 @@ async function register() {
   if (!hn || !d) { msg.innerHTML = '<span class="err">ใส่ HN และวันที่ admit</span>'; return; }
   msg.innerHTML = '<span style="font-size:12px;color:var(--mute)">กำลังบันทึก…</span>';
   const r = await api('saveEpisode', { hn, name, admitDate: d, admitShift: REG_SHIFT, source: 'รพ.ห้วยผึ้ง' });
-  if (!r.ok && r.error === 'exists') { msg.innerHTML = '<span class="err">HN นี้ลงทะเบียนวันนี้แล้ว — เปิดรายการเดิมให้</span>'; $('qHN').value = hn; await loadList(); openEp(r.mrId); return; }
+  if (!r.ok && r.error === 'exists') { msg.innerHTML = '<span class="err">HN นี้ลงทะเบียนวันนี้แล้ว — เปิดรายการเดิมให้</span>'; $('qHN').value = hn; await loadList(); if (!find(r.mrId)) { LISTMODE = LISTMODE === 'active' ? 'dc' : 'active'; $('tActive').classList.toggle('on', LISTMODE === 'active'); $('tDC').classList.toggle('on', LISTMODE === 'dc'); await loadList(); } openEp(r.mrId); return; }
   if (!r.ok) { msg.innerHTML = `<span class="err">บันทึกไม่สำเร็จ: ${esc(r.error || '')}</span>`; return; }
   toast(`ลงทะเบียน HN ${hn} แล้ว`);
-  if (LISTMODE !== 'active') setList('active'); else await loadList();
+  $('qHN').value = '';
+  if (LISTMODE !== 'active') { LISTMODE = 'active'; $('tActive').classList.add('on'); $('tDC').classList.remove('on'); }
+  await loadList();
   openEp(r.mrId, 'mr');
 }
-let ADMIT_EDIT = false;
+let ADMIT_EDIT = false, CLOSED = null;
+const SAVING = {};
 function editAdmit() { ADMIT_EDIT = !ADMIT_EDIT; renderPanel(); }
 function setName(id, v) { const e = find(id); if (!e) return; e.patient_name = v.trim(); renderList(); queueSave(id); }
 function admitHTML(e) {
@@ -592,7 +654,7 @@ function admitHTML(e) {
     <label class="inp">ชื่อ<input value="${esc(e.patient_name || '')}" placeholder="ไม่บังคับ" onchange="setName('${id}',this.value)"></label>
     ${dchip('', e.admit_date, `setF('${id}','admit_date',this.value)`, 'วันที่ admit')}
     <div class="grid3">${['ดึก','เช้า','บ่าย'].map(s => opt(SH_IC[s], s, e.admit_shift === s, `setF('${id}','admit_shift','${s}')`)).join('')}</div>
-    <button class="black" style="align-self:flex-end;height:36px" onclick="ADMIT_EDIT=false;renderPanel()">เสร็จ</button>
+    <button class="black" style="align-self:flex-end;height:36px" onclick="ADMIT_EDIT=false;renderPanel()">ปิดการแก้ไข</button>
   </div>`;
 }
 
@@ -616,7 +678,7 @@ function clearMD(id) { const e = find(id); if (!e) return; e.md_status = ''; e.m
 function pickStaff(n) { staffSet(n); STAFF_OPEN = false; const e = find(SEL); if (e) { e.pharmacist = n; renderPanel(); queueSave(e.mr_id); } }
 const timers = {};
 function setSaved(txt, err) { const el = $('sv'); if (!el) return; el.className = 'saved' + (err ? ' err' : ''); el.innerHTML = (err ? '' : li('check', 12)) + txt; }
-function queueSave(id) { setSaved('กำลังบันทึก…'); clearTimeout(timers[id]); timers[id] = setTimeout(() => doSave(id), 450); }
+function queueSave(id) { setSaved('กำลังบันทึก…'); clearTimeout(timers[id]); timers[id] = setTimeout(() => { delete timers[id]; doSave(id); }, 450); }
 function payload(e) {
   return { mrId: e._new ? '' : e.mr_id, hn: e.hn, name: e.patient_name, admitDate: e.admit_date, admitShift: e.admit_shift, source: e.data_source,
     pharmacist: e.mr_status === 'ไม่ได้ทำ MR' ? '' : (e.pharmacist || (e.mr_status ? staffSaved() : '')), mrStatus: e.mr_status,
@@ -624,25 +686,26 @@ function payload(e) {
     mdDate: e.md_review_shift ? e.md_review_date : null, mdShift: e.md_review_shift, mdStatus: e.md_status || '',
     dcDate: e.dc_date || null, onTime: (onTimeOf(e) === 'ก่อน admit' ? '' : onTimeOf(e)) };
 }
-async function doSave(id, silent) {
+function doSave(id, silent) { const p = doSave1(id, silent).finally(() => { if (SAVING[id] === p) delete SAVING[id]; }); SAVING[id] = p; return p; }
+async function doSave1(id, silent) {
   const e = find(id); if (!e) return { ok: false };
   let r = await api('saveEpisode', payload(e));
   if (!r.ok && r.error === 'exists' && r.mrId) { adoptId(e, r.mrId); r = await api('saveEpisode', payload(e)); }
   if (r.ok && e._new && r.mrId) adoptId(e, r.mrId);
-  REPORT = null;
+  REPORT = null; e._unsaved = !r.ok;
   if (r.ok) { if (SEL === id) setSaved('บันทึกแล้ว ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })); }
   else { if (SEL === id) { setSaved('⚠ บันทึกไม่สำเร็จ · แตะเพื่อลองใหม่', true); const el = $('sv'); if (el) el.onclick = () => queueSave(id); } if (!silent) toast('บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง', null); }
   return r;
 }
 
 // ── D/C ─────────────────────────────────────────────
-function askDC(id) { const e = find(id); if (!e) return; if (complete(e)) { doDC(id); return; } CLOSE_ID = CLOSE_ID === id ? null : id; renderList(); }
+function askDC(id) { const e = find(id); if (!e) return; if (complete(e)) { doDC(id); return; } CLOSE_ID = CLOSE_ID === id ? null : id; renderList(); if (SEL === id) { renderPanel(); const c = $('panel').querySelector('.closure'); if (c) c.scrollIntoView({ block: 'nearest' }); } }
 async function doDC(id) {
   const e = find(id); if (!e) return;
   const snap = JSON.parse(JSON.stringify(e));
   if (needMR(e)) { e.mr_status = 'ไม่ได้ทำ MR'; e.mr_done_shift = ''; }
   if (needMD(e)) e.md_status = 'none';
-  e.dc_date = todayIso(); e.on_time = onTimeOf(e);
+  e.dc_date = todayIso(); if (e.stay) e.stay = 'out'; e.on_time = onTimeOf(e);
   CLOSE_ID = null; if (SEL === id) SEL = null;
   const keep = EPS; if (LISTMODE === 'active') EPS = EPS.filter(x => x.mr_id !== id);
   renderAll();
@@ -653,13 +716,13 @@ async function doDC(id) {
   snap.mr_id = e.mr_id; snap._new = false;
   REPORT = null;
   toast(`D/C ${e.hn} แล้ว`, async () => {
-    Object.assign(e, snap); const r2 = await api('saveEpisode', payload(e));
+    Object.assign(e, snap); const r2 = await api('saveEpisode', Object.assign(payload(e), { undoDC: true }));
     if (r2.ok) { toast(`ยกเลิก D/C ${e.hn} แล้ว`); loadList(); } else toast('ยกเลิกไม่สำเร็จ', null);
   });
 }
 async function undoDC(id) {
   const e = find(id); if (!e) return; e.dc_date = null;
-  const r = await api('saveEpisode', payload(e));
+  const r = await api('saveEpisode', Object.assign(payload(e), { undoDC: true }));
   if (r.ok) { toast(`ยกเลิก D/C ${e.hn} แล้ว — กลับไปอยู่ในรายชื่อกำลังนอน`); REPORT = null; loadList(); } else toast('ยกเลิกไม่สำเร็จ', null);
 }
 
