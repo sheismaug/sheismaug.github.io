@@ -383,7 +383,7 @@ const ORAL = [
  {n:'Oseltamivir', g:'abx', ic:'shield', forms:[{k:'liq',label:'น้ำ 6 mg/ml',mgml:6,bottle:60},{k:'cap',label:'แคปซูล 30 mg',mg:30},{k:'cap',label:'แคปซูล 45 mg',mg:45},{k:'cap',label:'แคปซูล 75 mg',mg:75}],
   rows:[{ind:'Influenza (รักษา, ≥ 1 ปี)', t:'wtband', bands:[[0,15,30],[15,23,45],[23,40,60],[40,999,75]], perDay:[2], days:5, note:'< 1 ปี: 3 mg/kg วันละ 2 ครั้ง'}]},
  {n:'Paracetamol', g:'sym', ic:'thermo', forms:[{k:'liq',label:'น้ำ 120 mg/5 ml',mgml:24},{k:'tab',label:'เม็ด 325 mg',mg:325},{k:'tab',label:'เม็ด 500 mg',mg:500,split:true}],
-  rows:[{ind:'ไข้/ปวด', t:'dose', lo:10, hi:15, perDay:[4,5,6], maxDkg:75, maxD:4000, wt:'ibw', freqTxt:'ทุก 4–6 ชม. (≤ 5 ครั้ง/วัน)'}]},
+  rows:[{ind:'ไข้/ปวด', t:'dose', lo:10, hi:15, perDay:[4,5], maxDkg:75, maxD:4000, wt:'ibw', freqTxt:'ทุก 4–6 ชม. (≤ 5 ครั้ง/วัน)'}]},
  {n:'Prednisolone', g:'sym', ic:'pill', forms:[{k:'tab',label:'เม็ด 5 mg',mg:5,split:true}],
   rows:[{ind:'Asthma exacerbation', t:'day', lo:1, hi:2, div:[1,2], maxD:60, wt:'ibw', freqTxt:'× 3–10 วัน'}]},
  {n:'Pseudoephedrine', g:'sym', ic:'blossom', forms:[{k:'tab',label:'เม็ด 60 mg',mg:60,split:true}],
@@ -1439,6 +1439,8 @@ function orderHTML(tab, di, drug, f, T) {
     else if (T.perDayOpts && !T.perDayOpts.includes(perDay) && row0.t === 'day' && T.lo != null) { const k = T.perDay / perDay; T = Object.assign({}, T, { lo: T.lo * k, hi: T.hi * k, perDay }); }
     const dw = doseWeight(drug.rows[st.r] || {}); const w = dw ? dw.w : null;
     let ic = 'check', cls = 'ok', word = 'order ถูกต้อง';
+    // off-list frequency: max1 was worked out for another times/day, so check the daily total itself
+    if (T.maxDay == null && T.perDayOpts && !T.perDayOpts.includes(perDay) && T.lo != null) { const dm = Math.min(row0.maxD || Infinity, row0.maxDkg && w ? row0.maxDkg * w : Infinity); if (dm < Infinity) T = Object.assign({}, T, { maxDay: dm }); }
     const overDay = T.maxDay && mg * perDay > T.maxDay * 1.001;
     if (overDay) { ic = 'cross'; cls = 'bad'; word = 'เกินขนาดสูงสุดต่อวัน'; }
     else if (mg > T.max1 * 1.001) { ic = 'cross'; cls = 'bad'; word = 'เกินขนาดสูงสุด'; }
