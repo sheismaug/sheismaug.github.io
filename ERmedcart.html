@@ -929,7 +929,7 @@ function hubAlerts() {
         (x.n <= 0 ? '<button class="la-mute" type="button" onclick="ackLot(\'' + esc(x.d.id) + '\',\'' + esc(x.l.exp_date) + '\',' + !ack + ',this)">' + BELL(!ack) + '<span>' + (ack ? 'เตือนต่อ' : 'รับทราบ<br>หยุด LINE') + '</span></button>' : '') + '</div>';
     }).join('') + '</section>';
   }
-  if (waits.length) h += '<section class="la calm"><div class="la-h">รอยา ยังเติมไม่ได้ ' + waits.length + ' รายการ</div>' +
+  if (waits.length) h += '<section class="la calm"><div class="la-h">รอยามาเติม ' + waits.length + ' รายการ</div>' +
     waits.map(d => laRow(d, '<span class="la-pill g">มี ' + d.cur + '/' + d.target + '</span>', 'ตั้งแต่ ' + esc(thDate(d.waiting.at)) + (d.waiting.by ? ' · ' + esc(d.waiting.by) : ''), 'เติม')).join('') + '</section>';
   if (soon.length) h += '<section class="la calm"><details class="la-soon"' + (HUB.soonOpen == null ? (urgent.length ? '' : ' open') : HUB.soonOpen ? ' open' : '') + ' ontoggle="HUB.soonOpen=this.open"><summary>ใกล้หมดอายุใน ' + SOON_DAYS + ' วัน ' + soon.length + ' ล็อต</summary>' +
     soon.map(x => laRow(x.d, '<span class="la-pill g">เหลือ ' + x.n + ' วัน</span>', info(x), 'ดูยา')).join('') + '</details></section>';
