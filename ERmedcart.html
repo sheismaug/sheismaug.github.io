@@ -376,12 +376,16 @@ body{color:var(--ink)}
 #sec-4 .mec .btn{width:100%;padding:0 8px}
 /* v2.6 แจ้งเตือนรายล็อตหน้าเวรนี้ + รอยา */
 .la{background:#fff;border:1px solid var(--red-b);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-/* กล่องแจ้งให้ทราบ: พื้นสีอ่อน + กระดิ่ง แยกจากการ์ดทั่วไป (แดง = ต้องจัดการ) */
-.la.calm{--n-bg:#fff6cf;--n-bd:#ecd98a;--n-pill:#fbe78f;--n-ink:#5c4700;background:var(--n-bg);border-color:var(--n-bd)}
-.la.calm .la-h,.la.calm summary{color:var(--n-ink)}.la.calm .la-row,.la.calm .la-mute{border-color:transparent}
-.la.calm .la-row:hover,.la.calm .la-mute:hover{border-color:var(--n-ink)}
-.la.calm .la-pill.g{background:var(--n-pill);color:var(--n-ink)}
-.la-bell{display:inline-flex;vertical-align:-3px;margin-right:6px}
+.la.calm{border-color:var(--line)}
+/* กล่องแจ้งให้ทราบ: รวมเป็นกล่องเดียว หัวแถบ + กระดิ่ง · ข้างในเป็นรายการเรียบ (แดง = ต้องจัดการ) */
+.ln{--h-bg:var(--ink);--h-ink:#fff;background:#fff;border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.ln-h{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--h-bg);color:var(--h-ink);font-size:14px;font-weight:700}
+.ln-t,.ln summary{display:block;padding:10px 14px 2px;font-size:14px;font-weight:700}
+.ln summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:10px 14px;list-style:none}.ln summary::-webkit-details-marker{display:none}
+.ln summary::after{content:'';width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px}.ln details[open] summary::after{transform:rotate(-135deg)}
+.ln details[open] summary{padding-bottom:2px}.ln .sep{border-top:1px solid var(--line2)}
+.ln .la-row{width:100%;border:0;border-radius:0;padding:10px 14px}.ln .la-row:hover{background:var(--soft)}
+.ln .la-row+.la-row{border-top:1px solid #eef0f3}
 .la-h{font-size:15px;font-weight:700}.la-h.r{color:var(--red)}
 .la-item{display:flex;align-items:stretch;gap:6px}
 .la-row{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--ink);text-align:left}
@@ -390,8 +394,6 @@ body{color:var(--ink)}
 .la-pill.out{background:var(--red);color:#fff}.la-pill.g{background:var(--chipbg);color:var(--sub)}
 .la-go{flex:none;font-size:13px;font-weight:700;color:var(--ink)}
 .la-mute{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--sub);font-size:12px;font-weight:600;line-height:1.2}
-.la-soon summary{cursor:pointer;font-size:14px;font-weight:700;min-height:36px;line-height:36px}
-.la-soon .la-row{width:100%;margin-top:6px}
 .lwd{margin-top:6px;min-height:34px}
 </style>
 </head>
@@ -920,14 +922,14 @@ function laRow(d, pill, line, act) {
   return '<button class="la-row" type="button" onclick="go(\'cart\',{open:\'' + esc(d.id) + '\'})">' +
     '<span class="grow">' + pill + '<br><span class="nm">' + esc(d.name) + '</span>' + hadTag(d) + '<span class="lbl" style="display:block">' + line + '</span>' + locPill(d, true) + '</span><span class="la-go">' + act + ' →</span></button>';
 }
-const LA_BELL = '<span class="la-bell" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>';
+const LN_BELL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
 function hubAlerts() {
   const all = hubLots(), urgent = all.filter(x => x.n < 7), soon = all.filter(x => x.n >= 7), waits = APP.drugs.filter(isWaiting).sort(byPos);
   const info = x => 'EXP ' + esc(expFull(x.l.exp_date)) + ' · ' + x.l.qty + ' ' + esc(x.d.unit);
   let h = '';
   if (urgent.length) {
     const todo = urgent.filter(x => !x.l.ack).length;
-    h += '<section class="la' + (todo ? '' : ' calm') + '"><div class="la-h' + (todo ? ' r' : '') + '">' + (todo ? 'ต้องจัดการ ' + todo + ' ล็อต' : LA_BELL + 'รับทราบแล้ว รอถอนออก') + '</div>' + urgent.map(x => {
+    h += '<section class="la' + (todo ? '' : ' calm') + '"><div class="la-h' + (todo ? ' r' : '') + '">' + (todo ? 'ต้องจัดการ ' + todo + ' ล็อต' : 'รับทราบแล้ว รอถอนออก') + '</div>' + urgent.map(x => {
       const ack = x.n <= 0 && x.l.ack;
       const pill = '<span class="la-pill' + (ack ? ' g' : x.n < 0 ? ' out' : '') + '">' + (x.n < 0 ? 'หมดแล้ว ' + -x.n + ' วัน' : x.n === 0 ? 'หมดวันนี้' : 'เหลือ ' + x.n + ' วัน') + '</span>';
       const line = info(x) + (ack ? '<br><b>ปิดเตือน LINE แล้ว</b>' + (ack.by ? ' · ' + esc(ack.by) : '') : '');
@@ -935,10 +937,11 @@ function hubAlerts() {
         (x.n <= 0 ? '<button class="la-mute" type="button" onclick="ackLot(\'' + esc(x.d.id) + '\',\'' + esc(x.l.exp_date) + '\',' + !ack + ',this)">' + BELL(!ack) + '<span>' + (ack ? 'เตือนต่อ' : 'รับทราบ<br>หยุด LINE') + '</span></button>' : '') + '</div>';
     }).join('') + '</section>';
   }
-  if (waits.length) h += '<section class="la calm"><div class="la-h">' + LA_BELL + 'รอยามาเติม ' + waits.length + ' รายการ</div>' +
-    waits.map(d => laRow(d, '<span class="la-pill g">มี ' + d.cur + '/' + d.target + '</span>', 'ตั้งแต่ ' + esc(thDate(d.waiting.at)) + (d.waiting.by ? ' · ' + esc(d.waiting.by) : ''), 'เติม')).join('') + '</section>';
-  if (soon.length) h += '<section class="la calm"><details class="la-soon"' + (HUB.soonOpen == null ? (urgent.length ? '' : ' open') : HUB.soonOpen ? ' open' : '') + ' ontoggle="HUB.soonOpen=this.open"><summary>' + LA_BELL + 'ใกล้หมดอายุใน ' + SOON_DAYS + ' วัน ' + soon.length + ' ล็อต</summary>' +
-    soon.map(x => laRow(x.d, '<span class="la-pill g">เหลือ ' + x.n + ' วัน</span>', info(x), 'ดูยา')).join('') + '</details></section>';
+  if (waits.length || soon.length) h += '<section class="ln"><div class="ln-h">' + LN_BELL + 'แจ้งให้ทราบ</div>' +
+    (waits.length ? '<div class="ln-t">รอยามาเติม ' + waits.length + ' รายการ</div>' +
+      waits.map(d => laRow(d, '<span class="la-pill g">มี ' + d.cur + '/' + d.target + '</span>', 'ตั้งแต่ ' + esc(thDate(d.waiting.at)) + (d.waiting.by ? ' · ' + esc(d.waiting.by) : ''), 'เติม')).join('') : '') +
+    (soon.length ? '<details class="' + (waits.length ? 'sep' : '') + '"' + (HUB.soonOpen == null ? (urgent.length ? '' : ' open') : HUB.soonOpen ? ' open' : '') + ' ontoggle="HUB.soonOpen=this.open"><summary>ใกล้หมดอายุใน ' + SOON_DAYS + ' วัน ' + soon.length + ' ล็อต</summary>' +
+      soon.map(x => laRow(x.d, '<span class="la-pill g">เหลือ ' + x.n + ' วัน</span>', info(x), 'ดูยา')).join('') + '</details>' : '') + '</section>';
   return h;
 }
 async function ackLot(id, exp, on, btn) {
